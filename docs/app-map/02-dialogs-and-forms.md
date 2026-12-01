@@ -31,4 +31,5 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 <!-- re-verified: 2026-11-13 15:55 - đổi theme Đắc Lộc chỉ chạm màu/logo/icon; route, điều hướng, form, flow, nghiệp vụ không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - form/Sheet chỉ đổi nút sang Astryx và tách ActionForm ra ui/form.tsx; trường, hành vi lỗi/toast, xác nhận không đổi -->
 <!-- re-verified: 2026-12-01 16:40 - form Thêm trại có thêm lựa chọn Trại nuôi thương phẩm (grow_out), createFarm validate enum mới; import không đổi -->
+<!-- re-verified: 2026-12-01 18:30 - import bể: cột bắt buộc còn farmCode, code; tuỳ chọn volumeM3, areaM2 (nhận "12,25"), address, nameOnCert; dòng thiếu cả thể tích lẫn diện tích → invalid_row; không import được mã nhận diện/đối tượng đăng ký/giấy; mẫu public/mau-import-be.csv cập nhật -->
 <!-- re-verified: 2026-12-01 17:30 - thêm form Khai báo/Sửa cơ sở dùng Sheet + ActionForm sẵn có; cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->

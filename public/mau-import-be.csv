@@ -1,3 +1,4 @@
-farmCode,code,volumeM3
-T01,T01-B01,20
-T01,T01-B02,25
+farmCode,code,volumeM3,areaM2,address,nameOnCert
+T01,T01-B01,20,,,
+T01,T01-B02,25,,,
+T01,T01-A01,,12.25,,

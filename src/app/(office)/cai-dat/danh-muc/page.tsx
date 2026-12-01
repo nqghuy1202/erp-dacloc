@@ -45,7 +45,7 @@ export default async function CatalogPage() {
         <Card>
           <CardHeader title="Import bể" right={<span>{fmtNum(locale, tankTotal)} bể</span>} />
           <CardBody>
-            <ImportForm action={importTanksAction} columns="farmCode,code,volumeM3" primary template="/mau-import-be.csv" />
+            <ImportForm action={importTanksAction} columns="farmCode,code,volumeM3,areaM2,address,nameOnCert" primary template="/mau-import-be.csv" />
           </CardBody>
         </Card>
       </div>
