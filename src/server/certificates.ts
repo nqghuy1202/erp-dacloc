@@ -141,7 +141,9 @@ export async function importCertificate(db: DB, actor: Actor, header: CertInput,
       seenIdent.add(ident); seenCode.add(code);
       ok.push({ farmName, farmCode, tankName, ident, speciesId, area, address: text(r.address, 300), existing, code });
     });
-    if (!ok.length) return { certId: null as number | null, saved: 0, createdFarms: 0, createdTanks: 0, errors };
+    // Khai thay thế mà có BẤT KỲ dòng lỗi: từ chối toàn bộ, chưa ghi gì. Dòng lỗi vẫn là bể có trong giấy mới,
+    // gỡ mã số vì lỗi gõ thì không phục hồi được (importCertificate là đường duy nhất ghi ident_code).
+    if (!ok.length || (old && errors.length)) return { certId: null as number | null, saved: 0, createdFarms: 0, createdTanks: 0, errors };
 
     // ── ghi: giấy
     let certRow = cert;

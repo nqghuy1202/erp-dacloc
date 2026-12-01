@@ -642,11 +642,13 @@ ttl_days: 90
 - **Given** giấy A hiệu lực của CS01; giấy của cơ sở khác; giấy đã bị thay thế
 - **When** U6 nạp giấy mới khai thay thế một giấy không tồn tại, thuộc cơ sở khác, đã bị thay thế, hoặc chính giấy đó; hoặc vai trò khác quản trị nạp
 - **Then** thao tác bị từ chối (`not_found` cho giấy không tồn tại, `invalid_input` cho các trường hợp còn lại, `forbidden` cho vai trò khác quản trị); giấy cũ vẫn hiệu lực, bể giữ nguyên mã số, không tạo giấy
-- **Assert** count(giấy), status(giấy cũ), ident_code các bể, count(nhật ký) y nguyên sau lệnh bị từ chối · mã số đang thuộc giấy khác (không phải giấy bị thay thế) vẫn báo `ident_taken`
+- **Given (thêm)** tệp giấy mới khai thay thế mà có một dòng lỗi (ví dụ diện tích sai trên bể thuộc giấy cũ, mã số sai định dạng, mã số thuộc giấy khác)
+- **Then (thêm)** toàn bộ thao tác bị từ chối: trả `saved == 0`, `certId == null`, đủ các dòng lỗi (số dòng + lý do); không ghi gì; sửa dòng rồi nạp lại thì thay thế thành công
+- **Assert** count(giấy), status(giấy cũ), ident_code các bể, count(nhật ký) y nguyên sau lệnh bị từ chối · bể thuộc giấy cũ có dòng lỗi giữ ident_code/registered_species_id/cert_id · mã số đang thuộc giấy khác (không phải giấy bị thay thế) báo `ident_taken` và từ chối toàn bộ
 
 ## 11. Assumptions / Open questions
 - **Assumptions**:
-  - Thay thế giấy (AC-55/56): giấy cơ sở khác bị từ chối bằng `invalid_input` (không lộ giấy của cơ sở khác); khai thay thế mà không dòng nào hợp lệ thì không tạo giấy và giấy cũ vẫn hiệu lực (không có giấy mới thay nó); bể thiếu trong giấy mới được gỡ `cert_id` cùng mã số/đối tượng; bể có dòng lỗi trong giấy mới coi như thiếu.
+  - Thay thế giấy (AC-55/56): giấy cơ sở khác bị từ chối bằng `invalid_input` (không lộ giấy của cơ sở khác); khai thay thế mà có BẤT KỲ dòng lỗi (mọi lý do theo dòng) thì từ chối toàn bộ (saved 0, certId null, trả đủ danh sách lỗi, không ghi gì, giấy cũ vẫn hiệu lực), vì dòng lỗi vẫn là bể có trong giấy mới và gỡ mã số do lỗi gõ không phục hồi được; vì vậy khai thay thế mà không dòng nào hợp lệ cũng không tạo giấy; bể thiếu hẳn trong giấy mới được gỡ `cert_id` cùng mã số/đối tượng. Không khai thay thế thì dòng hợp lệ vẫn lưu, dòng lỗi báo lỗi như cũ.
   - Quy trình theo chuẩn ngành trại giống tôm thẻ (chưa có SOP Đắc Lộc); chuỗi giai đoạn, ngưỡng nước, danh sách bệnh PCR là cấu hình, giá trị mặc định do chuyên gia trại điền lúc NV0.
   - Hiệu lực PCR trước thu hoạch mặc định 3 ngày; ngưỡng leo thang 2h; lệch kiểm kê 2% — đều cấu hình được.
   - Số PL trong bể là ước lượng (lấy mẫu đếm); số thu hoạch là số đếm thực.
@@ -702,3 +704,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 17:30 - E5-02 thêm khai báo Cơ sở (bảng sites, audit_log, trại gắn cơ sở) khớp AC-37 phần Cơ sở; AC-1..24 không đổi, hành vi cũ giữ -->
 <!-- re-verified: 2026-12-01 19:00 - E5-02 openLot thêm chặn species_mismatch và cảnh báo ident_code_missing (đã ghi ở mục E5-02 Mở lô); AC-1..24 giữ nguyên, test cũ xanh -->
 <!-- re-verified: 2026-12-01 22:00 - E5-06 importCertificate thêm replacesCertId (thay giấy cũ, AC-55/56); AC-1..54 không đổi -->
+<!-- re-verified: 2026-12-01 23:00 - E5-06 khai thay thế có dòng lỗi thì từ chối toàn bộ (AC-55/56 và Assumptions cập nhật); AC-1..54 không đổi -->

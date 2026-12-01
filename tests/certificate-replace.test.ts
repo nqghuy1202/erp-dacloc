@@ -88,11 +88,43 @@ describe("E5-06 giấy mới thay thế giấy cũ", () => {
     const w = await withA();
     // giấy C hiệu lực khác giữ bể 4
     await importCertificate(w.db, w.admin, { ...HA(w.site.id), certNo: "GXN-C" }, [{ ...ROWS_B[2] }]);
+    const before = await snapshot(w);
     const r = await importCertificate(w.db, w.admin, HB(w.site.id, w.a), ROWS_B);
     expect(r.errors).toEqual([{ row: 3, ident: ID4, reason: "ident_taken" }]);
-    expect(r.saved).toBe(2);
-    const [t4] = await w.db.select().from(tanks).where(eq(tanks.identCode, ID4));
-    expect(t4.certId).not.toBe(r.certId);
+    expect(r).toMatchObject({ saved: 0, certId: null });
+    expect(await snapshot(w)).toEqual(before); // khai thay thế có dòng lỗi: từ chối toàn bộ
+  });
+
+  it("khai thay thế mà có dòng lỗi (bad_area trên bể thuộc A): từ chối toàn bộ, bể giữ mã số; sửa dòng rồi nạp lại thì thành công", async () => {
+    const w = await withA();
+    const before = await snapshot(w);
+    const bad: CertTankRow[] = [{ ...ROWS_B[0], areaM2: "abc" }, ROWS_B[1], ROWS_B[2]];
+    const r = await importCertificate(w.db, w.admin, HB(w.site.id, w.a), bad);
+    expect(r).toMatchObject({ saved: 0, certId: null, createdFarms: 0, createdTanks: 0 });
+    expect(r.errors).toEqual([{ row: 1, ident: ID1, reason: "bad_area" }]);
+    expect(await snapshot(w)).toEqual(before);
+    expect(before.certs).toHaveLength(1);
+    expect(before.certs[0].status).toBe("active");
+    const [t1] = await w.db.select().from(tanks).where(eq(tanks.identCode, ID1));
+    expect(t1).toMatchObject({ code: "T1-B01", certId: w.a, registeredSpeciesId: before.tanks.find((t) => t.identCode === ID1)!.registeredSpeciesId });
+    expect(t1.registeredSpeciesId).not.toBeNull();
+
+    const ok = await importCertificate(w.db, w.admin, HB(w.site.id, w.a), ROWS_B);
+    expect(ok).toMatchObject({ saved: 3, errors: [] });
+    const [a] = await w.db.select().from(siteCertificates).where(eq(siteCertificates.id, w.a));
+    expect(a.status).toBe("superseded");
+    expect((await w.db.select().from(tanks).where(eq(tanks.identCode, ID1)))[0]).toMatchObject({ certId: ok.certId, areaM2: 99 });
+  });
+
+  it("quy tắc áp cho mọi lý do lỗi: bad_ident_format và unknown_species_code cũng từ chối toàn bộ", async () => {
+    const w = await withA();
+    const before = await snapshot(w);
+    for (const [row, reason] of [[{ ...ROWS_B[2], identCode: "66-22057-000001-2-II17" }, "bad_ident_format"], [{ ...ROWS_B[2], identCode: "66-22057-000001-2-II99-003" }, "unknown_species_code"]] as const) {
+      const r = await importCertificate(w.db, w.admin, HB(w.site.id, w.a), [ROWS_B[0], ROWS_B[1], row]);
+      expect(r).toMatchObject({ saved: 0, certId: null });
+      expect(r.errors.map((e) => [e.row, e.reason])).toEqual([[3, reason]]);
+      expect(await snapshot(w)).toEqual(before);
+    }
   });
 
   it("giữ lịch sử bể: bể bị gỡ mã số vẫn có cùng id và thông tin nội bộ", async () => {
@@ -126,6 +158,13 @@ describe("E5-06 giấy mới thay thế giấy cũ", () => {
     const before = await snapshot(w);
     expect(await codeOf(importCertificate(w.db, w.admin, { ...HA(w.site.id), replacesCertId: w.a }, ROWS_A))).toBe("invalid_input");
     expect(await snapshot(w)).toEqual(before);
+  });
+
+  it("không khai thay thế mà có dòng lỗi: dòng hợp lệ vẫn lưu (giữ hành vi cũ)", async () => {
+    const w = await withA();
+    const r = await importCertificate(w.db, w.admin, HB(w.site.id), [{ ...ROWS_B[0], areaM2: "abc" }, ROWS_B[2]]);
+    expect(r).toMatchObject({ saved: 1 });
+    expect(r.errors.map((e) => e.reason)).toEqual(["bad_area"]);
   });
 
   it("khai thay mà không dòng nào hợp lệ: không tạo giấy mới và giấy cũ vẫn hiệu lực", async () => {
