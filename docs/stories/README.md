@@ -23,7 +23,7 @@
 | E3-04 | PWA offline outbox, cài đặt app | NV4 · AC-6 | done |
 | E4-01 | E2E, lint, doc sync, deploy Vercel | — | done |
 | E5-01 | Nền Khai báo: vai trò R&D/Kỹ thuật/ATSH, quyền theo nhóm, menu "Khai báo", trang Tổng quan (checklist) | NV0 · AC-28, AC-37 | in-progress (khung xong; AC-28 thao tác sửa bể/ngưỡng ở E5-02/E5-04, AC-37 mục Cơ sở ở E5-02) |
-| E5-02 | Cơ sở, Khu–ao–bể (loại, đo đạc, hệ thống nuôi, khu), Kho, Đơn vị tính + import bể/ao/khu | NV0a · AC-1, AC-25, AC-26, AC-27 | todo |
+| E5-02 | Cơ sở, Khu–ao–bể (loại, đo đạc, hệ thống nuôi, khu), Kho, Đơn vị tính + import bể/ao/khu | NV0a · AC-1, AC-25, AC-26, AC-27 | in-progress (đã xong: loài II17/II23 + loại trại nuôi thương phẩm, Cơ sở + nhật ký thay đổi `audit_log` + trại gắn cơ sở ở tầng nghiệp vụ; còn lại: Khu–ao–bể, Kho, Đơn vị tính, import) |
 | E5-03 | Vật tư đầy đủ, Nhà cung cấp, Định mức + import vật tư/NCC/tồn đầu kỳ | NV0c · AC-26, AC-27 | todo |
 | E5-04 | Loài & giai đoạn (sửa được, loài mẫu mới), Chỉ tiêu & tần suất đo, Ngưỡng | NV0b · AC-35, AC-36 | todo |
 | E5-05 | Phiên bản + duyệt khai báo (khung) và Quy trình sản xuất có điểm kiểm soát | NV0e, NV0b · AC-29, AC-33, AC-34 | todo |

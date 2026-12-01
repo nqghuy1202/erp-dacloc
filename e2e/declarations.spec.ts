@@ -6,12 +6,12 @@ import { login } from "./helpers";
  * Ca RD01/KT01/AT01 cần DB demo đã chạy migration 0002 và có 3 tài khoản này (scripts/seed.ts tạo khi seed DB trống).
  */
 
-test("AC-37 admin mở Tổng quan khai báo: Kho đủ, Cơ sở sắp có", async ({ page }) => {
+test("AC-37 admin mở Tổng quan khai báo: Kho đủ, Cơ sở đã dựng (có hoặc thiếu), Cơ sở sắp có không còn", async ({ page }) => {
   await login(page, "AD01");
   await page.goto("/khai-bao");
   await expect(page.getByRole("heading", { name: "Tổng quan khai báo" })).toBeVisible();
   await expect(page.locator('tr[data-key="warehouses"]')).toHaveAttribute("data-status", "ok");
-  await expect(page.locator('tr[data-key="sites"]')).toHaveAttribute("data-status", "not_built");
+  await expect(page.locator('tr[data-key="sites"]')).not.toHaveAttribute("data-status", "not_built");
   await expect(page.locator("tr[data-key]")).toHaveCount(21);
 });
 

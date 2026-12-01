@@ -17,6 +17,7 @@ Quy ước: page là Server Component (`export const dynamic = "force-dynamic"`)
 | (office)/truy-xuat | S14 (+ /tem in tem) |
 | (office)/thong-bao | Thông báo & cảnh báo |
 | (office)/khai-bao | S18 Tổng quan khai báo (E5-01) |
+| (office)/khai-bao/co-so | Khai báo Cơ sở (E5-02): bảng + Sheet khai/sửa, chỉ admin sửa |
 | (office)/cai-dat/{danh-muc,nguoi-dung} | S15, S16 |
 | hien-truong/ | M1 Hôm nay, be/ M3, be/[tankId] M2, canh-bao M4, quet M5, toi |
 | api/ | logs/sync, cron/daily, resolve, qr/[token] — xem app-map 04 |

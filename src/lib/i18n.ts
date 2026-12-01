@@ -9,7 +9,7 @@ const vi = {
   "nav.lab": "Xét nghiệm", "nav.samples": "Hàng đợi mẫu", "nav.inventory": "Kho", "nav.stock": "Tồn kho",
   "nav.receipts": "Phiếu nhập", "nav.requests": "Yêu cầu cấp", "nav.counts": "Kiểm kê", "nav.settings": "Cài đặt",
   "farm.kind.broodstock": "Trại bố mẹ", "farm.kind.hatchery": "Trại ương", "farm.kind.grow_out": "Trại nuôi thương phẩm",
-  "nav.declare": "Khai báo", "nav.declareOverview": "Tổng quan khai báo", "nav.catalog": "Danh mục", "nav.users": "Người dùng", "nav.trace": "Tra mã lô / QR", "nav.field": "Hiện trường",
+  "nav.declare": "Khai báo", "nav.declareOverview": "Tổng quan khai báo", "nav.catalog": "Danh mục", "nav.users": "Người dùng", "nav.sites": "Cơ sở", "nav.trace": "Tra mã lô / QR", "nav.field": "Hiện trường",
   "field.today": "Hôm nay", "field.tanks": "Bể", "field.scan": "Quét", "field.alerts": "Cảnh báo", "field.me": "Tôi",
   "common.save": "Lưu", "common.cancel": "Huỷ", "common.retry": "Thử lại", "common.all": "Tất cả", "common.search": "Tìm",
   "common.logout": "Đăng xuất", "common.loading": "Đang tải", "common.sampleData": "Số liệu mẫu", "common.close": "Đóng",
@@ -25,6 +25,12 @@ const vi = {
   "ov.survival": "Tỷ lệ sống TB 30 ngày", "ov.byFarm": "Tiến độ theo trại", "ov.openAlerts": "Cảnh báo mở",
   "ov.weekly": "Sản lượng theo tuần", "ov.lowStock": "Vật tư dưới mức tối thiểu", "ov.actual": "Thực tế", "ov.plan": "Kế hoạch",
   "ov.million": "triệu", "ov.markLegend": "Vạch: mốc kế hoạch hôm nay", "ov.daysLeft": "Còn {n} ngày",
+  "sites.title": "Cơ sở", "sites.crumb": "Khai báo", "sites.metaCount": "{n} cơ sở", "sites.metaReadOnly": "Bạn chỉ xem. Chỉ Quản trị hệ thống khai báo và sửa cơ sở",
+  "sites.empty": "Chưa có cơ sở nào", "sites.emptyAdmin": "Khai báo cơ sở đầu tiên: mã, tên tổ chức và thông tin liên hệ. Sau đó gắn các trại vào cơ sở.",
+  "sites.emptyViewer": "Quản trị hệ thống chưa khai báo cơ sở. Hãy báo Quản trị hệ thống để khai báo.",
+  "sites.add": "Khai báo cơ sở", "sites.edit": "Sửa", "sites.editTitle": "Sửa cơ sở", "sites.save": "Lưu", "sites.created": "Đã khai báo cơ sở {name}", "sites.updated": "Đã lưu cơ sở {name}",
+  "sites.code": "Mã cơ sở", "sites.orgName": "Tên tổ chức", "sites.businessId": "Mã số doanh nghiệp", "sites.address": "Địa chỉ", "sites.phone": "Điện thoại", "sites.email": "Email",
+  "sites.farms": "Trại đã gắn", "sites.noFarms": "Chưa gắn trại"
 } as const;
 
 const en: Partial<Record<keyof typeof vi, string>> = {
@@ -34,7 +40,7 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "nav.lab": "Lab", "nav.samples": "Sample queue", "nav.inventory": "Inventory", "nav.stock": "Stock",
   "nav.receipts": "Receipts", "nav.requests": "Requests", "nav.counts": "Stock counts", "nav.settings": "Settings",
   "farm.kind.broodstock": "Broodstock farm", "farm.kind.hatchery": "Hatchery", "farm.kind.grow_out": "Grow-out farm",
-  "nav.declare": "Setup", "nav.declareOverview": "Setup overview", "nav.catalog": "Catalog", "nav.users": "Users", "nav.trace": "Find lot / QR", "nav.field": "Field",
+  "nav.declare": "Setup", "nav.declareOverview": "Setup overview", "nav.catalog": "Catalog", "nav.users": "Users", "nav.sites": "Sites", "nav.trace": "Find lot / QR", "nav.field": "Field",
   "field.today": "Today", "field.tanks": "Tanks", "field.scan": "Scan", "field.alerts": "Alerts", "field.me": "Me",
   "common.save": "Save", "common.cancel": "Cancel", "common.retry": "Retry", "common.all": "All", "common.search": "Search",
   "common.logout": "Sign out", "common.loading": "Loading", "common.sampleData": "Sample data", "common.close": "Close",
@@ -50,6 +56,12 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "ov.survival": "Avg survival 30 days", "ov.byFarm": "Progress by farm", "ov.openAlerts": "Open alerts",
   "ov.weekly": "Weekly harvest", "ov.lowStock": "Below minimum stock", "ov.actual": "Actual", "ov.plan": "Plan",
   "ov.million": "million", "ov.markLegend": "Mark: plan to date", "ov.daysLeft": "{n} days left",
+  "sites.title": "Sites", "sites.crumb": "Setup", "sites.metaCount": "{n} sites", "sites.metaReadOnly": "View only. Only the system administrator can declare and edit sites",
+  "sites.empty": "No sites yet", "sites.emptyAdmin": "Declare the first site: code, organisation name and contact details. Then attach farms to it.",
+  "sites.emptyViewer": "The system administrator has not declared a site yet. Ask them to declare one.",
+  "sites.add": "Declare site", "sites.edit": "Edit", "sites.editTitle": "Edit site", "sites.save": "Save", "sites.created": "Site {name} declared", "sites.updated": "Site {name} saved",
+  "sites.code": "Site code", "sites.orgName": "Organisation name", "sites.businessId": "Business registration no.", "sites.address": "Address", "sites.phone": "Phone", "sites.email": "Email",
+  "sites.farms": "Attached farms", "sites.noFarms": "No farms attached"
 };
 
 export type MsgKey = keyof typeof vi;

@@ -1,7 +1,7 @@
 import { count, eq, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { DB } from "@/lib/db/types";
-import { materials, species, tanks, users, warehouses, waterThresholds } from "@/lib/db/schema";
+import { materials, sites, species, tanks, users, warehouses, waterThresholds } from "@/lib/db/schema";
 import { fail } from "./errors";
 import type { Actor, Role } from "./types";
 
@@ -32,7 +32,7 @@ export interface DeclarationPage {
  * `built: true` = đã có bảng dữ liệu đếm được; trang sửa riêng vẫn dựng ở story ghi bên cạnh.
  */
 export const DECLARATION_PAGES: DeclarationPage[] = [
-  { key: "sites", group: "A", label: "Cơ sở / địa điểm", editors: ["admin"], approval: false, story: "E5-02", built: false },
+  { key: "sites", group: "A", label: "Cơ sở / địa điểm", editors: ["admin"], approval: false, story: "E5-02", built: true },
   { key: "tanks", group: "A", label: "Khu – ao – bể", editors: ["technical"], approval: false, story: "E5-02", built: true },
   { key: "warehouses", group: "A", label: "Kho", editors: ["storekeeper"], approval: false, story: "E5-02", built: true },
   { key: "shifts", group: "A", label: "Ca / tổ sản xuất", editors: ["farm_lead"], approval: false, story: "E5-07", built: false },
@@ -79,6 +79,7 @@ export type CompletenessStatus = "ok" | "missing" | "not_built";
 export interface CompletenessRow extends DeclarationPage { count: number | null; status: CompletenessStatus }
 
 const COUNTERS: Partial<Record<DeclarationKey, [PgTable, SQL?]>> = {
+  sites: [sites],
   tanks: [tanks],
   warehouses: [warehouses],
   users: [users, eq(users.active, true)],

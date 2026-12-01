@@ -221,3 +221,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 
 **Last Updated**: 2026-11-15
 <!-- re-verified: 2026-12-01 16:40 - E5-02 chỉ thêm một option Select và đổi nhãn qua từ điển, không đổi layout/token/component -->
+<!-- re-verified: 2026-12-01 17:30 - thêm trang Cơ sở dùng Table/Card/Empty/Sheet/ActionForm sẵn có theo GD-1..5 và ma trận trạng thái (trống, tải qua loading.tsx, lỗi qua error.tsx, chỉ xem); không dựng thành phần mới -->
