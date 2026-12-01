@@ -1,3 +1,4 @@
+import { alertText } from "@/lib/i18n";
 import { and, asc, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { DB } from "@/lib/db/types";
@@ -195,6 +196,5 @@ export function lotProgress(lot: { stockedAt: Date; expectedHarvestAt: string | 
   return { day, total, left, pct: total ? Math.min(100, (day / total) * 100) : 0 };
 }
 
-const PARAM_LABEL: Record<string, string> = { PH: "pH", TEMP: "Nhiệt độ", SALINITY: "Độ mặn", DO: "DO" };
 /** "PH 9,1 · bể B-03" → "pH 9,1" (chữ ngắn trên thẻ bể) */
-export const alertShort = (title: string) => title.split(" · ")[0].replace(/\b(PH|TEMP|SALINITY|DO)\b/g, (m) => PARAM_LABEL[m] ?? m);
+export const alertShort = (title: string) => alertText(title.split(" · ")[0]);

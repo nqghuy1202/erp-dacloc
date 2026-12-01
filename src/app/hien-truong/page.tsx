@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Check, ChevronRight, ClipboardList } from "lucide-react";
 import { db } from "@/lib/db/client";
+import { fmtSpan } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { generateDailyTasks, tasksForUser } from "@/server/planning";
 import { ymd } from "@/server/util";
@@ -35,14 +36,14 @@ export default async function TodayPage() {
     return (
       <Link href={href(r)}
         className={cn("grid min-h-[72px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-card border bg-surface px-4 py-3 shadow-sm active:bg-surface-2",
-          late > 60 ? "border-2 border-bad" : "border-line", faded && "opacity-60")}>
+          "border-line", faded && "opacity-60")}>
         <span className="num font-mono text-sm font-semibold">{r.task.slot}</span>
         <span className="min-w-0">
           <span className="block font-mono text-lg font-bold">{r.tankCode}</span>
           <span className="block text-[13px] text-fg-2">{r.task.title}</span>
           <span className="mt-1 flex flex-wrap gap-1.5">
             {r.task.source === "manual" ? <FieldBadge tone="acc">Trưởng trại giao</FieldBadge> : null}
-            {late > 60 ? <FieldBadge tone="bad">Trễ {late} phút</FieldBadge> : null}
+            {late > 60 ? <FieldBadge tone="bad">Trễ {fmtSpan("vi", late)}</FieldBadge> : null}
           </span>
         </span>
         {faded ? <Check className="text-ok" aria-label="Xong" /> : <ChevronRight className="text-fg-2" aria-hidden />}
@@ -61,13 +62,13 @@ export default async function TodayPage() {
         {!rows.length ? (
           <FieldEmpty title="Chưa được giao bể · liên hệ trưởng trại" icon={<ClipboardList size={32} aria-hidden />} />
         ) : null}
-        {now.length ? <h2 className="pt-1 text-xs font-semibold uppercase tracking-wide text-fg-2">Bây giờ</h2> : null}
+        {now.length ? <h2 className="pt-1 text-xs font-semibold text-fg-2">Bây giờ</h2> : null}
         {now.map((r) => <Item key={r.task.id} r={r} />)}
-        {later.length ? <h2 className="pt-4 text-xs font-semibold uppercase tracking-wide text-fg-2">Sau đó</h2> : null}
+        {later.length ? <h2 className="pt-4 text-xs font-semibold text-fg-2">Sau đó</h2> : null}
         {later.slice(0, 30).map((r) => <Item key={r.task.id} r={r} />)}
         {done.length ? (
           <details className="pt-4">
-            <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold uppercase tracking-wide text-fg-2">Đã xong · {done.length}</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-fg-2">Đã xong · {done.length}</summary>
             <div className="flex flex-col gap-2 pt-2">{done.map((r) => <Item key={r.task.id} r={r} faded />)}</div>
           </details>
         ) : null}

@@ -13,6 +13,7 @@ Hàm thuần nhận `db: DB` (postgres-js ở prod, PGlite ở test) + `actor: A
 | logs.ts | syncLogs idempotent theo UUID, ngưỡng nước, hao hụt, trừ kho | NV4 · AC-6..9 |
 | inventory.ts | phiếu nhập, yêu cầu/cấp phát FEFO, tiêu hao (ref_key), kiểm kê 2% | NV8–NV11 · AC-7, 15..18 |
 | planning.ts | kế hoạch + duyệt, tổng quan/xếp hạng, sinh việc hằng ngày, việc đột xuất | NV12, NV14, NV15 · AC-19, 21..24 |
+| declarations.ts | ma trận 21 trang khai báo × phòng soạn (R15), assertCanEditDeclaration, declarationCompleteness | NV0 · AC-28, AC-37 |
 | catalog.ts | import CSV bể/vật tư, trại, người dùng & quyền | NV0 · AC-1 |
 | catalog-seed.ts | loài, giai đoạn, ngưỡng, vật tư chuẩn ngành (test + seed) | — |
 | queries.ts | truy vấn đọc cho tổng quan (cảnh báo, sản lượng tuần, tồn thấp) | NV12 |

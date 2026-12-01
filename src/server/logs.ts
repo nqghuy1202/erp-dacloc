@@ -1,3 +1,4 @@
+import { paramLabel } from "@/lib/i18n";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/lib/db/types";
@@ -92,10 +93,10 @@ async function saveLog(db: DB, actor: Actor, v: z.output<typeof logInput>, serve
       const [st] = await tx.select().from(stages).where(eq(stages.id, lot!.stageId));
       const bad = thr.filter((t) => { const x = data[t.param] as number; return x < t.min || x > t.max; });
       if (bad.length) {
-        const label = bad.map((b) => `${b.param.toUpperCase()} ${String(data[b.param]).replace(".", ",")}`).join(" · ");
+        const label = bad.map((b) => `${paramLabel(b.param)} ${String(data[b.param]).replace(".", ",")}`).join(" · ");
         await raiseAlert(tx, {
           type: "water_out_of_range", severity: "bad", farmId: tank.farmId, lotId: lot!.id, tankId: tank.id,
-          title: `${label} · bể ${tank.code}`, detail: `Ngưỡng ${st.name}: ${bad.map((b) => `${b.param} ${b.min}–${b.max}`).join(", ")}`,
+          title: `${label} · bể ${tank.code}`, detail: `Ngưỡng ${st.name}: ${bad.map((b) => `${paramLabel(b.param)} ${b.min}–${b.max}`.replace(/\./g, ",")).join(", ")}`,
           dedupeKey: `water:${lot!.id}:${bad.map((b) => b.param).sort().join(",")}`,
         });
         alertTitles.push("water_out_of_range");

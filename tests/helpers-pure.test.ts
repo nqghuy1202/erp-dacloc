@@ -29,7 +29,7 @@ describe("tiện ích thuần", () => {
   });
   it("i18n: khoá thiếu ở en rơi về vi; số rút gọn theo locale", () => {
     expect(translator("en")("ov.title")).toBe("Hatchery overview");
-    expect(fmtCompact("vi", 3_500_000)).toBe("3,5 tr");
+    expect(fmtCompact("vi", 3_500_000)).toBe("3,5 triệu");
     expect(fmtCompact("en", 3_500_000)).toBe("3.5 M");
   });
   it("header: initials lấy từ đầu + từ cuối, chịu tên rỗng / dài / có dấu", () => {

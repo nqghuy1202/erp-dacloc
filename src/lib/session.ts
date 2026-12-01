@@ -27,6 +27,7 @@ export function homeFor(a: Actor) {
   if (a.role === "lab") return "/xet-nghiem";
   if (a.role === "storekeeper") return "/kho";
   if (a.role === "farm_lead") return "/san-xuat/trai";
+  if (a.role === "rnd" || a.role === "technical" || a.role === "biosecurity") return "/khai-bao";
   return "/";
 }
 

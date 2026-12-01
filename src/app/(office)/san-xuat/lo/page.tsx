@@ -78,7 +78,7 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
                 { key: "day", header: "Ngày tuổi", align: "end", sortable: true, width: 110 },
                 { key: "est", header: "Ước lượng", align: "end", sortable: true },
                 { key: "harvest", header: "Dự kiến thu", sortable: true },
-                { key: "status", header: "Trạng thái", width: 130 },
+                ...(status ? [] : [{ key: "status", header: "Trạng thái", width: 130 }]),
               ]}
               rows={rows.map(({ lot, tankCode, stage, farmName }): DataRow => {
                 const p = lotProgress(lot);
@@ -88,10 +88,10 @@ export default async function LotsPage({ searchParams }: { searchParams: Promise
                   search: `${lot.code} ${tankCode} ${farmName} ${stage.code}`,
                   sort: { code: lot.code, tank: tankCode, stage: stage.code, day: rearing ? p.day : null, est: lot.estimatedQty, harvest: lot.expectedHarvestAt ? new Date(lot.expectedHarvestAt).getTime() : null },
                   cells: {
-                    code: <Link href={`/san-xuat/lo/${lot.id}`} className="font-mono font-semibold text-accent-ink hover:underline">{lot.code}</Link>,
-                    tank: <><span className="font-mono">{tankCode}</span>{farmId ? null : <span className="ml-2 text-xs text-fg-2">{farmName}</span>}</>,
+                    code: <Link href={`/san-xuat/lo/${lot.id}`} className="whitespace-nowrap font-mono font-semibold text-accent-ink hover:underline">{lot.code}</Link>,
+                    tank: <span className="whitespace-nowrap font-mono">{tankCode}</span>,
                     stage: stage.code,
-                    day: <span className="num">{rearing ? `ngày ${fmtNum(locale, p.day)}` : "—"}</span>,
+                    day: <span className="num">{rearing ? fmtNum(locale, p.day) : "—"}</span>,
                     est: <span className="num">{fmtNum(locale, lot.estimatedQty)}</span>,
                     harvest: <span className="num">{fmtDate(locale, lot.expectedHarvestAt)}</span>,
                     status: <StatusBadge status={lot.status} locale={locale} />,

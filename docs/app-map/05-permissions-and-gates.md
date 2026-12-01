@@ -1,8 +1,8 @@
 # 05 — Phân quyền
 
 > Load khi: đổi vai trò, phạm vi trại, cổng truy cập màn.
-covers: src/server/access.ts, src/lib/session.ts, src/components/shell/nav.ts
-last_verified: 2026-11-15
+covers: src/server/access.ts, src/server/declarations.ts, src/lib/session.ts, src/components/shell/nav.ts
+last_verified: 2026-11-19
 ttl_days: 90
 
 Đăng nhập mã NV + mật khẩu (bcrypt), phiên JWT 12h cookie httpOnly. Sai 5 lần → khoá 5 phút (theo mã NV, bộ nhớ tiến trình — `// nợ: khoá chỉ trong 1 tiến trình, chuyển sang bảng DB khi chạy nhiều instance`).
@@ -14,7 +14,12 @@ ttl_days: 90
 | lab | /xet-nghiem | trại được gán | chốt/huỷ phiếu |
 | storekeeper | /kho | trại được gán + kho tổng | nhập, cấp phát, kiểm kê |
 | director | / | mọi trại | duyệt kế hoạch, duyệt kiểm kê, nhận leo thang |
-| admin | / | mọi trại | danh mục, người dùng; qua mọi assertRole |
+| admin | / | mọi trại | danh mục, người dùng; qua mọi assertRole (KHÔNG qua cổng khai báo) |
+| rnd (U7 R&D) | /khai-bao | không gán trại (khai báo dùng chung) | loài & giai đoạn, chỉ tiêu, ngưỡng, lịch mẫu, quy trình |
+| technical (U8 Kỹ thuật) | /khai-bao | không gán trại | khu–ao–bể, thiết bị |
+| biosecurity (U9 Phụ trách ATSH) | /khai-bao | không gán trại | bệnh, khu sạch–bẩn, khử trùng, cờ cấm vật tư, điểm kiểm soát quy trình |
+
+**Cổng khai báo (R15, E5-01)**: ma trận trang × phòng soạn ở `DECLARATION_PAGES` (`src/server/declarations.ts`); service ghi khai báo gọi `assertCanEditDeclaration(actor, key)` — không có vai trò sửa tất cả, admin chỉ soạn nhóm A (cơ sở, phòng ban, nhân viên, người dùng, nghiệp vụ). BGĐ xem Tổng quan khai báo, không soạn. Gán phòng ban là đề xuất mặc định chờ Đắc Lộc xác nhận (research 03 §5.1). Test: `tests/declarations.test.ts`, `e2e/declarations.spec.ts`.
 
 Cổng: `requireActor(roles)` ở page (sai vai trò → về trang chính); `assertRole/assertFarm` trong service (chặn thật, kể cả gọi action trực tiếp). Test: AC-8 (integration + e2e).
 <!-- re-verified: 2026-11-15 20:00 - session.ts chỉ thêm getThemeMode (cookie theme, không liên quan quyền); nav.ts không đổi; requireActor/canFarm không đổi -->

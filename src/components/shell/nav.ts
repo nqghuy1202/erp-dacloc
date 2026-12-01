@@ -1,5 +1,6 @@
 import type { MsgKey } from "@/lib/i18n";
 import type { Role } from "@/server/types";
+import { DECLARATION_VIEWERS } from "@/server/declarations";
 
 export type NavItem = { href: string; key: MsgKey; roles?: Role[]; children?: NavItem[]; icon: "home" | "fish" | "flask" | "box" | "cog" | "phone" };
 
@@ -21,7 +22,8 @@ export const NAV: NavItem[] = [
     { href: "/kho/yeu-cau", key: "nav.requests", icon: "box", roles: ["storekeeper", "farm_lead", "director"] },
     { href: "/kho/kiem-ke", key: "nav.counts", icon: "box", roles: ["storekeeper", "farm_lead", "director"] },
   ] },
-  { href: "/cai-dat/danh-muc", key: "nav.settings", icon: "cog", roles: ["admin"], children: [
+  { href: "/khai-bao", key: "nav.declare", icon: "cog", roles: DECLARATION_VIEWERS, children: [
+    { href: "/khai-bao", key: "nav.declareOverview", icon: "cog", roles: DECLARATION_VIEWERS },
     { href: "/cai-dat/danh-muc", key: "nav.catalog", icon: "cog", roles: ["admin"] },
     { href: "/cai-dat/nguoi-dung", key: "nav.users", icon: "cog", roles: ["admin"] },
   ] },

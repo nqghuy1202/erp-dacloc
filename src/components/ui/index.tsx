@@ -11,8 +11,8 @@ import { cn } from "./cn";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const AX_VARIANT = { primary: "primary", secondary: "secondary", ghost: "ghost", danger: "destructive" } as const;
 
-export { textOf } from "./text";
-import { textOf } from "./text";
+export { buttonParts, textOf } from "./text";
+import { buttonParts, textOf } from "./text";
 
 const full = (c?: string) => (c && /(^|\s)w-full(\s|$)/.test(c) ? "100%" : undefined);
 
@@ -25,10 +25,11 @@ export function Button({ variant = "secondary", size, className, children, disab
   disabled?: boolean; onClick?: ComponentProps<"button">["onClick"]; type?: "button" | "submit" | "reset"; name?: string; value?: string; form?: string;
 }) {
   const label = rest["aria-label"] ?? textOf(children);
+  const bp = buttonParts(children);
   return (
-    <AxButton label={label} variant={AX_VARIANT[variant]} size={size} isDisabled={disabled} type={type} name={name} value={value} form={form}
+    <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} label={label} variant={AX_VARIANT[variant]} size={size} isDisabled={disabled} type={type} name={name} value={value} form={form}
       onClick={onClick as never} tooltip={rest.title} aria-describedby={rest["aria-describedby"]} className={className} width={full(className)}>
-      {typeof children === "string" ? undefined : children}
+      {bp.content}
     </AxButton>
   );
 }
@@ -36,9 +37,10 @@ export function Button({ variant = "secondary", size, className, children, disab
 /** Nút dạng liên kết — Astryx render qua LinkProvider (next/link) đặt ở Providers. */
 export function LinkButton({ variant = "secondary", size, className, children, href, ...rest }: BtnProps & { href: string; prefetch?: boolean }) {
   const label = rest["aria-label"] ?? textOf(children);
+  const bp = buttonParts(children);
   return (
-    <AxButton href={href} label={label} variant={AX_VARIANT[variant]} size={size} tooltip={rest.title} className={className} width={full(className)}>
-      {typeof children === "string" ? undefined : children}
+    <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} href={href} label={label} variant={AX_VARIANT[variant]} size={size} tooltip={rest.title} className={className} width={full(className)}>
+      {bp.content}
     </AxButton>
   );
 }

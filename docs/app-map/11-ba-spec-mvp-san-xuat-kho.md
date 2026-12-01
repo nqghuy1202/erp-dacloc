@@ -2,7 +2,7 @@
 
 > Load khi: task chạm hành vi / nghiệp vụ / flow / acceptance của sản xuất giống (bố mẹ → PL), nhật ký bể, xét nghiệm, lô thành phẩm, truy xuất QR, kho vật tư.
 covers: src/server, src/app/(office), src/app/hien-truong, src/app/api
-last_verified: 2026-11-15
+last_verified: 2026-12-01
 ttl_days: 90
 
 > **Mục đích**: oracle HÀNH VI cho MVP — USER nào làm nghiệp vụ gì, flow vào/ra sao, đúng-sai đo bằng AC nào. KHÔNG mô tả giao diện (việc của design-spec). Nguồn bối cảnh: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md).
@@ -664,3 +664,4 @@ ttl_days: 90
 <!-- re-verified: 2026-11-15 20:00 - chỉ đổi giao diện (ADR 0003): không đổi server, server action, quy tắc nghiệp vụ hay AC; S6 tìm/sắp xếp phía trình duyệt không đổi dữ liệu trả về -->
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx chỉ đổi giao diện form/bảng; server action, quy tắc nghiệp vụ, AC không đổi; ô tìm bảng lọc phía trình duyệt, không đổi dữ liệu trả về -->
 <!-- re-verified: 2026-11-15 20:50 - generateDailyTasks chỉ đổi cách chèn (gộp khối 500 thay vì mỗi lô một lệnh); R12 không trùng (unique index + onConflictDoNothing) và AC-23 giữ nguyên, test AC-23 xanh -->
+<!-- re-verified: 2026-12-01 14:30 - code E5-01 khớp NV0/R15/AC-28/AC-37 đã có (9 vai trò, ma trận 21 trang, độ đầy đủ khai báo); sửa lỗi tồn 0 chỉ làm S10 hiện dòng tồn 0 của kho tổng cùng điều kiện với cảnh báo tồn thấp; nhãn chỉ tiêu trong cảnh báo chỉ đổi cách hiển thị; AC-1..24 không đổi, 64 test xanh -->

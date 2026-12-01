@@ -5,7 +5,7 @@ import { farms, materials, tanks, userFarms, users, warehouses } from "@/lib/db/
 import { assertRole } from "./access";
 import { hashPassword } from "./auth";
 import { fail } from "./errors";
-import type { Actor, Role } from "./types";
+import { type Actor, ROLES } from "./types";
 
 export type ImportError = { row: number; code?: string; reason: "duplicate_code" | "invalid_row" | "unknown_farm" };
 
@@ -96,7 +96,7 @@ export async function createFarm(db: DB, actor: Actor, input: z.input<typeof far
 export const userInput = z.object({
   empCode: z.string().trim().min(2).max(20).regex(/^[A-Za-z0-9_-]+$/),
   name: z.string().trim().min(1).max(80),
-  role: z.enum(["worker", "farm_lead", "lab", "storekeeper", "director", "admin"]),
+  role: z.enum(ROLES),
   password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự").max(72),
   farmIds: z.array(z.coerce.number().int().positive()).default([]),
 });
@@ -108,7 +108,7 @@ export async function createUser(db: DB, actor: Actor, input: z.input<typeof use
   const [dup] = await db.select().from(users).where(eq(users.empCode, empCode));
   if (dup) fail("duplicate_code", "Mã nhân viên đã tồn tại");
   return db.transaction(async (tx) => {
-    const [u] = await tx.insert(users).values({ empCode, name: v.name, role: v.role as Role, passwordHash: await hashPassword(v.password) }).returning();
+    const [u] = await tx.insert(users).values({ empCode, name: v.name, role: v.role, passwordHash: await hashPassword(v.password) }).returning();
     if (v.farmIds.length) await tx.insert(userFarms).values(v.farmIds.map((farmId) => ({ userId: u.id, farmId })));
     return u;
   });

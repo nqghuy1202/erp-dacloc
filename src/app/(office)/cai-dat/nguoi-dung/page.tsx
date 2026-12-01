@@ -22,7 +22,7 @@ export default async function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Người dùng & quyền" crumb="Cài đặt" meta={`${users.length} người · ${users.filter((u) => !u.active).length} đã khoá`} actions={add} />
+      <PageHeader title="Người dùng & quyền" crumb="Khai báo" meta={`${users.length} người · ${users.filter((u) => !u.active).length} đã khoá`} actions={add} />
       <Card>
         <CardBody>
           {users.length > 1 ? (

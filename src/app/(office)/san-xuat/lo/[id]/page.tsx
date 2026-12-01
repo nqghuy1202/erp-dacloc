@@ -175,7 +175,6 @@ export default async function LotPage({ params, searchParams }: { params: Promis
         meta={<span className="num">Bể <span className="font-mono">{tank.code}</span> · {sp_.nameVi} · thả {fmtDate(locale, lot.stockedAt)}</span>}
         actions={
           <>
-            {isLead && rearing ? <AddTaskSheet lotId={lot.id} today={today} /> : null}
             {canTest && rearing ? (
               <ActionForm action={requestTestAction}>
                 <input type="hidden" name="lotId" value={lot.id} />
@@ -192,7 +191,7 @@ export default async function LotPage({ params, searchParams }: { params: Promis
               blockers.length ? (
                 <div className="flex flex-col items-end gap-1">
                   <Button variant="primary" disabled aria-describedby="harvest-why">Thu hoạch</Button>
-                  <span id="harvest-why" className="text-xs text-fg-2">{blockers.map((b) => REASON[b] ?? b).join(" · ")}</span>
+                  <span id="harvest-why" className="text-[13px] font-medium text-warn-ink">{blockers.map((b) => REASON[b] ?? b).join(" · ")}</span>
                 </div>
               ) : (
                 <HarvestSheet lotId={lot.id} lotCode={lot.code} tankCode={tank.code} estimated={lot.estimatedQty}
@@ -284,6 +283,8 @@ export default async function LotPage({ params, searchParams }: { params: Promis
           ))}
         </nav>
         <CardBody>
+          {/* Thêm việc đột xuất nằm cùng nhật ký thay vì hàng nút đầu trang (tối đa 3 nút/hàng — rà soát 2026-11-19 M7) */}
+          {tab === "nhat-ky" && isLead && rearing ? <div className="mb-4 flex justify-end"><AddTaskSheet lotId={lot.id} today={today} /></div> : null}
           {tab === "nhat-ky" && logDays ? (
             logDays.days.length ? (
               <div className="flex flex-col gap-6">

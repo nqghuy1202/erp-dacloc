@@ -17,7 +17,7 @@ test("chưa đăng nhập → về trang đăng nhập", async ({ page }) => {
 test("AC-19/AC-22 BGĐ xem tổng quan: khối kế hoạch, xếp hạng 11 trại giống", async ({ page }) => {
   await login(page, "GD01");
   await expect(page.getByRole("heading", { name: "Tổng quan khu sản xuất" })).toBeVisible();
-  await expect(page.getByText("Sản lượng PL thu hoạch · thực / kế hoạch tháng")).toBeVisible();
+  await expect(page.getByText("PL thu hoạch tháng này")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tiến độ theo trại" })).toBeVisible();
   // bỏ nút chính "Xem trại chậm nhất" (cũng trỏ /san-xuat/trai/…) — chỉ đếm dòng xếp hạng
   const rows = page.locator('a[href^="/san-xuat/trai/"]').filter({ hasNotText: "Xem trại chậm nhất" });

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { db } from "@/lib/db/client";
-import { fmtAgo, fmtCompact, fmtMillion, fmtNum } from "@/lib/i18n";
+import { alertText, fmtAgo, fmtCompact, fmtMillion, fmtNum } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { overview } from "@/server/planning";
 import { lowStock, openAlerts, survival30, weeklyHarvest } from "@/server/queries";
@@ -69,7 +69,7 @@ export default async function OverviewPage() {
 
       <div className="mb-4 grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card>
-          <CardHeader title={t("ov.byFarm")} right={<span>% kế hoạch tháng · vạch = mốc hôm nay</span>} />
+          <CardHeader title={t("ov.byFarm")} right={<span>% kế hoạch tháng</span>} />
           <CardBody>
             <div className="flex flex-col gap-1">
               {o.ranking.map((r) => {
@@ -95,7 +95,7 @@ export default async function OverviewPage() {
                   <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
                     <Badge tone={a.severity === "bad" ? "bad" : "warn"}>{a.severity === "bad" ? "Khẩn" : "Theo dõi"}</Badge>
                     <div className="min-w-0">
-                      <Link href={a.lotId ? `/san-xuat/lo/${a.lotId}` : "/thong-bao"} className="font-medium hover:underline">{a.title}</Link>
+                      <Link href={a.lotId ? `/san-xuat/lo/${a.lotId}` : "/thong-bao"} className="font-medium hover:underline">{alertText(a.title)}</Link>
                       <div className="text-xs text-fg-2">{farmName ?? "Toàn khu"} · {a.detail}{a.escalated ? " · đã leo thang" : ""}</div>
                     </div>
                     <span className="text-xs text-fg-2">{fmtAgo(locale, a.createdAt)}</span>
@@ -109,7 +109,7 @@ export default async function OverviewPage() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card>
-          <CardHeader title={t("ov.weekly")} right={<><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-accent" />{t("ov.actual")}</span><span className="inline-flex items-center gap-1"><i className="h-0.5 w-3 bg-fg-2" />{t("ov.plan")}</span><span>· {t("ov.million")} PL</span></>} />
+          <CardHeader title={t("ov.weekly")} right={<><span className="inline-flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-accent" />{t("ov.actual")}</span><span className="inline-flex items-center gap-1"><i className="h-0.5 w-3 bg-fg-2" />{t("ov.plan")}</span><span>{t("ov.million")} PL</span></>} />
           <CardBody><WeeklyChart data={weekly} label="Sản lượng 12 tuần, triệu PL" /></CardBody>
         </Card>
         <Card>

@@ -12,7 +12,7 @@ export function SyncBadge() {
   const label = s.syncing ? "Đang đồng bộ" : ok ? "Đã đồng bộ" : !s.online ? `Ngoại tuyến · ${s.pending} chờ` : s.lastError ? `${s.lastError} · ${s.pending} chờ` : `${s.pending} dòng chờ`;
   return (
     <button type="button" onClick={() => void flush()} aria-label={`${label}. Bấm để đồng bộ lại`}
-      className={cn("ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold", ok ? "bg-ok-soft text-ok-ink" : "bg-warn-soft text-warn-ink")}>
+      className={cn("ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold", ok ? "bg-ok-soft text-ok-ink" : "bg-warn-soft text-warn-ink")}>
       {s.syncing ? <RefreshCw size={14} className="animate-spin" /> : ok ? <Cloud size={14} /> : <CloudOff size={14} />}{label}
     </button>
   );

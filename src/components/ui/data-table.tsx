@@ -42,9 +42,30 @@ export function DataTable({ columns, rows, searchLabel, emptyTitle, noMatchTitle
         <TextInput label={searchLabel} isLabelHidden placeholder={searchLabel} value={q} onChange={setQ} hasClear startIcon={Search} type="search" width="min(100%, 360px)" />
       </div>
       {sortedData.length ? (
-        <div className="overflow-x-auto">
-          <Table data={sortedData} columns={cols} idKey="__id" plugins={{ sortable }} hasHover density="balanced" />
-        </div>
+        <>
+          <div className="hidden overflow-x-auto md:block">
+            <Table data={sortedData} columns={cols} idKey="__id" plugins={{ sortable }} hasHover density="balanced" />
+          </div>
+          {/* Mobile: bảng thành danh sách thẻ (design-spec 12 §2) — cột đầu là tiêu đề, các cột còn lại "nhãn: giá trị" */}
+          <ul className="divide-y divide-line md:hidden">
+            {sortedData.map((it) => {
+              const [head, ...rest] = columns;
+              return (
+                <li key={it.__id} className="px-4 py-3">
+                  <div className="min-w-0 whitespace-nowrap">{it.__cells[head.key]}</div>
+                  <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">
+                    {rest.map((c) => (
+                      <div key={c.key} className="flex min-w-0 items-center justify-between gap-2">
+                        <dt className="min-w-0 truncate text-fg-2" title={c.header}>{c.header}</dt>
+                        <dd className="num shrink-0 whitespace-nowrap text-right">{it.__cells[c.key]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : (
         <div className="py-8"><EmptyState title={noMatchTitle} isCompact /></div>
       )}

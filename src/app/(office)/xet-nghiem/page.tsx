@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { db } from "@/lib/db/client";
-import { fmtDate, fmtTime } from "@/lib/i18n";
+import { fmtDate, fmtSpan, fmtTime } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { labQueue } from "@/server/queries-lab";
 import { Badge, Card, CardBody, Empty, LinkButton, PageHeader } from "@/components/ui";
@@ -19,7 +19,7 @@ const PAGE = 50;
 function dueText(due: Date, now: Date) {
   const ms = due.getTime() - now.getTime();
   const m = Math.round(Math.abs(ms) / 60000);
-  const span = m < 60 ? `${m} phút` : m < 48 * 60 ? `${Math.round(m / 60)} giờ` : `${Math.round(m / 1440)} ngày`;
+  const span = fmtSpan("vi", m);
   return { overdue: ms < 0, text: ms < 0 ? `Quá hạn ${span}` : `Còn ${span}` };
 }
 

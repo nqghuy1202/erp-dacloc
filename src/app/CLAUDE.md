@@ -6,8 +6,8 @@ Quy ước: page là Server Component (`export const dynamic = "force-dynamic"`)
 
 | Thư mục | Màn |
 |---|---|
-| layout.tsx · layers.css · globals.css | Gốc: `layers.css` import ĐẦU TIÊN (thứ tự cascade layer), `globals.css` = Tailwind 4 + CSS Astryx + ánh xạ token app → Astryx; `Providers` + `data-theme` từ cookie |
-| dang-nhap/ | Đăng nhập mã NV (nút nhẹ, không JS Astryx) |
+| layout.tsx · layers.css · globals.css | Gốc: `layers.css` import ĐẦU TIÊN (thứ tự cascade layer), `globals.css` = Tailwind 4 + CSS Astryx + ánh xạ token app → Astryx; `Providers` + `data-theme` từ cookie; đăng ký `public/sw.js` chỉ khi production (dev: SW cache-first giữ JS cũ) |
+| dang-nhap/ | Đăng nhập mã NV — Astryx (Card, TextInput lg 48px có icon, CheckboxInput "Hiện mật khẩu", Button isLoading, Banner lỗi); sai thì giữ mã NV, xoá mật khẩu (ADR 0003 cập nhật 2026-11-20) |
 | actions.ts | login, logout, setLocale |
 | (office)/layout.tsx | Shell văn phòng (Astryx AppShell): SideNav theo vai trò + TopNav (chuông, sáng/tối, tài khoản có VI/EN và đăng xuất) |
 | (office)/page.tsx | S1 Tổng quan |
@@ -16,6 +16,7 @@ Quy ước: page là Server Component (`export const dynamic = "force-dynamic"`)
 | (office)/kho/{,nhap,yeu-cau,kiem-ke} | S10–S13 |
 | (office)/truy-xuat | S14 (+ /tem in tem) |
 | (office)/thong-bao | Thông báo & cảnh báo |
+| (office)/khai-bao | S18 Tổng quan khai báo (E5-01) |
 | (office)/cai-dat/{danh-muc,nguoi-dung} | S15, S16 |
 | hien-truong/ | M1 Hôm nay, be/ M3, be/[tankId] M2, canh-bao M4, quet M5, toi |
 | api/ | logs/sync, cron/daily, resolve, qr/[token] — xem app-map 04 |

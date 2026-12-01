@@ -92,8 +92,9 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S12 | Yêu cầu cấp vật tư | product | S10, S7, mobile `Tôi` (U2) | U2 tạo yêu cầu; U4 cấp phát FEFO | Yêu cầu kế tiếp trong hàng đợi | Cấp phát (U4) / Gửi yêu cầu (U2) | NV9 · AC-16 |
 | S13 | Kiểm kê | product | S10 | Nhập số đếm thực, xem chênh lệch, duyệt | Duyệt / gửi duyệt | Gửi duyệt (U4) / Duyệt (U2) | NV11 · AC-18 |
 | S14 | Truy xuất lô | read | ô tra sidebar, tab `Quét`, URL QR | Xem chuỗi nguồn gốc của lô thành phẩm | In / chia sẻ tem QR | In tem QR | NV13 · AC-14 |
-| S15 | Danh mục & import | product | sidebar Cài đặt | Thiết lập trại, bể, loài, giai đoạn, ngưỡng, vật tư | Sửa dòng lỗi import | Import file | NV0 · AC-1 |
-| S16 | Người dùng & quyền | product | sidebar Cài đặt | Gán vai trò và trại | Mời người kế tiếp | Thêm người dùng | NV0 · AC-8 |
+| S15 | Danh mục & import | product | sidebar Khai báo | Thiết lập trại, bể, loài, giai đoạn, ngưỡng, vật tư | Sửa dòng lỗi import | Import file | NV0 · AC-1 |
+| S16 | Người dùng & quyền | product | sidebar Khai báo | Gán vai trò và trại | Mời người kế tiếp | Thêm người dùng | NV0 · AC-8 |
+| S18 | Tổng quan khai báo | read | sidebar Khai báo; trang chính của U7–U9 | Mục nào còn thiếu, ai soạn trang nào | Mở trang khai báo của mình | — (chưa có trang soạn; nút "Mở" tới route cũ cho admin) | NV0 · AC-37 |
 | M1 | Hôm nay (mobile) | product | mở app U1/U2 | Việc nào phải làm ngay, còn bao nhiêu việc | Chạm 1 việc để ghi | Ghi việc kế tiếp | NV4 |
 | M2 | Ghi nhật ký bể (mobile) | product | M1, M3, quét QR bể | Ghi cho ăn / nước / hao hụt nhanh | Bể kế tiếp trong danh sách | Lưu | NV4 · AC-6, AC-8, AC-9 |
 | M3 | Bể của tôi (mobile) | product | tab `Bể` | Xem nhanh từng bể: giai đoạn, nước gần nhất, cảnh báo | Mở ghi nhật ký | Ghi nhật ký | NV4 |
@@ -102,7 +103,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 
 ## 2. Layout & mật độ (từng màn chính)
 - **S1 Tổng quan** (trả lời: đạt kế hoạch chưa, trại nào chậm):
-  1. Khối đầu toàn chiều ngang: **Sản lượng thu tháng thực / kế hoạch** — số lớn 40px "68,2 / 300 tr PL", thanh tiến độ có vạch "kế hoạch tới hôm nay", chữ trạng thái "Chậm 4,1 tr so với kế hoạch" hoặc "Vượt …".
+  1. Khối đầu toàn chiều ngang: **Sản lượng thu tháng thực / kế hoạch** — nhãn "PL thu hoạch tháng này", số lớn 40px "68,2 / 300 triệu PL", thanh tiến độ có vạch "kế hoạch tới hôm nay" (chú thích không gọi tên màu — vạch đổi màu theo giao diện tối), chữ trạng thái "Chậm 4,1 triệu PL" hoặc "Vượt …". Đơn vị luôn viết "triệu" (2026-11-19).
   2. Hàng 3 KPI phụ (20–24px): Lô đang ương · PL ước lượng trong bể · Tỷ lệ sống TB 30 ngày.
   3. Hai cột: trái = **Tiến độ theo trại** — thanh ngang 14 trại xếp % đạt tăng dần, vạch mốc chung, trại dưới mốc > 10 điểm có nhãn "Chậm"; bấm thanh → S2. Phải = **Cảnh báo mở** (tất cả, sắp theo mức độ rồi thời gian, tối đa 6 + "Tất cả").
   4. Hàng cuối: sản lượng 12 tuần thực vs kế hoạch (cột + đường) · vật tư dưới mức tối thiểu (5 dòng).
@@ -112,13 +113,13 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 - **S17 Kế hoạch**: bảng lô dự kiến theo tháng (bể, ngày thả, số thả, ngày thu, số thu dự kiến), tổng cố định đầu bảng, trạng thái kế hoạch (Nháp · Chờ duyệt · Đã duyệt · Trả lại); sao chép tháng trước.
 - **Bảng nghiệp vụ** (S4, S6, S8, S10–S13, S15, S16): hàng 48px, cột số căn phải tabular-nums, ≤ 7 cột desktop, lọc + tìm ở đầu, hành động phụ trong menu ⋯ cuối dòng, phân trang 50 dòng.
 - **Form nhập** (phiếu nhập, phiếu kết quả, tiếp nhận đàn): Sheet bên phải trên desktop (giữ ngữ cảnh bảng), toàn màn trên mobile. Form > 8 trường hoặc nhiều dòng chi tiết (phiếu nhập, kiểm kê) → trang riêng.
-- **M1 Hôm nay**: đầu màn số lớn "Còn 4/12 việc" + thanh tiến độ ngày; nhóm Bây giờ (gồm việc trễ, nhãn "Trễ 25 phút") · Sau đó · Đã xong (thu gọn); việc đột xuất có nhãn "Trưởng trại giao".
+- **M1 Hôm nay**: đầu màn số lớn "Còn 4/12 việc" + thanh tiến độ ngày; nhóm Bây giờ (gồm việc trễ, nhãn "Trễ 25 phút" / "Trễ 13 giờ"; trễ báo bằng nhãn, không tô viền đỏ cả thẻ) · Sau đó · Đã xong (thu gọn); việc đột xuất có nhãn "Trưởng trại giao".
 - **M2 Ghi nhật ký**: chọn loại bằng segmented 3 lựa chọn (Cho ăn · Nước · Hao hụt); trường số dùng bàn phím số, bước +/− cỡ 48dp; vật tư cho ăn gợi ý theo lần trước của bể; nút Lưu cố định đáy màn, rộng toàn phần, 56dp. Sau lưu tự chuyển bể kế tiếp.
 
 ## 3. Component (shadcn)
 | Nhu cầu | Component | Ghi chú |
 |---|---|---|
-| Danh sách nghiệp vụ | `DataTable` (Astryx Table + tìm + sắp xếp, `ui/data-table.tsx`) cho S6; `SearchTable` (bảng tĩnh + ô tìm, `ui/search-rows.tsx`) cho S4, S8, S10–S13, S15, S16 | tìm không dấu phía trình duyệt trên trang đã tải; lọc theo trại/giai đoạn/trạng thái vẫn ở server (form GET). Bảng chi tiết (S3, S13 chi tiết, S14) và khối "vật tư dưới mức" S1 giữ `Table` tĩnh |
+| Danh sách nghiệp vụ | `DataTable` (Astryx Table + tìm + sắp xếp, `ui/data-table.tsx`) cho S6; `SearchTable` (bảng tĩnh + ô tìm, `ui/search-rows.tsx`) cho S4, S8, S10–S13, S15, S16 | tìm không dấu phía trình duyệt trên trang đã tải; lọc theo trại/giai đoạn/trạng thái vẫn ở server (form GET). Bảng chi tiết (S3, S13 chi tiết, S14) và khối "vật tư dưới mức" S1 giữ `Table` tĩnh. `DataTable` dưới `md` thành danh sách thẻ (2026-11-19); `SearchTable` chưa — nợ: bảng tĩnh vẫn cuộn ngang ở 375px, nâng khi chuyển các màn đó sang DataTable. S6 ẩn cột Trạng thái khi đã lọc một trạng thái; S10 lọc kho bằng ô chọn; S3 nút "Thêm việc" nằm ở tab Nhật ký (hàng đầu trang ≤ 3 nút) |
 | Lưới bể / trại | Card nhỏ dạng `<button>` | toàn thẻ bấm được, có focus ring |
 | Form ngắn | `Sheet` = Astryx `Drawer` phải, rộng 520px, toàn màn < 640px, `purpose="form"` (bấm ra ngoài không đóng, Esc đóng) | form dựng lại mỗi lần mở |
 | Ô nhập | `Field` + `Input`/`Select`/`Textarea` (`ui/fields.tsx`) = Astryx `TextInput`/`Selector`/`TextArea`, giữ API native (name/defaultValue) qua `htmlName` | Selector > 8 lựa chọn có ô tìm; mobile mở dạng bottom sheet (`presentation="adaptive"`). Ô ngày/số/giờ/tệp giữ input native (bàn phím số, lịch hệ điều hành, min/max/step) |
@@ -168,6 +169,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S14 Truy xuất | Nội bộ cần login (QR công khai: phase 2) | Mã không tồn tại: "Không tìm thấy lô" + nhập lại | Skeleton chuỗi | Mắt xích thiếu hiện rõ "Thiếu dữ liệu: phiếu PCR" | Lô Green House nhiều nguồn: chuỗi rẽ nhánh, mỗi nhánh thu gọn được |
 | S15 Danh mục | Chỉ U6 | Checklist thiết lập lần đầu | Skeleton | Import lỗi định dạng: "File không đúng mẫu" + tải file mẫu | 5.000 dòng import: tiến trình % |
 | S16 Người dùng | Chỉ U6 | "Mới có bạn" + Thêm người dùng | Skeleton | Thử lại | Tên dài cắt + đủ ở chi tiết |
+| S18 Tổng quan khai báo | Người soạn + BGĐ; vai trò khác về trang chính | Mọi mục "Thiếu" (đếm 0), không ẩn dòng | Skeleton chung (office) | ErrorState chung | 21 dòng / 4 nhóm; bảng cuộn ngang ở 375px |
 | M1 Hôm nay | Phiên hết hạn: giữ dữ liệu chờ đồng bộ, yêu cầu đăng nhập lại | "Chưa được giao bể" + liên hệ trưởng trại | Skeleton danh sách | Offline: dùng dữ liệu đã lưu, nhãn "Ngoại tuyến" | 30 bể/người: nhóm theo giờ |
 | M2 Ghi nhật ký | Bể không được giao → chặn trước khi nhập (AC-8) | — | — | Lưu thất bại → vào hàng chờ đồng bộ, không mất dữ liệu | Giá trị phi lý (pH 14, âm) chặn tại trường |
 | M3 Bể của tôi | như M1 | như M1 | Skeleton | Offline: dữ liệu lần đồng bộ cuối + giờ | — |

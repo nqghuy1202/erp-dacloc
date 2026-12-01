@@ -1,20 +1,45 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { LockKeyhole, UserRound } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
+import { Banner } from "@astryxdesign/core/Banner";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Heading } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/Layout";
 import { login } from "../actions";
-// Màn đăng nhập là cửa vào chung của cả công nhân (điện thoại yếu) → dùng nút nhẹ của hiện trường, không kéo JS Astryx.
-import { FieldSubmit } from "@/components/field/client";
 
-export function LoginForm({ labels }: { labels: { title: string; empCode: string; password: string; submit: string } }) {
-  const [state, action] = useActionState(login, {});
+type Labels = { title: string; empCode: string; password: string; showPassword: string; submit: string; error: string };
+
+// Cả hai ô đều bắt buộc nên không hiện nhãn "Bắt buộc" (isRequired) cho đỡ rối; `required` + `id` native đi qua rest props tới <input>
+// để trình duyệt vẫn chặn ô trống và e2e vẫn chọn được #empCode/#password (cùng cách ui/fields.tsx).
+const native = (id: string) => ({ required: true, id }) as Record<string, unknown>;
+
+export function LoginForm({ labels }: { labels: Labels }) {
+  const [state, action, pending] = useActionState(login, {});
+  const [empCode, setEmpCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [reveal, setReveal] = useState(false);
+  // Sai thông tin: giữ mã nhân viên, xoá mật khẩu để gõ lại (state.at đổi mỗi lần server trả lỗi, kể cả cùng nội dung).
+  useEffect(() => { if (state.error) setPassword(""); }, [state.error, state.at]);
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6 shadow-sm">
-      <h1 className="text-[22px] font-semibold">{labels.title}</h1>
-      <label className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold text-fg">{labels.empCode}</span>
-        <input id="empCode" name="empCode" required autoComplete="username" autoCapitalize="none" className="min-h-12 rounded-ctl border border-line-strong bg-surface px-3 text-base hover:border-fg-2 focus-visible:border-accent" /></label>
-      <label className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold text-fg">{labels.password}</span>
-        <input id="password" name="password" type="password" required autoComplete="current-password" className="min-h-12 rounded-ctl border border-line-strong bg-surface px-3 text-base hover:border-fg-2 focus-visible:border-accent" /></label>
-      {state.error ? <p role="alert" className="rounded-ctl bg-bad-soft px-3 py-2 text-[13px] font-medium text-bad-ink">{state.error}</p> : null}
-      <FieldSubmit>{labels.submit}</FieldSubmit>
-    </form>
+    <Card padding={6} width="100%" elevation="low">
+      <form action={action}>
+        <VStack gap={5}>
+          <Heading level={2}>{labels.title}</Heading>
+          {state.error ? <Banner status="error" title={state.error} collapsible={false} /> : null}
+          <VStack gap={4}>
+            <TextInput label={labels.empCode} htmlName="empCode" value={empCode} onChange={setEmpCode} size="lg" width="100%" controlClassName="min-h-12"
+              startIcon={UserRound} autoComplete="username" autoCapitalize="characters" hasAutoCorrect={false} hasSpellCheck={false}
+              enterKeyHint="next" {...native("empCode")} />
+            <TextInput label={labels.password} htmlName="password" type={reveal ? "text" : "password"} value={password} onChange={setPassword} size="lg" width="100%" controlClassName="min-h-12"
+              startIcon={LockKeyhole} autoComplete="current-password" enterKeyHint="go" {...native("password")} />
+            <CheckboxInput label={labels.showPassword} value={reveal} onChange={setReveal} />
+          </VStack>
+          <Button type="submit" variant="primary" size="lg" width="100%" className="min-h-12" label={labels.submit} isLoading={pending} />
+        </VStack>
+      </form>
+    </Card>
   );
 }

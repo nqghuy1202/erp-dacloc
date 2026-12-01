@@ -58,6 +58,10 @@ async function main() {
   const lab = await mk("XN01", "Phạm Thị Dung", "lab", farmRows.map((f) => f.id));
   const store = await mk("KH01", "Lê Văn Hải", "storekeeper", farmRows.map((f) => f.id));
   const leadBm = await mk("TT00", "Đỗ Văn Bình", "farm_lead", bms.map((f) => f.id));
+  // Người soạn khai báo theo phòng ban (E5-01, R15) — khai báo dùng chung toàn khu, không gán trại
+  await mk("RD01", "Trần Minh Quân", "rnd", []);
+  await mk("KT01", "Lý Văn Tâm", "technical", []);
+  await mk("AT01", "Hồ Thị Ngọc", "biosecurity", []);
   const leads: Awaited<ReturnType<typeof mk>>[] = [];
   const workers: Record<number, Awaited<ReturnType<typeof mk>>[]> = {};
   const names = ["Trần Thị Bích", "Lê Văn Cường", "Võ Thị Hoa", "Ngô Văn Khoa", "Huỳnh Thị Lan", "Phan Văn Minh"];

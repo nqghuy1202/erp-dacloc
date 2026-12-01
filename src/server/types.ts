@@ -1,4 +1,5 @@
-export type Role = "worker" | "farm_lead" | "lab" | "storekeeper" | "director" | "admin";
+export const ROLES = ["worker", "farm_lead", "lab", "storekeeper", "director", "admin", "rnd", "technical", "biosecurity"] as const;
+export type Role = (typeof ROLES)[number];
 
 export interface Actor {
   id: number;

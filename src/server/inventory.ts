@@ -48,6 +48,14 @@ export async function stockList(db: DB, actor: Actor, warehouseId?: number) {
     warehouseId: stockTx.warehouseId, materialId: stockTx.materialId, qty: sql<number>`sum(${stockTx.qty})::float8`,
   }).from(stockTx).where(inArray(stockTx.warehouseId, ids)).groupBy(stockTx.warehouseId, stockTx.materialId);
   const mats = await db.select().from(materials);
+  // bug-fix-stock-zero 2026-11-19: vật tư có mức tối thiểu nhưng chưa từng nhập kho tổng không có stock_tx → từng biến mất khỏi S10
+  // trong khi S1 (lowStock) vẫn báo dưới mức. Thêm dòng tồn 0 cho kho tổng, cùng điều kiện với lowStock (không cấm, minStock > 0).
+  const has = new Set(rows.map((r) => `${r.warehouseId}:${r.materialId}`));
+  for (const w of visible.filter((x) => x.farmId == null && ids.includes(x.id))) {
+    for (const m of mats) {
+      if (!m.banned && m.minStock > 0 && !has.has(`${w.id}:${m.id}`)) rows.push({ warehouseId: w.id, materialId: m.id, qty: 0 });
+    }
+  }
   const lotsRows = await db.select().from(stockLots).where(and(inArray(stockLots.warehouseId, ids), gt(stockLots.qtyRemaining, 0))).orderBy(asc(stockLots.expiry));
   return {
     warehouses: visible,

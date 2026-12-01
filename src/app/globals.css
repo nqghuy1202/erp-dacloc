@@ -48,6 +48,7 @@
 /* Biến riêng của app (không có trong Astryx): logo, dải ngưỡng biểu đồ, dải sóng đăng nhập. */
 :root {
   --app-brand: #108040;
+  --app-logo-bg: #ffffff; /* logo PNG nền trắng: luôn đặt trên ô trắng bo góc, kể cả giao diện tối (design-spec 12 §5) */
   --app-band: light-dark(#e2e8f0, #1e293b);
   --app-wave-1: light-dark(#b2e8e2, #114042);
   --app-wave-2: light-dark(#cfefd6, #123426);

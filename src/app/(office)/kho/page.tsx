@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db/client";
 import { fmtDate, fmtNum } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { stockList } from "@/server/inventory";
-import { Badge, Card, CardBody, Empty, LinkButton, PageHeader } from "@/components/ui";
+import { Badge, Button, Card, CardBody, Empty, LinkButton, PageHeader } from "@/components/ui";
+import { Field, Select } from "@/components/ui/fields";
 import { SearchTable } from "@/components/ui/search-rows";
 import { cn } from "@/components/ui/cn";
 
@@ -30,18 +30,16 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title="Tồn kho" meta={`${rows.length} dòng · ${neg} âm kho · ${low} dưới mức`} actions={createBtn} />
 
-      <nav aria-label="Lọc theo kho" className="mb-4 flex flex-wrap gap-2">
-        {[{ id: 0, name: "Tất cả kho" }, ...warehouses].map((w) => {
-          const active = (whId ?? 0) === w.id;
-          return (
-            <Link key={w.id} href={w.id ? `/kho?wh=${w.id}` : "/kho"} aria-current={active ? "page" : undefined}
-              className={cn("inline-flex min-h-10 items-center rounded-ctl border px-3 text-[13px] font-medium",
-                active ? "border-accent bg-accent-soft text-accent-ink" : "border-line bg-surface text-fg-2 hover:bg-surface-2")}>
-              {w.name}
-            </Link>
-          );
-        })}
-      </nav>
+      {/* Lọc kho bằng ô chọn (15 kho thành 3 hàng chip quá dày — rà soát 2026-11-19 M6), cùng mẫu bộ lọc S6 */}
+      <form method="get" aria-label="Lọc theo kho" className="mb-4 flex flex-wrap items-end gap-3">
+        <div className="min-w-56"><Field label="Kho">
+          <Select name="wh" defaultValue={String(whId ?? "")}>
+            <option value="">Tất cả kho</option>
+            {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+          </Select>
+        </Field></div>
+        <Button type="submit">Lọc</Button>
+      </form>
 
       <Card>
         <CardBody>

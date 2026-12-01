@@ -11,7 +11,7 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 
 | Form | Ở màn | Service | AC |
 |---|---|---|---|
-| Đăng nhập | /dang-nhap | verifyLogin | — |
+| Đăng nhập (mã NV + mật khẩu, tuỳ chọn hiện mật khẩu; lỗi hiện Banner, giữ mã NV, xoá mật khẩu; 5 lần sai khoá 5 phút) | /dang-nhap | verifyLogin | — |
 | Tiếp nhận đàn | S4 | receiveBroodstock | AC-2 |
 | Tạo mẻ đẻ · Huỷ mẻ | S5 | createSpawnBatch · cancelSpawnBatch | AC-4 |
 | Mở lô ương | S5 | openLot | AC-4, AC-5 |

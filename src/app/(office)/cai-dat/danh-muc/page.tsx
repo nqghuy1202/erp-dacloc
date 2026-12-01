@@ -22,7 +22,7 @@ export default async function CatalogPage() {
 
   return (
     <>
-      <PageHeader title="Danh mục" crumb="Cài đặt" meta={`${farms.length} trại · ${tankTotal} bể · ${mats.length} vật tư · ${catalog.length} loài`} />
+      <PageHeader title="Danh mục" crumb="Khai báo" meta={`${farms.length} trại · ${tankTotal} bể · ${mats.length} vật tư · ${catalog.length} loài`} />
 
       <div className="mb-4 grid gap-4 xl:grid-cols-2">
         <Card>

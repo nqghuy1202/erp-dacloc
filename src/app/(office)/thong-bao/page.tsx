@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db/client";
-import { fmtAgo, fmtDate, fmtTime } from "@/lib/i18n";
+import { alertText, fmtAgo, fmtDate, fmtTime } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { openAlerts } from "@/server/queries";
 import { markNotificationsRead, myNotifications } from "@/server/queries-lab";
@@ -44,7 +44,7 @@ export default async function NotificationsPage() {
                   <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                     <Badge tone={a.severity === "bad" ? "bad" : "warn"}>{a.severity === "bad" ? "Khẩn" : "Theo dõi"}</Badge>
                     <div className="min-w-0">
-                      <Link href={a.lotId ? `/san-xuat/lo/${a.lotId}` : "/thong-bao"} className="font-medium hover:underline">{a.title}</Link>
+                      <Link href={a.lotId ? `/san-xuat/lo/${a.lotId}` : "/thong-bao"} className="font-medium hover:underline">{alertText(a.title)}</Link>
                       <div className="text-xs text-fg-2">{farmName ?? "Toàn khu"}{a.detail ? ` · ${a.detail}` : ""} · {fmtAgo(locale, a.createdAt)}{a.escalated ? " · đã leo thang" : ""}</div>
                     </div>
                     <div className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:justify-end">
@@ -72,8 +72,8 @@ export default async function NotificationsPage() {
                     <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", !n.readAt ? (severity === "bad" ? "bg-bad-fill" : "bg-accent") : "bg-transparent")} aria-hidden />
                     <div className="min-w-0 flex-1">
                       {lotId
-                        ? <Link href={`/san-xuat/lo/${lotId}`} className={cn("hover:underline", !n.readAt ? "font-semibold" : "text-fg-2")}>{n.title}</Link>
-                        : <span className={cn(!n.readAt ? "font-semibold" : "text-fg-2")}>{n.title}</span>}
+                        ? <Link href={`/san-xuat/lo/${lotId}`} className={cn("hover:underline", !n.readAt ? "font-semibold" : "text-fg-2")}>{alertText(n.title)}</Link>
+                        : <span className={cn(!n.readAt ? "font-semibold" : "text-fg-2")}>{alertText(n.title)}</span>}
                       {!n.readAt ? <span className="sr-only"> (chưa đọc)</span> : null}
                     </div>
                     <span className="num shrink-0 text-xs text-fg-2" title={`${fmtDate(locale, n.createdAt)} ${fmtTime(locale, n.createdAt)}`}>{fmtAgo(locale, n.createdAt)}</span>

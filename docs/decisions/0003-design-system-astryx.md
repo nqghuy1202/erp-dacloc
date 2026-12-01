@@ -21,6 +21,11 @@ Giao diện MVP dùng bộ component tự viết tối giản (ADR 0001, dòng U
 | Bảng | `DataTable` (Astryx Table + tìm không dấu + sắp xếp) phía trình duyệt | Màn mẫu S6; các bảng khác chuyển ở giai đoạn 2 |
 | Hiện trường | `src/components/field/{ui,client}.tsx` — bản nhẹ chỉ dùng token, KHÔNG import component Astryx; `ui/form.tsx` (ActionForm/toast) không phụ thuộc Astryx; nút sáng/tối hiện trường phát sự kiện `dacloc:theme` | Đo 2026-11-15: dùng component Astryx làm `/hien-truong/be/[tankId]` 115 → 289 kB. Sau khi tách: mọi màn `/hien-truong/*` và `/dang-nhap` thay đổi −1…+2% |
 
+## Cập nhật 2026-11-20 — màn đăng nhập dùng Astryx
+User yêu cầu làm lại `/dang-nhap` bằng Astryx vì bản tự viết nhẹ nhìn xấu. `/dang-nhap` rời vùng "chỉ dùng token": dùng `Card`, `TextInput` (size lg, `min-h-12`, icon), `CheckboxInput`, `Button`, `Banner`. `/hien-truong/*` giữ nguyên bản nhẹ.
+- Đo 2026-11-20 (`next build`, Node 24.21): First Load JS của `/dang-nhap` **113 kB → 254 kB (+125%)**, vượt trần ~30% của ADR; `/hien-truong/*` vẫn 106–111 kB. User xem số đo và chốt GIỮ Astryx cho `/dang-nhap` (2026-11-20), chấp nhận 254 kB.
+- `// nợ: /dang-nhap 254 kB trên điện thoại yếu của công nhân; điều kiện nâng cấp: nếu đo thực tế trên máy hiện trường thấy chậm (LCP > 2,5s) thì quay về ô nhẹ (field/) dùng lại bố cục mới (thẻ, icon, Banner lỗi, nút 48px) bằng token, hoặc tách form thành chunk lazy.`
+
 ## Hệ quả
 - JS tải lần đầu của màn văn phòng tăng ~ +62…+68% (≈ 110 → 185 kB); `/san-xuat/lo` 109 → 271 kB (+149%) do Table. Chấp nhận cho văn phòng (máy bàn, mạng ổn định). `// nợ: Table Astryx nặng; trần 271 kB ở S6, nâng cấp: lazy-load DataTable khi bảng > 1 màn hoặc khi đo LCP văn phòng > 2,5s`.
 - Giai đoạn 2: `Field/Input/Select/Textarea` (`ui/fields.tsx`) bọc Astryx nhưng giữ API native — giá trị gửi qua `htmlName`, ô không kiểm soát tự về giá trị đầu khi form `reset`, thuộc tính `required/maxLength/pattern` đi qua rest props tới `<input>` nên trình duyệt vẫn kiểm. `Selector` chỉ có hidden input → không chặn được "bắt buộc" ở trình duyệt; server vẫn kiểm (zod). Ô ngày/số/giờ/tệp giữ native.

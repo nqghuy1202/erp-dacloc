@@ -24,7 +24,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <Toaster />
         </Providers>
-        <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}` }} />
+        {/* SW chỉ ở production: ở dev tên file /_next/static không có mã băm, SW cache-first giữ JS cũ sau mỗi lần sửa */}
+        {process.env.NODE_ENV === "production"
+          ? <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}` }} />
+          : null}
       </body>
     </html>
   );

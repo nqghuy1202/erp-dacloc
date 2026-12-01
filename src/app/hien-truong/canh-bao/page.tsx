@@ -2,7 +2,7 @@ import Link from "next/link";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { notifications } from "@/lib/db/schema";
-import { fmtAgo } from "@/lib/i18n";
+import { alertText, fmtAgo } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { openAlerts } from "@/server/queries";
 import { FieldTop } from "@/components/field/top";
@@ -27,7 +27,7 @@ export default async function FieldAlertsPage() {
               <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", a.severity === "bad" ? "bg-bad-soft text-bad-ink" : "bg-warn-soft text-warn-ink")}>{a.severity === "bad" ? "Khẩn" : "Theo dõi"}</span>
               <span className="ml-auto text-xs text-fg-2">{fmtAgo(locale, a.createdAt)}</span>
             </div>
-            <div className="font-semibold">{a.title}</div>
+            <div className="font-semibold">{alertText(a.title)}</div>
             <div className="text-[13px] text-fg-2">{farmName ?? "Toàn khu"} · {a.detail}{a.status === "ack" ? " · đã xác nhận" : ""}</div>
             <div className="flex gap-2">
               {a.tankId && actor.role === "worker" ? <Link href={`/hien-truong/be/${a.tankId}?loai=nuoc`} className="flex min-h-12 flex-1 items-center justify-center rounded-ctl border border-line font-medium">Đo lại</Link> : null}

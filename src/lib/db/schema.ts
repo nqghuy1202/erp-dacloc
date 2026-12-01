@@ -7,7 +7,7 @@ import {
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
 const created = () => ts("created_at").notNull().defaultNow();
 
-export const roleEnum = pgEnum("role", ["worker", "farm_lead", "lab", "storekeeper", "director", "admin"]);
+export const roleEnum = pgEnum("role", ["worker", "farm_lead", "lab", "storekeeper", "director", "admin", "rnd", "technical", "biosecurity"]);
 export const farmKindEnum = pgEnum("farm_kind", ["broodstock", "hatchery"]);
 export const tankStatusEnum = pgEnum("tank_status", ["empty", "rearing", "cleaning", "quarantine"]);
 

@@ -12,12 +12,12 @@
 | ui/fields.tsx | Field, Input, Select, Textarea trên Astryx (TextInput/Selector/TextArea), giữ API native; import trực tiếp, KHÔNG qua index |
 | ui/options.ts | readOptions: `<option>/<optgroup>` → options của Selector (hàm thuần, có unit test) |
 | ui/form.tsx | ActionForm (useActionState + toast), Toaster/toast — không phụ thuộc Astryx |
-| ui/data-table.tsx | DataTable: Astryx Table + ô tìm không dấu + sắp xếp cột phía trình duyệt (cột/dòng truyền từ server) |
-| ui/search.ts · text.ts | fold/matchRows/searchText (tìm không dấu) · textOf (nhãn chữ từ children) — hàm thuần, có unit test |
+| ui/data-table.tsx | DataTable: Astryx Table + ô tìm không dấu + sắp xếp cột phía trình duyệt (cột/dòng truyền từ server); dưới `md` thành danh sách thẻ (cột đầu = tiêu đề, còn lại "nhãn: giá trị") |
+| ui/search.ts · text.ts | fold/matchRows/searchText (tìm không dấu) · textOf (nhãn chữ từ children) · buttonParts (icon đầu children → prop `icon` của Astryx Button; mọi wrapper nút dùng, KHÔNG truyền icon vào children Astryx) — hàm thuần, có unit test |
 | ui/search-rows.tsx | SearchTable: bảng tĩnh + ô tìm lọc dòng phía trình duyệt — import trực tiếp |
 | ui/progress.tsx | Progress có vạch mốc (theo token) |
 | ui/cn.ts | nối className |
-| brand.tsx | BrandLogo (logo Đắc Lộc), BrandWave (dải sóng màn đăng nhập) |
+| brand.tsx | BrandLogo (logo Đắc Lộc, luôn nằm trên ô trắng bo góc `--app-logo-bg` để đứng được trên nền tối), BrandWave (dải sóng màn đăng nhập) |
 | status.tsx · roles.ts | StatusBadge (bộ từ vựng trạng thái chung) · ROLE_LABEL (tách riêng cho hiện trường) |
 | shell/nav.ts | Danh mục điều hướng văn phòng theo vai trò |
 | shell/frame.tsx | Shell: Astryx AppShell + TopNav (logo, chuông/sáng-tối/tài khoản) + SideNav (thu gọn thành rail, nhớ ở localStorage; mobile ngăn menu tự động) |
