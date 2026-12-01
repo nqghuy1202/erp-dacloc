@@ -646,6 +646,18 @@ ttl_days: 90
 - **Then (thêm)** toàn bộ thao tác bị từ chối: trả `saved == 0`, `certId == null`, đủ các dòng lỗi (số dòng + lý do); không ghi gì; sửa dòng rồi nạp lại thì thay thế thành công
 - **Assert** count(giấy), status(giấy cũ), ident_code các bể, count(nhật ký) y nguyên sau lệnh bị từ chối · bể thuộc giấy cũ có dòng lỗi giữ ident_code/registered_species_id/cert_id · mã số đang thuộc giấy khác (không phải giấy bị thay thế) báo `ident_taken` và từ chối toàn bộ
 
+### AC-57 — Trang Cơ sở đọc giấy và bể theo trại, chỉ giấy hiệu lực lên bảng bể · Maps to: NV0a · Test: integration/e2e
+- **Given** cơ sở CS01 đã nạp giấy GXN-001 (3 bể ở T1, T2); một cơ sở khác chưa có giấy; sau đó có giấy mới thay giấy cũ (giấy cũ ở trạng thái đã bị thay thế)
+- **When** bất kỳ vai trò đã đăng nhập mở trang Cơ sở (quản trị có thêm nút nạp giấy)
+- **Then** trang liệt kê cả giấy hiệu lực và giấy đã bị thay thế (số giấy, lần cấp, ngày cấp, cơ quan cấp); bảng bể nhóm theo trại và chỉ lấy theo giấy hiệu lực, mỗi trại có tổng số bể và tổng diện tích, mỗi bể có tên trên giấy, mã số, diện tích, tên đối tượng đăng ký, địa chỉ; cơ sở chưa có giấy hiện trạng thái trống có hướng dẫn
+- **Assert** farms(CS01) == [(T1, 2 bể, 42,25 m²), (T2, 1 bể, 45,5 m²)] · giấy bị thay thế ∈ danh sách giấy ∧ ∉ nguồn của bảng bể · cơ sở chưa có giấy → {certs: [], farms: []} không lỗi · chưa đăng nhập → /dang-nhap · vai trò ≠ admin không thấy thao tác nạp
+
+### AC-58 — Nạp giấy từ tệp: đọc tệp đúng cột, lỗi theo dòng có lời giải thích vi/en · Maps to: NV0a · Test: integration/e2e
+- **Given** tệp CSV UTF-8 có tiêu đề `farmName,tankName,identCode,areaM2[,address]` (diện tích có thể viết "12,25"); hoặc tệp thiếu cột bắt buộc
+- **When** U6 chọn tệp và nạp giấy; vai trò khác không có thao tác này
+- **Then** tệp đúng cột cho ra đúng số dòng và giá trị, diện tích "12,25" lưu 12,25; tệp thiếu cột bắt buộc hoặc rỗng bị từ chối `invalid_input`; kết quả hiện số dòng đã lưu và danh sách dòng lỗi (số dòng + lý do bằng lời); mỗi lý do của lỗi nạp giấy có chuỗi tiếng Việt và tiếng Anh, không hiện mã thô
+- **Assert** parse(tệp 3 dòng) == 3 dòng đúng giá trị · tệp thiếu cột → error == "invalid_input" · ∀ lý do ∈ CertRowReason: vi(lý do) ≠ "" ∧ en(lý do) ≠ "" ∧ en ≠ vi
+
 ## 11. Assumptions / Open questions
 - **Assumptions**:
   - Thay thế giấy (AC-55/56): giấy cơ sở khác bị từ chối bằng `invalid_input` (không lộ giấy của cơ sở khác); khai thay thế mà có BẤT KỲ dòng lỗi (mọi lý do theo dòng) thì từ chối toàn bộ (saved 0, certId null, trả đủ danh sách lỗi, không ghi gì, giấy cũ vẫn hiệu lực), vì dòng lỗi vẫn là bể có trong giấy mới và gỡ mã số do lỗi gõ không phục hồi được; vì vậy khai thay thế mà không dòng nào hợp lệ cũng không tạo giấy; bể thiếu hẳn trong giấy mới được gỡ `cert_id` cùng mã số/đối tượng. Không khai thay thế thì dòng hợp lệ vẫn lưu, dòng lỗi báo lỗi như cũ.
@@ -699,6 +711,7 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 14:30 - code E5-01 khớp NV0/R15/AC-28/AC-37 đã có (9 vai trò, ma trận 21 trang, độ đầy đủ khai báo); sửa lỗi tồn 0 chỉ làm S10 hiện dòng tồn 0 của kho tổng cùng điều kiện với cảnh báo tồn thấp; nhãn chỉ tiêu trong cảnh báo chỉ đổi cách hiển thị; AC-1..24 không đổi, 64 test xanh -->
 <!-- re-verified: 2026-12-01 16:30 - E5-02 chỉ thêm loài II17/II23, cột catalog_code/scientific_name, loại trại grow_out, nhãn farm.kind.*; AC-1..24 không đổi, hành vi cũ giữ -->
 <!-- re-verified: 2026-12-01 18:30 - E5-02 bể thêm diện tích/địa chỉ/tên trên giấy, thể tích tuỳ chọn; AC-1 giữ nguyên hành vi cũ, import nhận thêm cột tuỳ chọn; AC-1..24 không đổi -->
+<!-- re-verified: 2026-12-01 22:30 - E5-02 trang Cơ sở: thêm hành vi xem giấy + bảng bể theo trại + nạp giấy từ tệp CSV (AC-57, AC-58); AC-1..56 không đổi -->
 <!-- re-verified: 2026-12-01 21:30 - E5-02 nạp giấy thêm lỗi farm_code_conflict (hai tên trại cùng mã trong tệp), mã bể bỏ phần trùng tên trại; AC-54 cập nhật, AC khác không đổi -->
 <!-- re-verified: 2026-12-01 20:30 - E5-02 thêm nạp Giấy xác nhận (certificates.ts, bảng site_certificates, AC-53/54); AC-1..52 không đổi, importTanks giữ nguyên hành vi -->
 <!-- re-verified: 2026-12-01 17:30 - E5-02 thêm khai báo Cơ sở (bảng sites, audit_log, trại gắn cơ sở) khớp AC-37 phần Cơ sở; AC-1..24 không đổi, hành vi cũ giữ -->
