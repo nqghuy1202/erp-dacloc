@@ -3,7 +3,7 @@ export type ErrorCode =
   | "broodstock_not_ready" | "exceeds_batch_remaining" | "tank_busy" | "tank_not_assigned"
   | "pcr_missing" | "pcr_expired" | "pcr_positive" | "stage_too_early" | "lot_not_rearing"
   | "banned_material" | "insufficient_stock" | "duplicate_code" | "test_already_final"
-  | "plan_not_editable" | "request_closed" | "count_not_pending" | "value_out_of_bounds";
+  | "plan_not_editable" | "request_closed" | "count_not_pending" | "value_out_of_bounds" | "species_mismatch";
 
 const STATUS: Partial<Record<ErrorCode, number>> = { unauthenticated: 401, forbidden: 403, not_found: 404 };
 

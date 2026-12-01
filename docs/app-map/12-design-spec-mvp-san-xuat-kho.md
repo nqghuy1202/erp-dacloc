@@ -223,3 +223,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-01 18:30 - E5-02 bể: chỉ đổi danh sách cột trong ImportForm sẵn có và thêm hàm hiển thị số đo bể (chưa có màn hiện thể tích); không đổi layout/token/component -->
 <!-- re-verified: 2026-12-01 16:40 - E5-02 chỉ thêm một option Select và đổi nhãn qua từ điển, không đổi layout/token/component -->
 <!-- re-verified: 2026-12-01 17:30 - thêm trang Cơ sở dùng Table/Card/Empty/Sheet/ActionForm sẵn có theo GD-1..5 và ma trận trạng thái (trống, tải qua loading.tsx, lỗi qua error.tsx, chỉ xem); không dựng thành phần mới -->
+<!-- re-verified: 2026-12-01 19:00 - không đổi bố cục/component; thông báo mới dùng ActionForm (lỗi tại chỗ) và toast sẵn có, token màu sẵn có -->

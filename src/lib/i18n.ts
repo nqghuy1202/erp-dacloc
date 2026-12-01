@@ -30,7 +30,9 @@ const vi = {
   "sites.emptyViewer": "Quản trị hệ thống chưa khai báo cơ sở. Hãy báo Quản trị hệ thống để khai báo.",
   "sites.add": "Khai báo cơ sở", "sites.edit": "Sửa", "sites.editTitle": "Sửa cơ sở", "sites.save": "Lưu", "sites.created": "Đã khai báo cơ sở {name}", "sites.updated": "Đã lưu cơ sở {name}",
   "sites.code": "Mã cơ sở", "sites.orgName": "Tên tổ chức", "sites.businessId": "Mã số doanh nghiệp", "sites.address": "Địa chỉ", "sites.phone": "Điện thoại", "sites.email": "Email",
-  "sites.farms": "Trại đã gắn", "sites.noFarms": "Chưa gắn trại"
+  "sites.farms": "Trại đã gắn", "sites.noFarms": "Chưa gắn trại",
+  "lot.speciesMismatch": "Bể này đăng ký nuôi {species}, không mở được lô loài khác",
+  "lot.noIdentCode": "Bể chưa có mã số nhận diện. Hãy bổ sung mã số cho bể"
 } as const;
 
 const en: Partial<Record<keyof typeof vi, string>> = {
@@ -61,7 +63,9 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "sites.emptyViewer": "The system administrator has not declared a site yet. Ask them to declare one.",
   "sites.add": "Declare site", "sites.edit": "Edit", "sites.editTitle": "Edit site", "sites.save": "Save", "sites.created": "Site {name} declared", "sites.updated": "Site {name} saved",
   "sites.code": "Site code", "sites.orgName": "Organisation name", "sites.businessId": "Business registration no.", "sites.address": "Address", "sites.phone": "Phone", "sites.email": "Email",
-  "sites.farms": "Attached farms", "sites.noFarms": "No farms attached"
+  "sites.farms": "Attached farms", "sites.noFarms": "No farms attached",
+  "lot.speciesMismatch": "This tank is registered for {species}; a lot of another species cannot be opened",
+  "lot.noIdentCode": "This tank has no identification code. Please add one for the tank"
 };
 
 export type MsgKey = keyof typeof vi;

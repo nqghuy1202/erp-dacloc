@@ -24,6 +24,7 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   request_closed: "Yêu cầu đã đóng",
   count_not_pending: "Biên bản không ở trạng thái phù hợp",
   value_out_of_bounds: "Giá trị nằm ngoài giới hạn đo",
+  species_mismatch: "Loài của lô khác đối tượng đăng ký của bể",
 };
 
 export function errorMessage(e: unknown): string {

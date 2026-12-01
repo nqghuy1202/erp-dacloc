@@ -14,3 +14,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-01 18:30 - E5-02 bể: luồng admin import bể giữ nguyên, chỉ nhận thêm cột diện tích/địa chỉ/tên trên giấy; không luồng mới -->
 <!-- re-verified: 2026-12-01 16:40 - E5-02 không đổi luồng người dùng; chỉ thêm giá trị loại trại và loài danh mục -->
 <!-- re-verified: 2026-12-01 17:30 - thêm luồng admin khai báo Cơ sở ở /khai-bao/co-so (NV0a), Tổng quan khai báo chuyển mục Cơ sở sang đủ; các flow khác không đổi -->
+<!-- re-verified: 2026-12-01 19:00 - luồng mở lô ương thêm hai tình huống: bể đăng ký loài khác bị chặn kèm tên loài; bể thiếu mã số vẫn mở lô kèm cảnh báo -->
