@@ -1,0 +1,37 @@
+{
+  "targetBranch": "main",
+  "testCommand": "npm test",
+  "language": {
+    "conversation": "vi",
+    "docs": "vi",
+    "commit": "vi"
+  },
+  "workDir": ".scratch",
+  "parallel": 3,
+  "maxFixAttempts": 2,
+  "maxCriteria": 5,
+  "stages": {
+    "thinking": {
+      "model": "claude-fable-5-2",
+      "effort": "medium"
+    },
+    "implementer": {
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    },
+    "reviewer": {
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    }
+  },
+  "repo": {
+    "commitHook": true,
+    "docCoupling": true,
+    "glossary": null,
+    "adrDir": "docs/decisions",
+    "webUi": true,
+    "astryx": true,
+    "docCouplingRule": "Tìm doc trong docs/app-map/ có trường covers: (frontmatter) chứa đường dẫn tệp; đối chiếu thêm bảng 'Doc + Test sync' trong CLAUDE.md gốc và CLAUDE.md của module src/<module>/.",
+    "hookChecks": []
+  }
+}
