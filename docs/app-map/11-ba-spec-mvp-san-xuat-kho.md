@@ -632,6 +632,20 @@ ttl_days: 90
 - **Then** mỗi dòng lỗi trả đúng số dòng và lý do (`bad_ident_format`, `duplicate_ident_in_file`, `unknown_species_code`, `bad_area`; ngoài ra `ident_taken`, `tank_other_farm`, `farm_other_site`, `code_conflict`, `farm_code_conflict` khi hai tên trại khác nhau trong tệp sinh cùng mã trại (dòng đến sau bị báo lỗi, không bị gộp vào trại trước), `missing_farm_name`, `missing_tank_name`), dòng hợp lệ vẫn lưu; vai trò khác bị từ chối; import thường không đổi các cột đó
 - **Assert** errors == [(2, bad_ident_format), (3, duplicate_ident_in_file), (4, unknown_species_code), (5, bad_area)] · saved == số dòng hợp lệ · vai trò ≠ admin: error == "forbidden" và count(trại, bể, giấy) không đổi · bể thuộc giấy: ident_code, registered_species_id, cert_id không đổi sau import
 
+### AC-55 — Giấy mới thay thế giấy cũ: giấy cũ còn tra cứu, bể theo giấy mới, bể thiếu bị gỡ mã số · Maps to: NV0a · Test: integration
+- **Given** cơ sở CS01 có giấy A hiệu lực với 3 bể có mã số (hai trại); U6 (quản trị) nạp giấy B khai thay thế A, gồm 2 bể đã có trong A (diện tích đổi) và 1 bể mới, thiếu 1 bể của A
+- **When** B được nạp
+- **Then** A thành "đã bị thay thế" (vẫn tra cứu được), B "hiệu lực" và ghi nhận thay A; bể có trong cả A và B mang mã số, diện tích theo B và trỏ giấy B; bể mới được tạo; bể thiếu trong B không còn mã số nhận diện, đối tượng đăng ký, giấy nhưng bể và lịch sử (lô, nhật ký) còn nguyên; không trại nào bị tạo thêm; toàn bộ là một thao tác trọn vẹn (nhật ký thay đổi ghi giấy mới, giấy cũ, số bể bị gỡ mã số)
+- **Assert** status(A) == superseded · status(B) == active · replaces_cert_id(B) == A · bể thiếu: ident_code/registered_species_id/cert_id == null và count(bể) == 4 · bể chung: area_m2 == theo B, cert_id == B · count(trại) không đổi · lỗi hệ thống giữa chừng: không dữ liệu nào đổi
+
+### AC-56 — Khai thay thế sai bị từ chối, không dữ liệu nào đổi · Maps to: NV0a · Test: integration
+- **Given** giấy A hiệu lực của CS01; giấy của cơ sở khác; giấy đã bị thay thế
+- **When** U6 nạp giấy mới khai thay thế một giấy không tồn tại, thuộc cơ sở khác, đã bị thay thế, hoặc chính giấy đó; hoặc vai trò khác quản trị nạp
+- **Then** thao tác bị từ chối (`not_found` cho giấy không tồn tại, `invalid_input` cho các trường hợp còn lại, `forbidden` cho vai trò khác quản trị); giấy cũ vẫn hiệu lực, bể giữ nguyên mã số, không tạo giấy
+- **Given (thêm)** tệp giấy mới khai thay thế mà có một dòng lỗi (ví dụ diện tích sai trên bể thuộc giấy cũ, mã số sai định dạng, mã số thuộc giấy khác)
+- **Then (thêm)** toàn bộ thao tác bị từ chối: trả `saved == 0`, `certId == null`, đủ các dòng lỗi (số dòng + lý do); không ghi gì; sửa dòng rồi nạp lại thì thay thế thành công
+- **Assert** count(giấy), status(giấy cũ), ident_code các bể, count(nhật ký) y nguyên sau lệnh bị từ chối · bể thuộc giấy cũ có dòng lỗi giữ ident_code/registered_species_id/cert_id · mã số đang thuộc giấy khác (không phải giấy bị thay thế) báo `ident_taken` và từ chối toàn bộ
+
 ### AC-57 — Trang Cơ sở đọc giấy và bể theo trại, chỉ giấy hiệu lực lên bảng bể · Maps to: NV0a · Test: integration/e2e
 - **Given** cơ sở CS01 đã nạp giấy GXN-001 (3 bể ở T1, T2); một cơ sở khác chưa có giấy; sau đó có giấy mới thay giấy cũ (giấy cũ ở trạng thái đã bị thay thế)
 - **When** bất kỳ vai trò đã đăng nhập mở trang Cơ sở (quản trị có thêm nút nạp giấy)
@@ -646,6 +660,7 @@ ttl_days: 90
 
 ## 11. Assumptions / Open questions
 - **Assumptions**:
+  - Thay thế giấy (AC-55/56): giấy cơ sở khác bị từ chối bằng `invalid_input` (không lộ giấy của cơ sở khác); khai thay thế mà có BẤT KỲ dòng lỗi (mọi lý do theo dòng) thì từ chối toàn bộ (saved 0, certId null, trả đủ danh sách lỗi, không ghi gì, giấy cũ vẫn hiệu lực), vì dòng lỗi vẫn là bể có trong giấy mới và gỡ mã số do lỗi gõ không phục hồi được; vì vậy khai thay thế mà không dòng nào hợp lệ cũng không tạo giấy; bể thiếu hẳn trong giấy mới được gỡ `cert_id` cùng mã số/đối tượng. Không khai thay thế thì dòng hợp lệ vẫn lưu, dòng lỗi báo lỗi như cũ.
   - Quy trình theo chuẩn ngành trại giống tôm thẻ (chưa có SOP Đắc Lộc); chuỗi giai đoạn, ngưỡng nước, danh sách bệnh PCR là cấu hình, giá trị mặc định do chuyên gia trại điền lúc NV0.
   - Hiệu lực PCR trước thu hoạch mặc định 3 ngày; ngưỡng leo thang 2h; lệch kiểm kê 2% — đều cấu hình được.
   - Số PL trong bể là ước lượng (lấy mẫu đếm); số thu hoạch là số đếm thực.
@@ -701,3 +716,5 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 20:30 - E5-02 thêm nạp Giấy xác nhận (certificates.ts, bảng site_certificates, AC-53/54); AC-1..52 không đổi, importTanks giữ nguyên hành vi -->
 <!-- re-verified: 2026-12-01 17:30 - E5-02 thêm khai báo Cơ sở (bảng sites, audit_log, trại gắn cơ sở) khớp AC-37 phần Cơ sở; AC-1..24 không đổi, hành vi cũ giữ -->
 <!-- re-verified: 2026-12-01 19:00 - E5-02 openLot thêm chặn species_mismatch và cảnh báo ident_code_missing (đã ghi ở mục E5-02 Mở lô); AC-1..24 giữ nguyên, test cũ xanh -->
+<!-- re-verified: 2026-12-01 22:00 - E5-06 importCertificate thêm replacesCertId (thay giấy cũ, AC-55/56); AC-1..54 không đổi -->
+<!-- re-verified: 2026-12-01 23:00 - E5-06 khai thay thế có dòng lỗi thì từ chối toàn bộ (AC-55/56 và Assumptions cập nhật); AC-1..54 không đổi -->
