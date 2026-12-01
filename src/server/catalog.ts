@@ -78,7 +78,7 @@ export async function setMaterialBanned(db: DB, actor: Actor, materialId: number
   await db.update(materials).set({ banned }).where(eq(materials.id, materialId));
 }
 
-export const farmInput = z.object({ code: z.string().trim().min(1).max(20), name: z.string().trim().min(1).max(80), kind: z.enum(["broodstock", "hatchery"]) });
+export const farmInput = z.object({ code: z.string().trim().min(1).max(20), name: z.string().trim().min(1).max(80), kind: z.enum(["broodstock", "hatchery", "grow_out"]) });
 
 export async function createFarm(db: DB, actor: Actor, input: z.input<typeof farmInput>) {
   assertRole(actor, ["admin"]);

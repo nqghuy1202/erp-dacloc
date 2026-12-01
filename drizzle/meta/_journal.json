@@ -22,6 +22,13 @@
       "when": 1795070857442,
       "tag": "0002_roles_khai_bao",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796117016078,
+      "tag": "0003_loai_tom_hum_thuong_pham",
+      "breakpoints": true
     }
   ]
 }

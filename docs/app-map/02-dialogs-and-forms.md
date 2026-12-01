@@ -2,7 +2,7 @@
 
 > Load khi: thêm/sửa form, Sheet, xác nhận.
 covers: src/components/ui/client.tsx, src/app
-last_verified: 2026-11-15
+last_verified: 2026-12-01
 ttl_days: 90
 
 Menu tài khoản (header, `shell/account-menu.tsx`): popover không modal, chứa form đổi ngôn ngữ (`setLocale`) và đăng xuất (`logout`); đóng bằng Esc, bấm ngoài, rời focus. Ngăn menu mobile do Astryx `AppShell` dựng (dialog modal, bẫy focus, Esc đóng, trả focus về nút).
@@ -22,10 +22,11 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 | Gửi yêu cầu · Cấp phát · Từ chối · Huỷ | S12 | createRequest · issueRequest · rejectRequest · cancelRequest | AC-16 |
 | Bắt đầu kiểm kê · Gửi duyệt · Duyệt | S13 | startCount · submitCount · approveCount | AC-18 |
 | Kế hoạch: Lưu nháp · Gửi duyệt · Duyệt/Trả lại | S17 | savePlan · submitPlan · reviewPlan | AC-21 |
-| Thêm trại · Import bể/vật tư · Cấm vật tư | S15 | createFarm · importTanks · importMaterials · setMaterialBanned | AC-1 |
+| Thêm trại (loại: ương / bố mẹ / nuôi thương phẩm) · Import bể/vật tư · Cấm vật tư | S15 | createFarm · importTanks · importMaterials · setMaterialBanned | AC-1 |
 | Thêm người dùng · Sửa trại · Khoá | S16 | createUser · setUserFarms · setUserActive | — |
 | Ghi nhật ký (offline) | M2 | outbox → /api/logs/sync | AC-6..9 |
 | Xác nhận cảnh báo | M4, /thong-bao | ackAlert | AC-10 |
 
 <!-- re-verified: 2026-11-13 15:55 - đổi theme Đắc Lộc chỉ chạm màu/logo/icon; route, điều hướng, form, flow, nghiệp vụ không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - form/Sheet chỉ đổi nút sang Astryx và tách ActionForm ra ui/form.tsx; trường, hành vi lỗi/toast, xác nhận không đổi -->
+<!-- re-verified: 2026-12-01 16:40 - form Thêm trại có thêm lựa chọn Trại nuôi thương phẩm (grow_out), createFarm validate enum mới; import không đổi -->

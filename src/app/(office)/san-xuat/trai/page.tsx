@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function FarmsIndexPage() {
   const actor = await requireActor(["farm_lead", "director", "lab"]);
-  const { locale } = await getT();
+  const { locale, t } = await getT();
   const list = await farmSummaries(db, actor);
   if (list.length === 1) redirect(`/san-xuat/trai/${list[0].farm.id}`);
 
@@ -27,7 +27,7 @@ export default async function FarmsIndexPage() {
                 <div className="min-w-0">
                   <div className="truncate font-semibold">{farm.name}</div>
                   <div className="num text-[13px] text-fg-2">
-                    {farm.code} · {farm.kind === "broodstock" ? "Bố mẹ" : "Ương"} · {fmtNum(locale, rearing)}/{fmtNum(locale, tanks)} bể đang ương
+                    {farm.code} · {t(`farm.kind.${farm.kind}`)} · {fmtNum(locale, rearing)}/{fmtNum(locale, tanks)} bể đang ương
                   </div>
                 </div>
                 <ChevronRight size={18} className="ml-auto shrink-0 text-fg-2" aria-hidden />

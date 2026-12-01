@@ -34,8 +34,11 @@ export async function seedCatalog(db: DB) {
     { code: "VAN", nameVi: "Tôm thẻ chân trắng", nameEn: "Whiteleg shrimp", standardSurvival: 0.6, pcrValidDays: 3, requiredDiseases: ["WSSV", "IHHNV", "AHPND", "EHP", "TSV"] },
     { code: "SEA", nameVi: "Cá chẽm", nameEn: "Asian sea bass", standardSurvival: 0.4, pcrValidDays: 7, requiredDiseases: ["VNN"] },
     { code: "LOB", nameVi: "Tôm hùm", nameEn: "Spiny lobster", standardSurvival: 0.7, pcrValidDays: 7, requiredDiseases: ["WSSV"] },
+    // Hai loài tôm hùm theo danh mục (Phụ lục IV Thông tư 16/2026/TT-BNNMT); dùng lại chuỗi giai đoạn + ngưỡng giả định của "Tôm hùm" chung
+    { code: "LOBO", nameVi: "Tôm hùm bông", nameEn: "Ornate spiny lobster", catalogCode: "II17", scientificName: "Panulirus ornatus", standardSurvival: 0.7, pcrValidDays: 7, requiredDiseases: ["WSSV"] },
+    { code: "LOBV", nameVi: "Tôm hùm xanh", nameEn: "Painted spiny lobster", catalogCode: "II23", scientificName: "Panulirus versicolor", standardSurvival: 0.7, pcrValidDays: 7, requiredDiseases: ["WSSV"] },
   ]).returning();
-  const defs: [number, StageDef[], string][] = [[sp[0].id, vannamei(), "PL10"], [sp[1].id, SEABASS, "FRY"], [sp[2].id, LOBSTER, "JUV"]];
+  const defs: [number, StageDef[], string][] = [[sp[0].id, vannamei(), "PL10"], [sp[1].id, SEABASS, "FRY"], [sp[2].id, LOBSTER, "JUV"], [sp[3].id, LOBSTER, "JUV"], [sp[4].id, LOBSTER, "JUV"]];
   const stageIds: Record<string, Record<string, number>> = {};
   for (const [speciesId, list, harvestCode] of defs) {
     const rows = await db.insert(stages).values(list.map((s, i) => ({
