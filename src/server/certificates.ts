@@ -42,6 +42,8 @@ export const certInput = z.object({
   issueNo: z.number().int().min(1, "Lần cấp từ 1").max(999).default(1),
   issuedOn: isoDate,
   issuer: z.string().trim().min(1, "Nhập cơ quan cấp").max(200),
+  /** Giấy đang hiệu lực của cùng cơ sở mà giấy này thay thế; trống = không thay thế (E5-06). */
+  replacesCertId: z.number().int().positive().optional(),
 });
 export type CertInput = z.input<typeof certInput>;
 
@@ -86,6 +88,18 @@ export async function importCertificate(db: DB, actor: Actor, header: CertInput,
     if (cert && cert.siteId !== v.siteId) fail("duplicate_code", `Giấy ${v.certNo} của ${v.issuer} đã thuộc cơ sở khác`);
     if (cert && cert.status !== "active") fail("invalid_input", `Giấy ${v.certNo} đã bị thay thế, không nạp thêm`);
 
+    // Thay thế giấy cũ: kiểm giấy cũ trước mọi ghi; mọi lỗi ở đây là `fail` nên transaction không để lại gì.
+    // Cơ sở khác dùng `invalid_input` (cùng mã với giấy đã bị thay thế; không lộ giấy của cơ sở khác là có tồn tại).
+    let old: typeof siteCertificates.$inferSelect | undefined;
+    if (v.replacesCertId !== undefined) {
+      [old] = await tx.select().from(siteCertificates).where(eq(siteCertificates.id, v.replacesCertId));
+      if (!old) fail("not_found", "Không tìm thấy giấy cần thay thế");
+      if (old!.siteId !== v.siteId) fail("invalid_input", "Giấy cần thay thế không thuộc cơ sở này");
+      if (old!.status !== "active") fail("invalid_input", "Giấy cần thay thế đã bị thay thế");
+      if (cert && cert.id === old!.id) fail("invalid_input", "Giấy không thể thay thế chính nó");
+      if (cert && cert.replacesCertId != null && cert.replacesCertId !== old!.id) fail("invalid_input", "Giấy này đã thay thế một giấy khác");
+    }
+
     const speciesByCode = new Map((await tx.select({ id: species.id, catalogCode: species.catalogCode }).from(species)).flatMap((s) => (s.catalogCode ? [[s.catalogCode, s.id] as const] : [])));
     const farmByCode = new Map((await tx.select().from(farms)).map((f) => [f.code, f]));
     const idents = rows.map((r) => String(r?.identCode ?? "").trim().toUpperCase()).filter((s) => IDENT_RE.test(s));
@@ -114,7 +128,7 @@ export async function importCertificate(db: DB, actor: Actor, header: CertInput,
       if (area === undefined) return bad("bad_area");
       if (seenIdent.has(ident)) return bad("duplicate_ident_in_file");
       const existing = byIdent.get(ident);
-      if (existing && existing.certId !== cert?.id) return bad("ident_taken");
+      if (existing && existing.certId !== cert?.id && existing.certId !== old?.id) return bad("ident_taken");
       const farm = farmByCode.get(farmCode);
       if (farm?.siteId != null && farm.siteId !== v.siteId) return bad("farm_other_site");
       if (existing && existing.farmId !== farm?.id) return bad("tank_other_farm");
@@ -127,17 +141,19 @@ export async function importCertificate(db: DB, actor: Actor, header: CertInput,
       seenIdent.add(ident); seenCode.add(code);
       ok.push({ farmName, farmCode, tankName, ident, speciesId, area, address: text(r.address, 300), existing, code });
     });
-    if (!ok.length) return { certId: null as number | null, saved: 0, createdFarms: 0, createdTanks: 0, errors };
+    // Khai thay thế mà có BẤT KỲ dòng lỗi: từ chối toàn bộ, chưa ghi gì. Dòng lỗi vẫn là bể có trong giấy mới,
+    // gỡ mã số vì lỗi gõ thì không phục hồi được (importCertificate là đường duy nhất ghi ident_code).
+    if (!ok.length || (old && errors.length)) return { certId: null as number | null, saved: 0, createdFarms: 0, createdTanks: 0, errors };
 
     // ── ghi: giấy
     let certRow = cert;
     let certAction: "create" | "update" = "create";
     if (!certRow) {
-      [certRow] = await tx.insert(siteCertificates).values({ ...v, createdBy: actor.id }).returning();
+      [certRow] = await tx.insert(siteCertificates).values({ ...v, replacesCertId: old?.id ?? null, createdBy: actor.id }).returning();
     } else {
       certAction = "update";
-      if (certRow.issueNo !== v.issueNo || certRow.issuedOn !== v.issuedOn) {
-        [certRow] = await tx.update(siteCertificates).set({ issueNo: v.issueNo, issuedOn: v.issuedOn }).where(eq(siteCertificates.id, certRow.id)).returning();
+      if (certRow.issueNo !== v.issueNo || certRow.issuedOn !== v.issuedOn || (old && certRow.replacesCertId !== old.id)) {
+        [certRow] = await tx.update(siteCertificates).set({ issueNo: v.issueNo, issuedOn: v.issuedOn, ...(old ? { replacesCertId: old.id } : {}) }).where(eq(siteCertificates.id, certRow.id)).returning();
       }
     }
     const certId = certRow!.id;
@@ -166,9 +182,21 @@ export async function importCertificate(db: DB, actor: Actor, header: CertInput,
       if (o.existing) await tx.update(tanks).set({ areaM2: o.area, address: o.address, nameOnCert: o.tankName, registeredSpeciesId: o.speciesId, certId }).where(eq(tanks.id, o.existing.id));
     }
 
+    // ── thay thế: giấy cũ → superseded; bể còn trỏ giấy cũ (bể chung đã chuyển sang giấy mới ở trên) bị gỡ mã số/đối tượng/giấy, bể giữ nguyên
+    let unlinkedTanks = 0;
+    if (old) {
+      const gone = await tx.update(tanks).set({ identCode: null, registeredSpeciesId: null, certId: null }).where(eq(tanks.certId, old.id)).returning({ id: tanks.id });
+      unlinkedTanks = gone.length;
+      await tx.update(siteCertificates).set({ status: "superseded" }).where(eq(siteCertificates.id, old.id));
+      await writeAudit(tx as unknown as DB, actor, {
+        action: "update", entity: "site_certificate", entityId: old.id,
+        before: { status: "active" }, after: { status: "superseded", replacedBy: certId, unlinkedTanks },
+      });
+    }
+
     await writeAudit(tx as unknown as DB, actor, {
       action: certAction, entity: "site_certificate", entityId: certId,
-      after: { certNo: v.certNo, issueNo: v.issueNo, issuedOn: v.issuedOn, issuer: v.issuer, savedTanks: ok.length, createdTanks: fresh.length, createdFarms },
+      after: { certNo: v.certNo, issueNo: v.issueNo, issuedOn: v.issuedOn, issuer: v.issuer, savedTanks: ok.length, createdTanks: fresh.length, createdFarms, ...(old ? { replacesCertId: old.id, unlinkedTanks } : {}) },
     });
     return { certId: certId as number | null, saved: ok.length, createdFarms, createdTanks: fresh.length, errors };
   });
