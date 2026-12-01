@@ -43,6 +43,13 @@
       "when": 1796117727080,
       "tag": "0005_be_dien_tich_dia_chi",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796118253756,
+      "tag": "0006_giay_xac_nhan_co_so_nuoi",
+      "breakpoints": true
     }
   ]
 }
