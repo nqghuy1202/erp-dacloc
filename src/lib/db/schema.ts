@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, check, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial,
+  type AnyPgColumn, boolean, check, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial,
   text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
@@ -46,8 +46,7 @@ export const tanks = pgTable("tanks", {
   /** Ba cột dưới chỉ được ghi qua thao tác nạp giấy (ticket 04), không qua sửa/import bể thường */
   identCode: text("ident_code"),
   registeredSpeciesId: integer("registered_species_id").references(() => species.id),
-  // nợ: chưa có FK tới giấy xác nhận (bảng chưa tồn tại), ticket 04 thêm khoá ngoại khi có bảng
-  certId: integer("cert_id"),
+  certId: integer("cert_id").references(() => siteCertificates.id),
   status: tankStatusEnum("status").notNull().default("empty"),
 }, (t) => [
   index("tanks_farm_idx").on(t.farmId),
@@ -417,3 +416,24 @@ export const auditLog = pgTable("audit_log", {
   after: jsonb("after"),
   at: created(),
 }, (t) => [index("audit_log_entity_idx").on(t.entity, t.entityId)]);
+
+/**
+ * Giấy xác nhận cơ sở nuôi (E5-02): gắn với cơ sở; các bể thuộc giấy qua tanks.cert_id.
+ * status: active (hiệu lực, mặc định) | superseded (đã bị giấy khác thay — ticket 06 ghi, replaces_cert_id nằm ở giấy MỚI trỏ về giấy cũ).
+ */
+export const siteCertificates = pgTable("site_certificates", {
+  id: serial("id").primaryKey(),
+  siteId: integer("site_id").notNull().references(() => sites.id),
+  certNo: text("cert_no").notNull(),
+  issueNo: integer("issue_no").notNull().default(1),
+  issuedOn: date("issued_on", { mode: "string" }).notNull(),
+  issuer: text("issuer").notNull(),
+  status: text("status").notNull().default("active"),
+  replacesCertId: integer("replaces_cert_id").references((): AnyPgColumn => siteCertificates.id),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+  createdAt: created(),
+}, (t) => [
+  uniqueIndex("site_certificates_no_issuer_uq").on(t.certNo, t.issuer),
+  index("site_certificates_site_idx").on(t.siteId),
+  check("site_certificates_status_chk", sql`${t.status} in ('active', 'superseded')`),
+]);
