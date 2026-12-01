@@ -2,12 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db/client";
 import { type ActionState, num, run, str } from "@/lib/action";
-import { requireActor } from "@/lib/session";
+import { getT, requireActor } from "@/lib/session";
 import { eq } from "drizzle-orm";
 import { broodstocks, spawnBatches } from "@/lib/db/schema";
 import { assertFarm } from "@/server/access";
-import { fail } from "@/server/errors";
-import { cancelSpawnBatch, createSpawnBatch, openLot } from "@/server/production";
+import { AppError, fail } from "@/server/errors";
+import { type SpeciesMismatchDetail, cancelSpawnBatch, createSpawnBatch, openLot, speciesMismatchMessage } from "@/server/production";
 
 const idOf = (f: FormData, k: string, msg: string) => {
   const v = num(f, k);
@@ -30,14 +30,24 @@ export async function openLotAction(_: ActionState, f: FormData): Promise<Action
   return run(async () => {
     const actor = await requireActor(["farm_lead"]);
     const workerIds = f.getAll("workerIds").map((v) => Number(v)).filter((v) => Number.isInteger(v) && v > 0);
-    const lot = await openLot(db, actor, {
-      batchId: idOf(f, "batchId", "Thiếu mẻ"), tankId: idOf(f, "tankId", "Chọn bể"), qty: num(f, "qty") ?? 0, workerIds,
-      expectedHarvestAt: str(f, "expectedHarvestAt") || undefined,
-    });
+    const { locale, t } = await getT();
+    let lot;
+    try {
+      lot = await openLot(db, actor, {
+        batchId: idOf(f, "batchId", "Thiếu mẻ"), tankId: idOf(f, "tankId", "Chọn bể"), qty: num(f, "qty") ?? 0, workerIds,
+        expectedHarvestAt: str(f, "expectedHarvestAt") || undefined,
+      });
+    } catch (e) {
+      // thông báo sai đối tượng đăng ký theo ngôn ngữ người dùng
+      if (e instanceof AppError && e.code === "species_mismatch") fail("species_mismatch", speciesMismatchMessage(locale, e.detail as SpeciesMismatchDetail));
+      throw e;
+    }
     revalidatePath("/san-xuat/me-de");
     revalidatePath("/san-xuat/lo");
     revalidatePath("/san-xuat/trai", "layout");
-    return { message: `Đã mở lô ${lot.code}`, data: { farmId: lot.farmId, tankId: lot.tankId } };
+    // Cảnh báo thiếu mã số hiện cùng thông báo thành công (toast), lô vẫn mở
+    const warn = lot.warnings.includes("ident_code_missing") ? `. ${t("lot.noIdentCode")}` : "";
+    return { message: `Đã mở lô ${lot.code}${warn}`, data: { farmId: lot.farmId, tankId: lot.tankId } };
   });
 }
 
