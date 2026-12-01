@@ -9,5 +9,5 @@
 | db/types.ts | Kiểu `DB` chung cho postgres-js / PGlite |
 | session.ts | getActor, requireActor(roles) → redirect, homeFor, getT/getLocale, getThemeMode (cookie `theme`) |
 | action.ts | `run()` bọc server action → ActionState; map mã lỗi → tiếng Việt |
-| i18n.ts | Từ điển vi/en + định dạng số/ngày theo locale |
+| i18n.ts | Từ điển vi/en + định dạng số/ngày theo locale; `fmtTankSize` hiện số đo bể (m³ hoặc m²) |
 | outbox.ts | IndexedDB outbox cho nhật ký offline, flush tới /api/logs/sync |

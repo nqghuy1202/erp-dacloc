@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial,
+  boolean, check, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial,
   text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
@@ -37,9 +37,23 @@ export const tanks = pgTable("tanks", {
   id: serial("id").primaryKey(),
   farmId: integer("farm_id").notNull().references(() => farms.id),
   code: text("code").notNull().unique(),
-  volumeM3: doublePrecision("volume_m3").notNull().default(20),
+  /** Thể tích m³; cho phép trống (bể chỉ khai diện tích) — phải có ít nhất volume_m3 hoặc area_m2 (CHECK) */
+  volumeM3: doublePrecision("volume_m3").default(20),
+  /** Tên bể ghi trên giấy xác nhận cơ sở nuôi */
+  nameOnCert: text("name_on_cert"),
+  areaM2: doublePrecision("area_m2"),
+  address: text("address"),
+  /** Ba cột dưới chỉ được ghi qua thao tác nạp giấy (ticket 04), không qua sửa/import bể thường */
+  identCode: text("ident_code"),
+  registeredSpeciesId: integer("registered_species_id").references(() => species.id),
+  // nợ: chưa có FK tới giấy xác nhận (bảng chưa tồn tại), ticket 04 thêm khoá ngoại khi có bảng
+  certId: integer("cert_id"),
   status: tankStatusEnum("status").notNull().default("empty"),
-}, (t) => [index("tanks_farm_idx").on(t.farmId)]);
+}, (t) => [
+  index("tanks_farm_idx").on(t.farmId),
+  uniqueIndex("tanks_ident_code_uq").on(t.identCode).where(sql`${t.identCode} is not null`),
+  check("tanks_measure_chk", sql`${t.volumeM3} is not null or ${t.areaM2} is not null`),
+]);
 
 export const species = pgTable("species", {
   id: serial("id").primaryKey(),

@@ -37,5 +37,6 @@ ttl_days: 90
 <!-- re-verified: 2026-11-13 16:40 - đổi icon nút menu header sang 3 gạch; route, điều hướng, vai trò không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - khung văn phòng chuyển sang Astryx AppShell/SideNav/TopNav (ADR 0003); route, vai trò, mục điều hướng không đổi -->
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx: không thêm/bớt route; trang lỗi dùng ErrorState chung; điều hướng, vai trò không đổi -->
+<!-- re-verified: 2026-12-01 18:30 - E5-02 bể: chỉ đổi cột import ở trang Cài đặt/Danh mục (thêm cột tuỳ chọn), không thêm/đổi route hay menu -->
 <!-- re-verified: 2026-12-01 16:40 - trang Trại & bể và Danh mục chỉ đổi nhãn loại trại qua t(farm.kind.*); không thêm/đổi route -->
 <!-- re-verified: 2026-12-01 17:30 - thêm route /khai-bao/co-so và mục menu "Cơ sở" (nav.ts); Tổng quan khai báo trỏ tới trang; các route khác không đổi -->

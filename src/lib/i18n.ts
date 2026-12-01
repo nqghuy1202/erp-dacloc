@@ -78,6 +78,12 @@ export function translator(locale: Locale) {
 const NF: Record<Locale, string> = { vi: "vi-VN", en: "en-US" };
 export const fmtNum = (locale: Locale, n: number, digits = 0) =>
   new Intl.NumberFormat(NF[locale], { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(n);
+/** Số đo bể: thể tích (m³) nếu có, không thì diện tích (m²); cả hai trống → "—" */
+export const fmtTankSize = (locale: Locale, t: { volumeM3?: number | null; areaM2?: number | null }) => {
+  if (t.volumeM3 != null) return `${fmtNum(locale, t.volumeM3, 2)} m³`;
+  if (t.areaM2 != null) return `${fmtNum(locale, t.areaM2, 2)} m²`;
+  return "—";
+};
 export const fmtMillion = (locale: Locale, n: number, digits = 1) => fmtNum(locale, n / 1e6, digits);
 export const fmtCompact = (locale: Locale, n: number) => {
   if (Math.abs(n) >= 1e9) return `${fmtNum(locale, n / 1e9, 1)} ${locale === "vi" ? "tỷ" : "B"}`;

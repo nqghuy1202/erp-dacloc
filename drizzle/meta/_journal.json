@@ -36,6 +36,13 @@
       "when": 1796117336988,
       "tag": "0004_co_so_nhat_ky",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796117727080,
+      "tag": "0005_be_dien_tich_dia_chi",
+      "breakpoints": true
     }
   ]
 }
