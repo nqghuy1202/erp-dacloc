@@ -1,6 +1,6 @@
 ---
 title: Họp Đắc Lộc — ghi nhận, đối chiếu với spec, việc tiếp theo
-status: draft (chờ Đắc Lộc xác nhận 10 câu hỏi ở §5)
+status: draft (chờ Đắc Lộc xác nhận 12 câu hỏi ở §5)
 last_verified: 2026-12-01
 ttl_days: 30
 ---
@@ -79,7 +79,7 @@ ttl_days: 30
 
 Khoảng trống chưa tra được: phân khu sạch–bẩn, quy trình all-in/all-out cụ thể, quy trình ốc giống. Các mục này cần người trong ngành hoặc SOP của Đắc Lộc.
 
-# 5. Mười câu hỏi gộp gửi Đắc Lộc (ưu tiên từ trên xuống)
+# 5. Mười hai câu hỏi gộp gửi Đắc Lộc (ưu tiên từ trên xuống)
 
 1. **An toàn sinh học:** đã có quy định/SOP về ra vào, thay đồ, khử trùng bể và dụng cụ chưa; ghi vào sổ nào, ai chịu trách nhiệm? Khi một lô dương tính thì xử lý ra sao, có thu hồi lô đã xuất không? *(T1)*
 2. **Vietsun:** phiên bản nào, ai dùng, ngồi ở đâu; nhập/xuất Excel được không, danh mục mã vật tư/khách hàng đang đặt thế nào; ERP cần đẩy gì sang (nhập kho, giá vốn, xuất bán, công nợ)? *(L1)*
@@ -91,6 +91,8 @@ Khoảng trống chưa tra được: phân khu sạch–bẩn, quy trình all-in
 8. **Tăng trưởng:** có đo cỡ/trọng lượng mẫu không, tần suất, có tính FCR không? *(T2)*
 9. **Hiệu quả tài chính:** BGĐ muốn xem chỉ số nào (giá thành/triệu PL, lãi lỗ theo mảng, công nợ…)? *(Mục 2)*
 10. **GlobalGAP:** đang theo phiên bản nào, lần đánh giá gần nhất khi nào, hồ sơ nào khó chuẩn bị nhất? *(§4)*
+11. **Địa chỉ trụ sở:** Giấy xác nhận số 01/2026 ghi 34 Nguyễn Đình Chiểu, ghi chú họp ghi 35 Nguyễn Đình Chiểu — số nào đúng? *(Giấy xác nhận cơ sở nuôi; dữ liệu nạp hiện theo giấy: số 34)*
+12. **Phạm vi cơ sở:** ngoài 48 bể tôm hùm, những trại và bể nào khác đang hoạt động và có giấy tờ gì? *(Giấy xác nhận cơ sở nuôi)*
 
 # 6. Việc tiếp theo
 
