@@ -32,7 +32,24 @@ const vi = {
   "sites.code": "Mã cơ sở", "sites.orgName": "Tên tổ chức", "sites.businessId": "Mã số doanh nghiệp", "sites.address": "Địa chỉ", "sites.phone": "Điện thoại", "sites.email": "Email",
   "sites.farms": "Trại đã gắn", "sites.noFarms": "Chưa gắn trại",
   "lot.speciesMismatch": "Bể này đăng ký nuôi {species}, không mở được lô loài khác",
-  "lot.noIdentCode": "Bể chưa có mã số nhận diện. Hãy bổ sung mã số cho bể"
+  "lot.noIdentCode": "Bể chưa có mã số nhận diện. Hãy bổ sung mã số cho bể",
+  // ── Giấy xác nhận cơ sở nuôi (E5-02, trang Cơ sở)
+  "cert.section": "Giấy xác nhận cơ sở nuôi", "cert.no": "Số giấy", "cert.issueNo": "Lần cấp", "cert.issuedOn": "Ngày cấp", "cert.issuer": "Cơ quan cấp", "cert.status": "Trạng thái",
+  "cert.status.active": "Hiệu lực", "cert.status.superseded": "Đã bị thay thế",
+  "cert.empty": "Chưa có giấy xác nhận", "cert.emptyAdmin": "Nạp giấy từ tệp CSV: số giấy, cơ quan cấp và danh sách bể kèm mã số nhận diện.", "cert.emptyViewer": "Quản trị hệ thống chưa nạp giấy xác nhận cho cơ sở này.",
+  "cert.import": "Nạp giấy từ tệp", "cert.importTitle": "Nạp giấy xác nhận", "cert.site": "Cơ sở", "cert.file": "Tệp CSV", "cert.fileHint": "Cột bắt buộc: farmName, tankName, identCode, areaM2. Cột tuỳ chọn: address. Diện tích m² viết dấu chấm hoặc dấu phẩy đều được.",
+  "cert.template": "Tải tệp mẫu", "cert.submit": "Nạp giấy",
+  "cert.saved": "Đã nạp giấy {certNo}: {n} dòng đã lưu, {e} dòng lỗi", "cert.savedNone": "Chưa lưu dòng nào: {e} dòng lỗi, hãy sửa tệp rồi nạp lại",
+  "cert.errors": "Dòng lỗi", "cert.errRow": "Dòng", "cert.errIdent": "Mã số", "cert.errReason": "Lý do", "cert.reason.unknown": "Dòng không hợp lệ",
+  "cert.tanks": "Bể theo trại", "cert.noTanks": "Giấy hiệu lực chưa có bể nào", "cert.farmTotals": "{n} bể · {area} m²",
+  "cert.nameOnCert": "Tên bể trên giấy", "cert.identCode": "Mã số nhận diện", "cert.area": "Diện tích", "cert.species": "Đối tượng nuôi đăng ký", "cert.address": "Địa chỉ",
+  "cert.reason.missing_farm_name": "Thiếu tên trại", "cert.reason.missing_tank_name": "Thiếu tên bể trên giấy",
+  "cert.reason.bad_ident_format": "Mã số nhận diện không đúng mẫu AA-BBBBB-CCCCCC-D-XXnn-NNN",
+  "cert.reason.unknown_species_code": "Đối tượng nuôi trong mã số không có trong danh mục loài",
+  "cert.reason.bad_area": "Diện tích thiếu hoặc không hợp lệ (số dương, tối đa 10.000.000 m²)",
+  "cert.reason.duplicate_ident_in_file": "Mã số lặp lại trong cùng tệp", "cert.reason.ident_taken": "Mã số đã thuộc bể của giấy khác",
+  "cert.reason.tank_other_farm": "Mã số đã thuộc bể ở trại khác", "cert.reason.farm_other_site": "Trại đã thuộc cơ sở khác",
+  "cert.reason.code_conflict": "Mã bể nội bộ sinh ra trùng với bể khác", "cert.reason.farm_code_conflict": "Hai tên trại khác nhau cho cùng một mã trại"
 } as const;
 
 const en: Partial<Record<keyof typeof vi, string>> = {
@@ -65,7 +82,24 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "sites.code": "Site code", "sites.orgName": "Organisation name", "sites.businessId": "Business registration no.", "sites.address": "Address", "sites.phone": "Phone", "sites.email": "Email",
   "sites.farms": "Attached farms", "sites.noFarms": "No farms attached",
   "lot.speciesMismatch": "This tank is registered for {species}; a lot of another species cannot be opened",
-  "lot.noIdentCode": "This tank has no identification code. Please add one for the tank"
+  "lot.noIdentCode": "This tank has no identification code. Please add one for the tank",
+  // ── Farm certificates (E5-02, Sites page)
+  "cert.section": "Aquaculture facility certificates", "cert.no": "Certificate no.", "cert.issueNo": "Issue no.", "cert.issuedOn": "Issued on", "cert.issuer": "Issuing authority", "cert.status": "Status",
+  "cert.status.active": "In force", "cert.status.superseded": "Superseded",
+  "cert.empty": "No certificate yet", "cert.emptyAdmin": "Import a certificate from a CSV file: certificate number, issuer and the tank list with identification codes.", "cert.emptyViewer": "The system administrator has not imported a certificate for this site yet.",
+  "cert.import": "Import certificate", "cert.importTitle": "Import certificate", "cert.site": "Site", "cert.file": "CSV file", "cert.fileHint": "Required columns: farmName, tankName, identCode, areaM2. Optional: address. Area in m² may use a dot or a comma.",
+  "cert.template": "Download sample file", "cert.submit": "Import",
+  "cert.saved": "Certificate {certNo} imported: {n} rows saved, {e} rows with errors", "cert.savedNone": "No row saved: {e} rows with errors, fix the file and import again",
+  "cert.errors": "Rows with errors", "cert.errRow": "Row", "cert.errIdent": "Code", "cert.errReason": "Reason", "cert.reason.unknown": "Invalid row",
+  "cert.tanks": "Tanks by farm", "cert.noTanks": "The certificate in force has no tanks", "cert.farmTotals": "{n} tanks · {area} m²",
+  "cert.nameOnCert": "Tank name on certificate", "cert.identCode": "Identification code", "cert.area": "Area", "cert.species": "Registered species", "cert.address": "Address",
+  "cert.reason.missing_farm_name": "Farm name is missing", "cert.reason.missing_tank_name": "Tank name on the certificate is missing",
+  "cert.reason.bad_ident_format": "Identification code does not match AA-BBBBB-CCCCCC-D-XXnn-NNN",
+  "cert.reason.unknown_species_code": "The species in the code is not in the species catalogue",
+  "cert.reason.bad_area": "Area is missing or invalid (positive number, at most 10,000,000 m²)",
+  "cert.reason.duplicate_ident_in_file": "Code repeated in the same file", "cert.reason.ident_taken": "Code already belongs to a tank of another certificate",
+  "cert.reason.tank_other_farm": "Code already belongs to a tank in another farm", "cert.reason.farm_other_site": "Farm already belongs to another site",
+  "cert.reason.code_conflict": "The generated internal tank code clashes with another tank", "cert.reason.farm_code_conflict": "Two different farm names give the same farm code"
 };
 
 export type MsgKey = keyof typeof vi;

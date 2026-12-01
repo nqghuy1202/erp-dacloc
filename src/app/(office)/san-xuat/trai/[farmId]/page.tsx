@@ -114,6 +114,7 @@ export default async function FarmPage({ params, searchParams }: {
                 const head = (
                   <div className="flex flex-col items-start gap-1.5">
                     <span className="font-mono text-[18px] font-semibold leading-tight">{tank.code}</span>
+                    {tank.identCode ? <span className="num max-w-full truncate font-mono text-[11px] text-fg-2" title={tank.identCode} data-tank-ident={tank.identCode}>{tank.identCode}</span> : null}
                     <span>
                       {alert ? <Badge tone="bad"><AlertTriangle size={12} className="mr-1" aria-hidden />{alertShort(alert.title)}</Badge>
                         : lot ? (soon ? <Badge tone="warn">Sắp thu</Badge> : <Badge tone="acc">Đang ương</Badge>)

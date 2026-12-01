@@ -16,6 +16,8 @@ Hàm thuần nhận `db: DB` (postgres-js ở prod, PGlite ở test) + `actor: A
 | declarations.ts | ma trận 21 trang khai báo × phòng soạn (R15), assertCanEditDeclaration, declarationCompleteness | NV0 · AC-28, AC-37 |
 | sites.ts | khai báo/sửa Cơ sở (admin, qua `assertCanEditDeclaration`), listSites kèm trại, setFarmSite; mỗi thay đổi ghi nhật ký | NV0a · AC-37 |
 | certificates.ts | `importCertificate`: nạp Giấy xác nhận + dòng bể (admin qua `assertCanEditDeclaration("sites")`), tạo trại nuôi thương phẩm/bể, suy đối tượng đăng ký từ đoạn 5 mã số, lỗi theo dòng, một transaction; đường duy nhất ghi `ident_code`/`registered_species_id`/`cert_id` | NV0a · AC-53, AC-54 |
+| certificate-file.ts | `parseCertificateCsv` (CSV UTF-8 → `CertTankRow[]`, thiếu cột bắt buộc/rỗng → `invalid_input`), `CERT_REASON_KEYS` (mỗi `CertRowReason` một khoá chữ vi/en, kiểu `Record` buộc đủ khoá), giới hạn kích thước/số dòng | NV0a · AC-58 |
+| queries-certificates.ts | `certificateViews`/`certificateView`: giấy của cơ sở + trại/bể của giấy hiệu lực (tổng số bể, tổng diện tích, tên loài đăng ký), ba truy vấn cố định, mọi vai trò đọc được | NV0a · AC-57 |
 | audit.ts | `writeAudit` (ai, hành động, đối tượng, trước/sau) + `auditTrail`; dùng chung cho mọi khai báo (ADR 0002) | NV0 |
 | catalog.ts | import CSV bể/vật tư, trại, người dùng & quyền | NV0 · AC-1 |
 | catalog-seed.ts | loài, giai đoạn, ngưỡng, vật tư chuẩn ngành (test + seed) | — |

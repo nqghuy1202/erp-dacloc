@@ -23,7 +23,7 @@ ttl_days: 90
 | /truy-xuat, /truy-xuat/[token], /truy-xuat/[token]/tem | S14 Truy xuất + tem QR | mọi vai trò đã đăng nhập |
 | /thong-bao | Thông báo, cảnh báo mở | mọi vai trò |
 | /khai-bao | S18 Tổng quan khai báo (checklist 21 trang, E5-01) | admin, rnd, technical, biosecurity, storekeeper, farm_lead, director (`DECLARATION_VIEWERS`) |
-| /khai-bao/co-so | Khai báo Cơ sở (E5-02): bảng cơ sở + trại đã gắn; trống có hướng dẫn; admin khai/sửa, vai trò khác chỉ xem; chưa đăng nhập → /dang-nhap | mọi vai trò đã đăng nhập (menu chỉ hiện cho `DECLARATION_VIEWERS`) |
+| /khai-bao/co-so | Khai báo Cơ sở (E5-02): bảng cơ sở + trại đã gắn; mỗi cơ sở có bảng giấy xác nhận (hiệu lực/đã bị thay thế) và bảng bể theo trại của giấy hiệu lực (tổng bể, tổng diện tích); nút "Nạp giấy từ tệp" chỉ admin; trống có hướng dẫn; admin khai/sửa, vai trò khác chỉ xem; chưa đăng nhập → /dang-nhap | mọi vai trò đã đăng nhập (menu chỉ hiện cho `DECLARATION_VIEWERS`) |
 | /cai-dat/danh-muc | S15 Danh mục & import | admin |
 | /cai-dat/nguoi-dung | S16 Người dùng & quyền | admin |
 | /hien-truong | M1 Hôm nay | worker, farm_lead |
@@ -40,4 +40,5 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 18:30 - E5-02 bể: chỉ đổi cột import ở trang Cài đặt/Danh mục (thêm cột tuỳ chọn), không thêm/đổi route hay menu -->
 <!-- re-verified: 2026-12-01 16:40 - trang Trại & bể và Danh mục chỉ đổi nhãn loại trại qua t(farm.kind.*); không thêm/đổi route -->
 <!-- re-verified: 2026-12-01 17:30 - thêm route /khai-bao/co-so và mục menu "Cơ sở" (nav.ts); Tổng quan khai báo trỏ tới trang; các route khác không đổi -->
+<!-- re-verified: 2026-12-01 22:30 - E5-02: /khai-bao/co-so thêm giấy xác nhận + bảng bể + nạp tệp; /san-xuat/trai/[farmId] và /san-xuat/lo/[id] hiện thêm mã số nhận diện của bể (khi có); không thêm route -->
 <!-- re-verified: 2026-12-01 19:00 - không thêm route; /san-xuat/me-de chỉ đổi thông báo của thao tác Mở lô (lỗi sai đối tượng đăng ký, cảnh báo thiếu mã số) -->
