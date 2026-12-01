@@ -40,3 +40,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 18:30 - E5-02 bể: chỉ đổi cột import ở trang Cài đặt/Danh mục (thêm cột tuỳ chọn), không thêm/đổi route hay menu -->
 <!-- re-verified: 2026-12-01 16:40 - trang Trại & bể và Danh mục chỉ đổi nhãn loại trại qua t(farm.kind.*); không thêm/đổi route -->
 <!-- re-verified: 2026-12-01 17:30 - thêm route /khai-bao/co-so và mục menu "Cơ sở" (nav.ts); Tổng quan khai báo trỏ tới trang; các route khác không đổi -->
+<!-- re-verified: 2026-12-01 19:00 - không thêm route; /san-xuat/me-de chỉ đổi thông báo của thao tác Mở lô (lỗi sai đối tượng đăng ký, cảnh báo thiếu mã số) -->

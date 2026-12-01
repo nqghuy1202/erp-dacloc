@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/lib/db/types";
+import { type Locale, translator } from "@/lib/i18n";
 import {
   broodstocks, finishedLots, incidents, labTests, logs, lots, materials, spawnBatches, species, stages, tankWorkers, tanks,
 } from "@/lib/db/schema";
@@ -152,6 +153,16 @@ export async function openLot(db: DB, actor: Actor, input: z.input<typeof openLo
     assertFarm(actor, tank!.farmId);
     const [busy] = await tx.select({ id: lots.id }).from(lots).where(and(eq(lots.tankId, v.tankId), eq(lots.status, "rearing")));
     if (busy || tank!.status === "rearing") fail("tank_busy", "Bể đang có lô ương");
+    // Đối tượng đăng ký của bể: kiểm TRƯỚC khi trừ mẻ/tạo lô (ném lỗi thì cả giao dịch huỷ)
+    if (tank!.registeredSpeciesId != null) {
+      const [src] = await tx.select({ speciesId: broodstocks.speciesId }).from(spawnBatches)
+        .innerJoin(broodstocks, eq(broodstocks.id, spawnBatches.broodstockId)).where(eq(spawnBatches.id, v.batchId));
+      if (src && src.speciesId !== tank!.registeredSpeciesId) {
+        const [reg] = await tx.select({ nameVi: species.nameVi, nameEn: species.nameEn }).from(species).where(eq(species.id, tank!.registeredSpeciesId));
+        const detail: SpeciesMismatchDetail = { nameVi: reg.nameVi, nameEn: reg.nameEn };
+        fail("species_mismatch", speciesMismatchMessage("vi", detail), detail);
+      }
+    }
     // R3: trừ có điều kiện để hai người phân cùng lúc không vượt mẻ
     const [batch] = await tx.update(spawnBatches).set({ remaining: sql`${spawnBatches.remaining} - ${v.qty}` })
       .where(and(eq(spawnBatches.id, v.batchId), eq(spawnBatches.status, "open"), sql`${spawnBatches.remaining} >= ${v.qty}`)).returning();
@@ -173,9 +184,18 @@ export async function openLot(db: DB, actor: Actor, input: z.input<typeof openLo
     await tx.update(tanks).set({ status: "rearing" }).where(eq(tanks.id, tank!.id));
     await tx.delete(tankWorkers).where(eq(tankWorkers.tankId, tank!.id));
     await tx.insert(tankWorkers).values(v.workerIds.map((userId) => ({ tankId: tank!.id, userId })));
-    return lot;
+    // Bể chưa có mã số nhận diện: vẫn mở lô, kèm cảnh báo (dùng như bản ghi lô + trường warnings)
+    const warnings: OpenLotWarning[] = tank!.identCode == null ? ["ident_code_missing"] : [];
+    return { ...lot, warnings };
   });
 }
+
+export type OpenLotWarning = "ident_code_missing";
+export type SpeciesMismatchDetail = { nameVi: string; nameEn: string };
+
+/** Thông báo "sai đối tượng đăng ký" theo ngôn ngữ, nêu tên loài đã đăng ký của bể */
+export const speciesMismatchMessage = (locale: Locale, d: SpeciesMismatchDetail) =>
+  translator(locale)("lot.speciesMismatch", { species: locale === "en" ? d.nameEn : d.nameVi });
 
 export async function getLot(db: DB, lotId: number) {
   const [l] = await db.select().from(lots).where(eq(lots.id, lotId));
