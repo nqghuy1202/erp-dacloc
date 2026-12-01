@@ -169,6 +169,39 @@ describe("E5-02 nạp Giấy xác nhận + danh sách bể", () => {
     expect(await codeOf(importCertificate(w.db, w.admin, HEADER(w.site.id), ROWS))).toBe("invalid_input");
   });
 
+  it("hai tên trại khác nhau cùng mã trong tệp: dòng sau báo farm_code_conflict, không gộp thầm lặng, không tạo bể cho dòng đó", async () => {
+    const w = await lean();
+    const rows: CertTankRow[] = [
+      { ...ROWS[0], farmName: "Trại An", tankName: "Bể 1 – Trại An" },                                                  // 1 ok
+      { ...ROWS[1], farmName: "Trại Ánh", tankName: "Bể 1 – Trại Ánh", identCode: "66-22057-000001-2-II17-002" },       // 2 cùng mã TA, tên khác
+      { ...ROWS[1], farmName: "  trại   an ", tankName: "Bể 2 – Trại An", identCode: "66-22057-000001-2-II17-003" },    // 3 cùng tên (chuẩn hoá) → ok
+      { ...ROWS[2] },                                                                                                    // 4 ok
+    ];
+    const r = await importCertificate(w.db, w.admin, HEADER(w.site.id), rows);
+    expect(r.errors).toEqual([{ row: 2, ident: rows[1].identCode, reason: "farm_code_conflict" }]);
+    expect(r.saved).toBe(3);
+    expect((await w.db.select().from(farms)).map((f) => f.code).sort()).toEqual(["T2", "TA"]);
+    expect((await w.db.select().from(tanks)).map((t) => t.identCode).sort()).toEqual([rows[0].identCode, rows[2].identCode, rows[3].identCode].sort());
+  });
+
+  it("số bể trong mã nội bộ bỏ phần trùng tên trại: 'Trại 2 – Bể 7' → T2-B07, 'Bể 1 – Trại 1' → T1-B01; nạp lại không sinh trùng", async () => {
+    const w = await lean();
+    const rows: CertTankRow[] = [
+      { ...ROWS[0], farmName: "Trại 2", tankName: "Trại 2 – Bể 7" },
+      { ...ROWS[1], farmName: "Trại 1", tankName: "Bể 1 – Trại 1" },
+    ];
+    await importCertificate(w.db, w.admin, HEADER(w.site.id), rows);
+    expect((await w.db.select().from(tanks)).map((t) => t.code).sort()).toEqual(["T1-B01", "T2-B07"]);
+    const r = await importCertificate(w.db, w.admin, HEADER(w.site.id), rows);
+    expect(r).toMatchObject({ saved: 2, errors: [], createdTanks: 0 });
+  });
+
+  it("mã số sai định dạng quá dài được cắt 80 ký tự khi trả về", async () => {
+    const w = await lean();
+    const r = await importCertificate(w.db, w.admin, HEADER(w.site.id), [{ ...ROWS[0], identCode: "x".repeat(500) }]);
+    expect(r.errors[0].ident).toHaveLength(80);
+  });
+
   it("mỗi vai trò không phải quản trị bị từ chối vì không có quyền và không ghi gì", async () => {
     const w = await lean();
     const before = await counts(w);

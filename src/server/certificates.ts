@@ -22,7 +22,8 @@ export type CertRowReason =
   | "ident_taken"             // mã số đã thuộc bể của giấy khác
   | "tank_other_farm"         // mã số đã thuộc bể ở trại khác
   | "farm_other_site"         // trại đã thuộc cơ sở khác
-  | "code_conflict";          // mã nội bộ sinh ra trùng bể khác
+  | "code_conflict"           // mã nội bộ sinh ra trùng bể khác
+  | "farm_code_conflict";     // hai tên trại khác nhau trong tệp sinh cùng mã trại
 export type CertImportError = { row: number; ident?: string; reason: CertRowReason };
 
 export interface CertTankRow { farmName: string; tankName: string; identCode: string; areaM2?: string | number | null; address?: string | null }
@@ -50,9 +51,16 @@ const stripVi = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replac
 export const farmCodeFromName = (name: string) =>
   stripVi(name).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).map((w) => (/^\d+$/.test(w) ? w : w[0])).join("").slice(0, 16);
 
-/** Mã bể nội bộ: mã trại + "-B" + số bể hai chữ số; số bể lấy từ tên bể trên giấy, không có thì từ đoạn cuối của mã số. */
-const tankCodeOf = (farmCode: string, tankName: string, ident: string) => {
-  const n = Number(/\d+/.exec(tankName)?.[0] ?? ident.slice(-3));
+/** Tên chuẩn hoá để so hai tên trại: bỏ dấu, chữ hoa, gộp khoảng trắng. */
+const normName = (s: string) => stripVi(s).toUpperCase().replace(/\s+/g, " ").trim();
+
+/**
+ * Mã bể nội bộ: mã trại + "-B" + số bể hai chữ số. Số bể lấy từ tên bể trên giấy SAU KHI bỏ phần trùng tên trại
+ * ("Trại 2 – Bể 7" → 7, "Bể 1 – Trại 1" → 1); không có số thì lấy từ đoạn cuối của mã số.
+ */
+const tankCodeOf = (farmCode: string, farmName: string, tankName: string, ident: string) => {
+  const rest = normName(tankName).split(normName(farmName)).join(" ");
+  const n = Number(/\d+/.exec(rest)?.[0] ?? ident.slice(-3));
   return `${farmCode}-B${String(n).padStart(2, "0")}`;
 };
 
@@ -87,11 +95,12 @@ export async function importCertificate(db: DB, actor: Actor, header: CertInput,
     const errors: CertImportError[] = [];
     const seenIdent = new Set<string>();
     const seenCode = new Set<string>();
+    const farmNameByCode = new Map<string, string>(); // mã trại → tên chuẩn hoá của dòng hợp lệ đầu tiên trong tệp
     const ok: { farmName: string; farmCode: string; tankName: string; ident: string; speciesId: number; area: number; address: string | null; existing?: typeof tanks.$inferSelect; code: string }[] = [];
     rows.forEach((r, i) => {
       const row = i + 1;
       const ident = String(r?.identCode ?? "").trim().toUpperCase();
-      const bad = (reason: CertRowReason) => { errors.push({ row, ident: ident || undefined, reason }); };
+      const bad = (reason: CertRowReason) => { errors.push({ row, ident: ident.slice(0, 80) || undefined, reason }); };
       const farmName = text(r?.farmName, 80);
       const farmCode = farmName ? farmCodeFromName(farmName) : "";
       if (!farmName || !farmCode) return bad("missing_farm_name");
@@ -109,8 +118,12 @@ export async function importCertificate(db: DB, actor: Actor, header: CertInput,
       const farm = farmByCode.get(farmCode);
       if (farm?.siteId != null && farm.siteId !== v.siteId) return bad("farm_other_site");
       if (existing && existing.farmId !== farm?.id) return bad("tank_other_farm");
-      const code = existing?.code ?? tankCodeOf(farmCode, tankName, ident);
+      // hai tên trại khác nhau trong tệp mà cùng mã → dòng đến sau báo lỗi, không gộp thầm lặng
+      const seenFarm = farmNameByCode.get(farmCode);
+      if (seenFarm !== undefined && seenFarm !== normName(farmName)) return bad("farm_code_conflict");
+      const code = existing?.code ?? tankCodeOf(farmCode, farmName, tankName, ident);
       if (!existing && (takenCodes.has(code) || seenCode.has(code))) return bad("code_conflict");
+      farmNameByCode.set(farmCode, normName(farmName));
       seenIdent.add(ident); seenCode.add(code);
       ok.push({ farmName, farmCode, tankName, ident, speciesId, area, address: text(r.address, 300), existing, code });
     });
