@@ -14,6 +14,8 @@ Hàm thuần nhận `db: DB` (postgres-js ở prod, PGlite ở test) + `actor: A
 | inventory.ts | phiếu nhập, yêu cầu/cấp phát FEFO, tiêu hao (ref_key), kiểm kê 2% | NV8–NV11 · AC-7, 15..18 |
 | planning.ts | kế hoạch + duyệt, tổng quan/xếp hạng, sinh việc hằng ngày, việc đột xuất | NV12, NV14, NV15 · AC-19, 21..24 |
 | declarations.ts | ma trận 21 trang khai báo × phòng soạn (R15), assertCanEditDeclaration, declarationCompleteness | NV0 · AC-28, AC-37 |
+| sites.ts | khai báo/sửa Cơ sở (admin, qua `assertCanEditDeclaration`), listSites kèm trại, setFarmSite; mỗi thay đổi ghi nhật ký | NV0a · AC-37 |
+| audit.ts | `writeAudit` (ai, hành động, đối tượng, trước/sau) + `auditTrail`; dùng chung cho mọi khai báo (ADR 0002) | NV0 |
 | catalog.ts | import CSV bể/vật tư, trại, người dùng & quyền | NV0 · AC-1 |
 | catalog-seed.ts | loài, giai đoạn, ngưỡng, vật tư chuẩn ngành (test + seed) | — |
 | queries.ts | truy vấn đọc cho tổng quan (cảnh báo, sản lượng tuần, tồn thấp) | NV12 |

@@ -23,6 +23,7 @@ ttl_days: 90
 | /truy-xuat, /truy-xuat/[token], /truy-xuat/[token]/tem | S14 Truy xuất + tem QR | mọi vai trò đã đăng nhập |
 | /thong-bao | Thông báo, cảnh báo mở | mọi vai trò |
 | /khai-bao | S18 Tổng quan khai báo (checklist 21 trang, E5-01) | admin, rnd, technical, biosecurity, storekeeper, farm_lead, director (`DECLARATION_VIEWERS`) |
+| /khai-bao/co-so | Khai báo Cơ sở (E5-02): bảng cơ sở + trại đã gắn; trống có hướng dẫn; admin khai/sửa, vai trò khác chỉ xem; chưa đăng nhập → /dang-nhap | mọi vai trò đã đăng nhập (menu chỉ hiện cho `DECLARATION_VIEWERS`) |
 | /cai-dat/danh-muc | S15 Danh mục & import | admin |
 | /cai-dat/nguoi-dung | S16 Người dùng & quyền | admin |
 | /hien-truong | M1 Hôm nay | worker, farm_lead |
@@ -31,9 +32,10 @@ ttl_days: 90
 | /hien-truong/quet | M5 Quét | worker, farm_lead |
 | /hien-truong/toi | Tôi (ngôn ngữ, giao diện, đăng xuất) | worker, farm_lead |
 
-Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (thu gọn thành rail ở chân, nhớ lựa chọn; mobile vào ngăn menu "Mở điều hướng" của `AppShell`); bottom tabs hiện trường 5 mục. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
+Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (thu gọn thành rail ở chân, nhớ lựa chọn; mobile vào ngăn menu "Mở điều hướng" của `AppShell`); bottom tabs hiện trường 5 mục. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
 
 <!-- re-verified: 2026-11-13 16:40 - đổi icon nút menu header sang 3 gạch; route, điều hướng, vai trò không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - khung văn phòng chuyển sang Astryx AppShell/SideNav/TopNav (ADR 0003); route, vai trò, mục điều hướng không đổi -->
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx: không thêm/bớt route; trang lỗi dùng ErrorState chung; điều hướng, vai trò không đổi -->
 <!-- re-verified: 2026-12-01 16:40 - trang Trại & bể và Danh mục chỉ đổi nhãn loại trại qua t(farm.kind.*); không thêm/đổi route -->
+<!-- re-verified: 2026-12-01 17:30 - thêm route /khai-bao/co-so và mục menu "Cơ sở" (nav.ts); Tổng quan khai báo trỏ tới trang; các route khác không đổi -->

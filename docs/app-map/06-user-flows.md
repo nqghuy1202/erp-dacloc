@@ -12,3 +12,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx: thêm bước xác nhận (AlertDialog) trước chốt/huỷ phiếu xét nghiệm, huỷ lô, huỷ mẻ, thu hoạch, chốt phiếu nhập, từ chối yêu cầu — đúng design-spec 12 §3/§4; thứ tự màn, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-01 14:30 - thêm trang Tổng quan Khai báo (/khai-bao, E5-01) và trang chủ của vai trò R&D/Kỹ thuật/ATSH trỏ về đó; route ghi ở doc 01; các flow NV1–NV15 qua màn không đổi; rà soát giao diện 2026-11-19 chỉ sửa hiển thị -->
 <!-- re-verified: 2026-12-01 16:40 - E5-02 không đổi luồng người dùng; chỉ thêm giá trị loại trại và loài danh mục -->
+<!-- re-verified: 2026-12-01 17:30 - thêm luồng admin khai báo Cơ sở ở /khai-bao/co-so (NV0a), Tổng quan khai báo chuyển mục Cơ sở sang đủ; các flow khác không đổi -->

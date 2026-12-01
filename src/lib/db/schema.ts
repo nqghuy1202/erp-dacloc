@@ -12,11 +12,25 @@ export const farmKindEnum = pgEnum("farm_kind", ["broodstock", "hatchery", "grow
 export const tankStatusEnum = pgEnum("tank_status", ["empty", "rearing", "cleaning", "quarantine"]);
 
 // ───────── Danh mục (NV0)
+/** Cơ sở nuôi (pháp nhân/địa điểm đứng tên giấy xác nhận); trại gắn vào cơ sở qua farms.site_id (null = trại mẫu chưa gắn). */
+export const sites = pgTable("sites", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  orgName: text("org_name").notNull(),
+  businessId: text("business_id"),
+  address: text("address"),
+  phone: text("phone"),
+  email: text("email"),
+  createdAt: created(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
 export const farms = pgTable("farms", {
   id: serial("id").primaryKey(),
   code: text("code").notNull().unique(),
   name: text("name").notNull(),
   kind: farmKindEnum("kind").notNull().default("hatchery"),
+  siteId: integer("site_id").references(() => sites.id),
 });
 
 export const tanks = pgTable("tanks", {
@@ -377,3 +391,15 @@ export const RLS_TABLES = [
   "incidents", "finished_lots", "stock_lots", "stock_tx", "receipts", "receipt_lines", "requests",
   "request_lines", "stock_counts", "stock_count_lines", "plans", "plan_lines", "tasks",
 ] as const;
+
+/** Nhật ký thay đổi của mọi khai báo (ADR 0002): ai, làm gì, trên đối tượng nào, trước/sau, lúc nào. Chỉ thêm, không sửa/xoá. */
+export const auditLog = pgTable("audit_log", {
+  id: serial("id").primaryKey(),
+  actorId: integer("actor_id").notNull().references(() => users.id),
+  action: text("action").notNull(), // create | update
+  entity: text("entity").notNull(), // vd "site"
+  entityId: text("entity_id").notNull(),
+  before: jsonb("before"),
+  after: jsonb("after"),
+  at: created(),
+}, (t) => [index("audit_log_entity_idx").on(t.entity, t.entityId)]);
