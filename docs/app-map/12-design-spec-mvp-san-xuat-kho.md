@@ -1,7 +1,7 @@
 # 12 — Design-spec: MVP Sản xuất giống + Kho (Đắc Lộc)
 > Load khi: task chạm UI của sản xuất (trại/bể/lô/nhật ký), xét nghiệm, kho, tổng quan BGĐ, truy xuất QR, cài đặt danh mục.
 covers: src/app/(office), src/app/hien-truong, src/components, src/app/globals.css, themes/dacloc
-last_verified: 2026-11-15
+last_verified: 2026-12-01
 ttl_days: 90
 
 > Oracle GIAO DIỆN. Oracle HÀNH VI là [11-ba-spec-mvp-san-xuat-kho.md](11-ba-spec-mvp-san-xuat-kho.md) — mọi màn dưới đây phục vụ một nghiệp vụ NV0–NV13 và phải làm được các AC tương ứng. Tham chiếu hình: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md) §4.
@@ -220,3 +220,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 - v5.1 (2026-11-15): giai đoạn 2 — ô nhập dùng chung sang Astryx (TextInput/Selector/TextArea), Sheet → Astryx Drawer, hành động không đảo được hỏi qua AlertDialog (`ConfirmSubmit`, mô tả hậu quả bằng số), ô tìm cho 10 bảng danh sách (`SearchTable`), trang lỗi dùng `ErrorState` chung. Không đổi hành vi nghiệp vụ.
 
 **Last Updated**: 2026-11-15
+<!-- re-verified: 2026-12-01 16:40 - E5-02 chỉ thêm một option Select và đổi nhãn qua từ điển, không đổi layout/token/component -->

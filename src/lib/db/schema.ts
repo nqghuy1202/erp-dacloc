@@ -8,7 +8,7 @@ const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" 
 const created = () => ts("created_at").notNull().defaultNow();
 
 export const roleEnum = pgEnum("role", ["worker", "farm_lead", "lab", "storekeeper", "director", "admin", "rnd", "technical", "biosecurity"]);
-export const farmKindEnum = pgEnum("farm_kind", ["broodstock", "hatchery"]);
+export const farmKindEnum = pgEnum("farm_kind", ["broodstock", "hatchery", "grow_out"]);
 export const tankStatusEnum = pgEnum("tank_status", ["empty", "rearing", "cleaning", "quarantine"]);
 
 // ───────── Danh mục (NV0)
@@ -32,6 +32,9 @@ export const species = pgTable("species", {
   code: text("code").notNull().unique(),
   nameVi: text("name_vi").notNull(),
   nameEn: text("name_en").notNull(),
+  /** Mã trong danh mục loài (Phụ lục IV Thông tư 16/2026/TT-BNNMT, bản đọc chưa có số/ngày ban hành); null = loài chưa gắn danh mục */
+  catalogCode: text("catalog_code").unique(),
+  scientificName: text("scientific_name"),
   standardSurvival: doublePrecision("standard_survival").notNull().default(0.6),
   harvestMinStageSeq: integer("harvest_min_stage_seq").notNull().default(1),
   pcrValidDays: integer("pcr_valid_days").notNull().default(3),

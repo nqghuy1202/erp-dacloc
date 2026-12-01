@@ -15,7 +15,7 @@ const PARAMS: [string, string][] = [["ph", "pH"], ["temp", "Nhiệt độ °C"],
 
 export default async function CatalogPage() {
   await requireActor(["admin"]);
-  const { locale } = await getT();
+  const { locale, t } = await getT();
   const [farms, mats, catalog] = await Promise.all([farmsWithTankCount(db), materialsAll(db), speciesCatalog(db)]);
   const tankTotal = farms.reduce((a, f) => a + f.tanks, 0);
   const range = (min: number, max: number) => `${fmtNum(locale, min, 1)}–${fmtNum(locale, max, 1)}`;
@@ -33,7 +33,7 @@ export default async function CatalogPage() {
                 {farms.map(({ f, tanks }) => (
                   <tr key={f.id}>
                     <td className="font-medium">{f.code}</td><td>{f.name}</td>
-                    <td>{f.kind === "broodstock" ? "Trại bố mẹ" : "Trại ương"}</td>
+                    <td>{t(`farm.kind.${f.kind}`)}</td>
                     <td className="text-right">{fmtNum(locale, tanks)}</td>
                   </tr>
                 ))}

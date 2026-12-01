@@ -2,14 +2,14 @@
 
 > Load khi: đổi schema, migration, RLS, cron/việc nền.
 covers: src/lib/db, drizzle, scripts/migrate.mjs, scripts/seed.ts, src/app/api/cron
-last_verified: 2026-11-19
+last_verified: 2026-12-01
 ttl_days: 90
 
 Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NNNN_*.sql` → `npm run db:migrate`.
 
 | Nhóm | Bảng | Ghi chú |
 |---|---|---|
-| Danh mục | farms, tanks, species, stages, water_thresholds, materials, warehouses | stages mang lịch mẫu cho ăn/đo nước (NV15) |
+| Danh mục | farms, tanks, species, stages, water_thresholds, materials, warehouses | stages mang lịch mẫu cho ăn/đo nước (NV15); `0003_loai_tom_hum_thuong_pham.sql` (E5-02, additive): enum `farm_kind` thêm `grow_out`, `species.catalog_code` (duy nhất, cho phép trống) + `scientific_name`; cách down ghi trong file |
 | Người dùng | users, user_farms, tank_workers | quyền theo trại (R1), bể giao công nhân; enum `role` thêm `rnd`, `technical`, `biosecurity` ở `0002_roles_khai_bao.sql` (E5-01, additive; cách down ghi trong file) |
 | Sản xuất | broodstocks, spawn_batches, lots, logs, lab_tests, incidents, finished_lots | `lots_one_rearing_per_tank` (R4); logs.id = UUID máy khách (R8) |
 | Cảnh báo | alerts, notifications | `alerts_dedupe` trên dedupe_key khi chưa đóng |
@@ -28,4 +28,5 @@ Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NN
 - v1 (2026-11-07): schema MVP 30 bảng, RLS.
 - 2026-11-19: migration 0002 thêm 3 giá trị enum `role` (R&D, Kỹ thuật, Phụ trách ATSH); seed tạo RD01, KT01, AT01.
 - 2026-11-15: `generateDailyTasks` chèn gộp thay vì mỗi lô một lệnh (sửa M1 /hien-truong trả chậm ~68s).
+<!-- re-verified: 2026-12-01 16:30 - 0003_loai_tom_hum_thuong_pham.sql khớp schema.ts (enum + 2 cột species + unique), không đổi RLS, bảng mới không có -->
 <!-- re-verified: 2026-11-15 21:00 - cron /api/cron/daily: CRON_SECRET Bearer, gọi generateDailyTasks + runEscalation, vercel.json 0 17 * * *; runEscalation lười ở (office)/page.tsx; 30 bảng + 30 RLS; index lots_one_rearing_per_tank, alerts_dedupe, stock_tx_ref, tasks_auto_unique có trong 0000_init.sql -->

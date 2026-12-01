@@ -57,7 +57,8 @@ export async function importMaterialsAction(_: ActionState, f: FormData): Promis
 export async function createFarmAction(_: ActionState, f: FormData): Promise<ActionState> {
   return run(async () => {
     const actor = await requireActor(["admin"]);
-    const kind = str(f, "kind") === "broodstock" ? "broodstock" : "hatchery";
+    const k = str(f, "kind");
+    const kind = k === "broodstock" || k === "grow_out" ? k : "hatchery";
     const farm = await createFarm(db, actor, { code: str(f, "code"), name: str(f, "name"), kind });
     done();
     return `Đã thêm trại ${farm.code}`;

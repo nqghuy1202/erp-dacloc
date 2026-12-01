@@ -10,7 +10,7 @@ ttl_days: 90
 ---
 
 ## 1. Vấn đề & JTBD
-- **Job**: Khi vận hành 3 trại bố mẹ + 11 trại giống (~3,5 tỷ PL/năm), trưởng trại và BGĐ muốn biết **từng bể đang có lô nào, sống bao nhiêu, nước ra sao, đã tốn bao nhiêu vật tư**, để xuất ra lô giống sạch bệnh, truy được nguồn gốc và tính được giá thành.
+- **Job**: Khi vận hành 3 trại bố mẹ + 11 trại giống (~3,5 tỷ PL/năm; số liệu công khai, chưa được Đắc Lộc xác nhận), trưởng trại và BGĐ muốn biết **từng bể đang có lô nào, sống bao nhiêu, nước ra sao, đã tốn bao nhiêu vật tư**, để xuất ra lô giống sạch bệnh, truy được nguồn gốc và tính được giá thành.
 - **Vì sao làm bây giờ**: đang quản lý bằng Excel/sổ tay → số liệu trễ, không truy được lô PL về đàn bố mẹ, tồn kho vật tư lệch, hồ sơ GlobalGAP/kiểm dịch làm thủ công.
 - **Đo thành công bằng**: 100% lô PL xuất trại có chuỗi truy xuất đầy đủ (đàn bố mẹ → mẻ đẻ → bể ương → PCR) và chênh lệch kiểm kê vật tư ≤ 2% giá trị.
 
@@ -636,6 +636,7 @@ ttl_days: 90
   - Ba ca chặn thật cho ATSH ở demo: bể chờ vệ sinh không nhận lô (R16), không chuyển lô từ khu mức thấp lên mức cao (R17), điểm kiểm soát trong quy trình (R18). Do dự án chọn, chưa qua SOP Đắc Lộc. Mức an toàn của khu là thang thứ tự 1 (thấp) → n (cao).
   - Mọi khai báo ghi nhật ký thay đổi (ai, gì, lúc nào) — mặc định an toàn, cũng là hồ sơ GlobalGAP.
   - Loài mẫu thêm vào dữ liệu khai báo: ốc hương (giả định, chưa xác nhận), tôm sú, tôm hùm bông, tôm hùm xanh; loài "Tôm hùm" cũ giữ nếu còn lô tham chiếu (R14). Chuỗi giai đoạn, ngưỡng, lịch của loài mới là dữ liệu mẫu giả định, không dùng làm AC.
+  - E5-02: danh mục chuẩn có thêm tôm hùm bông (mã danh mục II17, *Panulirus ornatus*) và tôm hùm xanh (II23, *Panulirus versicolor*) là hai loài riêng, dùng lại chuỗi giai đoạn và ngưỡng giả định của mục "Tôm hùm" chung (giữ nguyên); `species.catalog_code` duy nhất nên không có hai loài trùng mã danh mục. Nguồn mã: Phụ lục IV Thông tư 16/2026/TT-BNNMT (bản đã đọc chưa có số và ngày ban hành, cần đối chiếu bản chính thức). Thêm loại trại "nuôi thương phẩm" (`grow_out`) cạnh bố mẹ và giống.
   - Trạng thái "chờ vệ sinh" ở AC-31 và R16 chính là `cleaning` trong schema (AC-13 viết `empty_cleaning`); luồng đưa bể về trống sau vệ sinh viết ở NV17 khi có SOP.
   - Hệ thống nuôi, nguồn nước và vị trí trên sơ đồ khu chỉ là thuộc tính khai báo; cách hiển thị sơ đồ thuộc design-spec.
   - Định mức vật tư theo giai đoạn: dùng để tính yêu cầu cấp của lệnh (NV16, AC-42); cảnh báo tiêu hao thực vượt định mức chưa có hành vi.
@@ -665,3 +666,4 @@ ttl_days: 90
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx chỉ đổi giao diện form/bảng; server action, quy tắc nghiệp vụ, AC không đổi; ô tìm bảng lọc phía trình duyệt, không đổi dữ liệu trả về -->
 <!-- re-verified: 2026-11-15 20:50 - generateDailyTasks chỉ đổi cách chèn (gộp khối 500 thay vì mỗi lô một lệnh); R12 không trùng (unique index + onConflictDoNothing) và AC-23 giữ nguyên, test AC-23 xanh -->
 <!-- re-verified: 2026-12-01 14:30 - code E5-01 khớp NV0/R15/AC-28/AC-37 đã có (9 vai trò, ma trận 21 trang, độ đầy đủ khai báo); sửa lỗi tồn 0 chỉ làm S10 hiện dòng tồn 0 của kho tổng cùng điều kiện với cảnh báo tồn thấp; nhãn chỉ tiêu trong cảnh báo chỉ đổi cách hiển thị; AC-1..24 không đổi, 64 test xanh -->
+<!-- re-verified: 2026-12-01 16:30 - E5-02 chỉ thêm loài II17/II23, cột catalog_code/scientific_name, loại trại grow_out, nhãn farm.kind.*; AC-1..24 không đổi, hành vi cũ giữ -->
