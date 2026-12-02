@@ -1,7 +1,7 @@
 # 05 — Phân quyền
 
 > Load khi: đổi vai trò, phạm vi trại, cổng truy cập màn.
-covers: src/server/access.ts, src/server/declarations.ts, src/lib/session.ts, src/components/shell/nav.ts
+covers: src/server/access.ts, src/server/settings.ts, src/server/declarations.ts, src/lib/session.ts, src/components/shell/nav.ts
 last_verified: 2026-12-02
 ttl_days: 90
 
@@ -21,6 +21,10 @@ ttl_days: 90
 
 **Cổng khai báo (R15, E5-01)**: ma trận trang × phòng soạn ở `DECLARATION_PAGES` (`src/server/declarations.ts`); service ghi khai báo gọi `assertCanEditDeclaration(actor, key)` — không có vai trò sửa tất cả, admin chỉ soạn nhóm A (cơ sở, phòng ban, nhân viên, người dùng, nghiệp vụ). BGĐ xem Tổng quan khai báo, không soạn. Gán phòng ban là đề xuất mặc định chờ Đắc Lộc xác nhận (research 03 §5.1). Trang Cơ sở (E5-02): chỉ admin tạo/sửa cơ sở và gắn trại (`createSite`, `updateSite`, `setFarmSite` gọi `assertCanEditDeclaration(actor, "sites")`); mọi vai trò đã đăng nhập xem được; mọi thay đổi ghi `audit_log` cùng transaction. Test: `tests/declarations.test.ts`, `tests/sites.test.ts`, `e2e/declarations.spec.ts`, `e2e/sites.spec.ts`.
 
+**Cờ "Cho phép đăng nhập nhanh" (ticket 01)**: công tắc ở `/cai-dat/nguoi-dung`, chỉ admin thấy và đổi (page `requireActor(["admin"])`, action `setQuickLoginAction` gọi lại `requireActor`, service `setQuickLoginEnabled` từ chối mọi vai trò khác bằng `forbidden`, kể cả gọi trực tiếp). Đọc cờ (`isQuickLoginEnabled`) không cần đăng nhập để trang đăng nhập đọc được. Chưa có hàng `system_settings` = bật. Mỗi lần đổi ghi `audit_log` (entity `system_setting`, trước/sau). Test: `tests/system-settings.test.ts`.
+
 Cổng: `requireActor(roles)` ở page (sai vai trò → về trang chính); `assertRole/assertFarm` trong service (chặn thật, kể cả gọi action trực tiếp). Test: AC-8 (integration + e2e).
 <!-- re-verified: 2026-11-15 20:00 - session.ts chỉ thêm getThemeMode (cookie theme, không liên quan quyền); nav.ts không đổi; requireActor/canFarm không đổi -->
 <!-- re-verified: 2026-12-01 17:30 - nav.ts thêm mục Cơ sở (cùng DECLARATION_VIEWERS); declarations.ts chỉ đổi built của "sites" và thêm bộ đếm; ma trận 21 trang × phòng soạn không đổi -->
+
+<!-- re-verified: 2026-12-02 22:50 - thêm settings.ts (cờ đăng nhập nhanh, chỉ admin đặt); access.ts/declarations.ts/session.ts không đổi -->

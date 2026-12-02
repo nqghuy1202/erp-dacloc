@@ -1,6 +1,8 @@
 "use client";
 import { Lock, LockOpen, UserPlus } from "lucide-react";
-import { ActionForm, Sheet, Submit, type ActionState } from "@/components/ui/client";
+import { useState } from "react";
+import { Switch } from "@astryxdesign/core/Switch";
+import { ActionForm, Sheet, Submit, toast, type ActionState } from "@/components/ui/client";
 import { Field, Input, Select } from "@/components/ui/fields";
 
 type Act = (prev: ActionState, f: FormData) => Promise<ActionState>;
@@ -66,5 +68,25 @@ export function ActiveToggle({ action, userId, active, name }: { action: Act; us
         {active ? <Lock size={16} /> : <LockOpen size={16} />}<span className="sr-only">{name}: </span>{active ? "Khoá" : "Mở khoá"}
       </Submit>
     </ActionForm>
+  );
+}
+
+/** Công tắc lưu ngay: Astryx Switch lạc quan + vòng quay khi đang lưu; lỗi thì về trạng thái cũ, hiện thông báo dưới công tắc và toast. */
+export function QuickLoginSwitch({ action, enabled, label, description, errorText }: {
+  action: (enabled: boolean) => Promise<ActionState>; enabled: boolean; label: string; description: string; errorText: string;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Switch label={label} description={description} value={enabled} width="100%"
+      status={error ? { type: "error", message: error } : undefined}
+      changeAction={async (next) => {
+        setError(null);
+        let r: ActionState;
+        try { r = await action(next); } catch { r = { ok: false, error: errorText }; }
+        if (r.ok) { toast(r.message ?? ""); return; }
+        const msg = r.error ?? errorText;
+        setError(msg);
+        toast(msg, "bad"); // không ném lỗi: giá trị lạc quan tự về `value` cũ khi hành động kết thúc mà server chưa đổi
+      }} />
   );
 }

@@ -2,8 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db/client";
 import { type ActionState, num, run, str } from "@/lib/action";
-import { requireActor } from "@/lib/session";
+import { getT, requireActor } from "@/lib/session";
 import { fail } from "@/server/errors";
+import { setQuickLoginEnabled } from "@/server/settings";
 import { createUser, setUserActive, setUserFarms, userInput } from "@/server/catalog";
 
 const farmIdsOf = (f: FormData) => {
@@ -43,5 +44,15 @@ export async function setActiveAction(_: ActionState, f: FormData): Promise<Acti
     await setUserActive(db, actor, userIdOf(f), active);
     done();
     return active ? "Đã mở khoá tài khoản" : "Đã khoá tài khoản";
+  });
+}
+
+export async function setQuickLoginAction(enabled: boolean): Promise<ActionState> {
+  return run(async () => {
+    const actor = await requireActor(["admin"]);
+    const { t } = await getT();
+    const on = await setQuickLoginEnabled(db, actor, enabled === true);
+    done();
+    return on ? t("quickLogin.savedOn") : t("quickLogin.savedOff");
   });
 }

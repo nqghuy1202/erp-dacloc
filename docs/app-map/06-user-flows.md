@@ -18,3 +18,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-01 19:00 - luồng mở lô ương thêm hai tình huống: bể đăng ký loài khác bị chặn kèm tên loài; bể thiếu mã số vẫn mở lô kèm cảnh báo -->
 <!-- re-verified: 2026-12-02 11:00 - luồng đăng nhập không đổi thứ tự màn; chỉ khác là mã NV gõ hoa hay thường đều vào được (ADR 0004); các luồng khác không đổi -->
 <!-- re-verified: 2026-12-02 12:00 - luồng xét nghiệm không đổi thứ tự màn; hàng đợi mẫu chỉ đổi cách hiển thị mẫu quá hạn (chip, không tô nền cả hàng) -->
+<!-- re-verified: 2026-12-02 22:55 - công tắc đăng nhập nhanh chỉ thêm một thao tác lưu ngay ở màn Người dùng & quyền; chưa đổi flow người dùng nào (flow demo thuộc ticket sau) -->

@@ -50,6 +50,13 @@
       "when": 1796118253756,
       "tag": "0006_giay_xac_nhan_co_so_nuoi",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796226100491,
+      "tag": "0007_cai_dat_he_thong",
+      "breakpoints": true
     }
   ]
 }
