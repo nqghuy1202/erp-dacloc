@@ -2,7 +2,7 @@
 
 > Load khi: thêm route, đổi điều hướng.
 covers: src/app, src/components/shell, src/components/field
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ttl_days: 90
 
 | Route | Màn (design-spec 12) | Vai trò |
@@ -47,3 +47,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-02 11:00 - không thêm route, không đổi điều hướng; /dang-nhap và /cai-dat/nguoi-dung chỉ đổi thuộc tính ô nhập mã NV (không tự viết hoa, gợi ý tp_rnd_01) và chuẩn hoá chữ thường ở đăng nhập (ADR 0004) -->
 <!-- re-verified: 2026-12-02 12:00 - không thêm route, không đổi điều hướng; /xet-nghiem chỉ bỏ nền đỏ cả hàng của mẫu quá hạn -->
 <!-- re-verified: 2026-12-02 22:55 - đối chiếu tickets 01 đăng nhập nhanh: không thêm route, không đổi điều hướng; /cai-dat/nguoi-dung vẫn chỉ admin (chỉ thêm mục công tắc trong trang) -->
+<!-- re-verified: 2026-12-03 00:10 - route và điều hướng không đổi, /dang-nhap vẫn công khai, chỉ đổi cách nạp trạng thái đăng nhập nhanh -->

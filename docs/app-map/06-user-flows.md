@@ -2,7 +2,7 @@
 
 > Load khi: cần đường đi end-to-end qua màn.
 covers: src/app
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
@@ -23,3 +23,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-02 23:30 - luồng đăng nhập nhanh không đổi; chỉ sửa khoá React và bộ chọn e2e -->
 <!-- re-verified: 2026-12-02 23:10 - thêm luồng đăng nhập nhanh từ danh sách tài khoản; các flow khác không đổi -->
 <!-- re-verified: 2026-12-02 22:55 - công tắc đăng nhập nhanh chỉ thêm một thao tác lưu ngay ở màn Người dùng & quyền; chưa đổi flow người dùng nào (flow demo thuộc ticket sau) -->
+<!-- re-verified: 2026-12-03 00:10 - flow đăng nhập không đổi; lỗi nạp đăng nhập nhanh chỉ ẩn nút, mật khẩu vẫn vào được -->
