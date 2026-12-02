@@ -76,6 +76,9 @@ describe("danh sách đăng nhập nhanh", () => {
     ]);
     expect(list.find((a) => a.empCode === "tt_tg1_01")).toMatchObject({ position: "Trưởng trại", department: "Sản xuất TG1" });
     expect(list.find((a) => a.empCode === "TT09")).toMatchObject({ position: "Trưởng trại", department: "" });
+    // cùng một phòng ban có thể thành hai nhóm (trưởng trại rồi công nhân; hai nhóm "Khác"): UI phải đánh khoá theo chỉ số nhóm, không theo tên
+    expect(list.filter((a) => a.department === "Sản xuất TG1")).toHaveLength(2);
+    expect(list.filter((a) => a.department === "")).toHaveLength(2);
     for (const a of list) {
       expect(Object.keys(a).sort()).toEqual(["department", "empCode", "id", "name", "position"]);
       expect(JSON.stringify(a)).not.toContain("bi-mat-bcrypt");
@@ -110,6 +113,10 @@ describe("đăng nhập nhanh", () => {
       await denied(quickLoginUser(db, 987654)),
       await denied(quickLoginUser(db, Number.NaN)),
       await denied(quickLoginUser(db, 1.5)),
+      await denied(quickLoginUser(db, 0)),
+      await denied(quickLoginUser(db, -3)),
+      await denied(quickLoginUser(db, 9999999999)), // vượt int4 của cột id: vẫn phải là lỗi từ chối, không phải lỗi Postgres
+      await denied(quickLoginUser(db, 2147483648)),
     ];
     await turnOff();
     errs.push(await denied(quickLoginUser(db, ok.id)));

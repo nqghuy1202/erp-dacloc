@@ -29,5 +29,6 @@ Cổng: `requireActor(roles)` ở page (sai vai trò → về trang chính); `as
 
 **Đăng nhập nhanh không mật khẩu (ticket 02, ADR 0005)**: ở `/dang-nhap` khi công tắc bật. `quickLoginUser` kiểm lần lượt công tắc bật → tài khoản tồn tại → đang hoạt động → không phải `admin`; sai bước nào cũng `forbidden` cùng thông báo `QUICK_LOGIN_DENIED` (không lộ lý do). Action `quickLogin` kiểm `userId` là số nguyên dương rồi cấp phiên bằng `setSessionCookie` dùng chung với `login` (cùng cookie `dl_session`, 12 giờ, httpOnly, sameSite lax, secure ở production). Không đụng bộ đếm khoá 5 lần/5 phút. `listQuickLoginAccounts` không bao giờ chọn cột mật khẩu, loại quản trị và tài khoản khoá, rỗng khi công tắc tắt. Rủi ro: công tắc bật = ai có link vào được mọi tài khoản không phải quản trị; tắt trước khi nhập dữ liệu thật. Test: `tests/quick-login.test.ts`.
 
+<!-- re-verified: 2026-12-02 23:30 - quickLoginUser từ chối thêm id > 2147483647 bằng cùng forbidden và cùng thông báo; ma trận quyền không đổi -->
 <!-- re-verified: 2026-12-02 23:10 - thêm đường đăng nhập nhanh (auth.ts, actions.ts); access.ts/declarations.ts/session.ts không đổi -->
 <!-- re-verified: 2026-12-02 22:50 - thêm settings.ts (cờ đăng nhập nhanh, chỉ admin đặt); access.ts/declarations.ts/session.ts không đổi -->

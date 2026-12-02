@@ -75,7 +75,8 @@ export async function listQuickLoginAccounts(db: DB, locale: Locale = "vi"): Pro
  *  sai bước nào cũng `forbidden` cùng một thông báo. Không đụng bộ đếm khoá đăng nhập sai (chỉ `login` quản bộ đếm). */
 export async function quickLoginUser(db: DB, userId: number): Promise<Actor> {
   if (!(await isQuickLoginEnabled(db))) fail("forbidden", QUICK_LOGIN_DENIED);
-  const [u] = Number.isSafeInteger(userId) ? await db.select({ id: users.id, role: users.role, active: users.active }).from(users).where(eq(users.id, userId)) : [];
+  // id cột serial là int4: số lớn hơn trần làm Postgres báo lỗi vượt kiểu, nên chặn ở đây để vẫn trả cùng lỗi từ chối
+  const [u] = Number.isInteger(userId) && userId > 0 && userId <= 2147483647 ? await db.select({ id: users.id, role: users.role, active: users.active }).from(users).where(eq(users.id, userId)) : [];
   if (!u || !u.active || u.role === "admin") fail("forbidden", QUICK_LOGIN_DENIED);
   const actor = await loadActor(db, userId);
   if (!actor) fail("forbidden", QUICK_LOGIN_DENIED);

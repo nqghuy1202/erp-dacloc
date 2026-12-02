@@ -48,4 +48,5 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 - Một phòng ban có cả công nhân và người không phải công nhân sẽ hiện hai nhóm cùng tên (công nhân luôn nằm cuối cùng theo yêu cầu).
 
 <!-- re-verified: 2026-12-02 22:50 - thêm công tắc lưu ngay ở màn Người dùng & quyền; cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->
+<!-- re-verified: 2026-12-02 23:30 - hộp thoại đăng nhập nhanh chỉ sửa khoá React theo chỉ số nhóm (một phòng ban có thể hai nhóm); hành vi và trạng thái không đổi -->
 <!-- re-verified: 2026-12-02 23:10 - thêm hộp thoại Đăng nhập nhanh (Astryx Dialog + List) ở /dang-nhap; form đăng nhập thường, Sheet/ActionForm/ConfirmSubmit không đổi -->

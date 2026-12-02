@@ -49,8 +49,8 @@ export function QuickLogin({ accounts, labels }: { accounts: QuickAccount[]; lab
                 <input ref={idField} type="hidden" name="userId" />
                 <VStack gap={4}>
                   {state.error ? <Banner status="error" title={state.error} collapsible={false} /> : null}
-                  {accounts.length === 0 ? <Text color="secondary">{labels.empty}</Text> : groupByDepartment(accounts).map((g) => (
-                    <List key={g.department || "other"} header={g.department || labels.other} edge="outset" density="spacious">
+                  {accounts.length === 0 ? <Text color="secondary">{labels.empty}</Text> : groupByDepartment(accounts).map((g, i) => (
+                    <List key={`${g.department}|${i}`} header={g.department || labels.other} edge="outset" density="spacious">
                       {g.items.map((a) => (
                         <ListItem key={a.id} itemKey={a.id} label={a.name} description={`${a.position} · ${a.empCode}`}
                           isDisabled={pending && picked !== a.id}
