@@ -1,7 +1,7 @@
 ---
 title: Discovery — ERP Khu SX giống thủy sản CNC Đắc Lộc
 status: draft (chờ trả lời câu hỏi B0)
-last_verified: 2026-11-13
+last_verified: 2026-12-01
 ttl_days: 30
 ---
 
@@ -11,7 +11,7 @@ ttl_days: 30
 |---|---|---|
 | Pháp nhân | Công ty TNHH Thủy sản Đắc Lộc, thành lập 2006 (từ DNTN chuyển đổi) | thuysanvietnam.com.vn |
 | Vị trí | Khu SX giống ~50 ha, xã Xuân Hải, TX Sông Cầu, Phú Yên (nay thuộc Đắk Lắk sau sáp nhập — website công ty ghi xã Xuân Lộc, Đắk Lắk) | vsta.org.vn, thuysandacloc.vn |
-| Năng lực | 3 trại tôm bố mẹ (50 triệu Nauplius/ngày) · 11 trại SX giống (3,5 tỷ PL/năm) · khu nuôi thực nghiệm (~1.500–4.000 tấn/năm) · tôm hùm nuôi trên bờ (10 tấn/năm) · cá chẽm 8 triệu con/năm | vsta.org.vn |
+| Năng lực | 3 trại tôm bố mẹ (50 triệu Nauplius/ngày) · 11 trại SX giống (3,5 tỷ PL/năm) — số liệu công khai, chưa được Đắc Lộc xác nhận · khu nuôi thực nghiệm (~1.500–4.000 tấn/năm) · tôm hùm nuôi trên bờ (10 tấn/năm) · cá chẽm 8 triệu con/năm | vsta.org.vn |
 | Công nghệ | Quy trình "Green House" (biofloc, ương tới PL40 ~1–1,5 g, hợp tác C.P Thái Lan); tự động cho ăn, đo môi trường, quản lý điện | vsta, thuysanvietnam |
 | Chất lượng | Lab PCR, vi sinh, môi trường nước, chất lượng tôm; gửi mẫu viện đối chứng; GlobalGAP (từ 2013), hướng ASC; cam kết không kháng sinh | thuysanvietnam |
 | Kinh doanh khác | Thức ăn, khoáng, men vi sinh, thuốc thú y (>3.000 tấn/năm); thu mua >10.000 tấn tôm nguyên liệu; vận tải lạnh; khách sạn | vsta |

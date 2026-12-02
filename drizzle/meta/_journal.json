@@ -22,6 +22,34 @@
       "when": 1795070857442,
       "tag": "0002_roles_khai_bao",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796117016078,
+      "tag": "0003_loai_tom_hum_thuong_pham",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796117336988,
+      "tag": "0004_co_so_nhat_ky",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796117727080,
+      "tag": "0005_be_dien_tich_dia_chi",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796118253756,
+      "tag": "0006_giay_xac_nhan_co_so_nuoi",
+      "breakpoints": true
     }
   ]
 }

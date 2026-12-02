@@ -10,7 +10,7 @@ ttl_days: 90
 ---
 
 ## 1. Vấn đề & JTBD
-- **Job**: Khi vận hành 3 trại bố mẹ + 11 trại giống (~3,5 tỷ PL/năm), trưởng trại và BGĐ muốn biết **từng bể đang có lô nào, sống bao nhiêu, nước ra sao, đã tốn bao nhiêu vật tư**, để xuất ra lô giống sạch bệnh, truy được nguồn gốc và tính được giá thành.
+- **Job**: Khi vận hành 3 trại bố mẹ + 11 trại giống (~3,5 tỷ PL/năm; số liệu công khai, chưa được Đắc Lộc xác nhận), trưởng trại và BGĐ muốn biết **từng bể đang có lô nào, sống bao nhiêu, nước ra sao, đã tốn bao nhiêu vật tư**, để xuất ra lô giống sạch bệnh, truy được nguồn gốc và tính được giá thành.
 - **Vì sao làm bây giờ**: đang quản lý bằng Excel/sổ tay → số liệu trễ, không truy được lô PL về đàn bố mẹ, tồn kho vật tư lệch, hồ sơ GlobalGAP/kiểm dịch làm thủ công.
 - **Đo thành công bằng**: 100% lô PL xuất trại có chuỗi truy xuất đầy đủ (đàn bố mẹ → mẻ đẻ → bể ương → PCR) và chênh lệch kiểm kê vật tư ≤ 2% giá trị.
 
@@ -620,8 +620,45 @@ ttl_days: 90
 - **Then** thao tác bị từ chối
 - **Assert** error == "account_exists" · count(tài khoản của NV-120) == 1
 
+### AC-53 — Nạp Giấy xác nhận tạo trại, bể, đối tượng đăng ký; nạp lại không nhân đôi · Maps to: NV0a · Test: integration
+- **Given** cơ sở CS01; U6 (quản trị) nạp giấy GXN-001 có 3 dòng thuộc "Trại 1" (2 bể, mã đoạn 5 là II17) và "Trại 2" (1 bể, II23), cả hai trại chưa tồn tại
+- **When** giấy được nạp, rồi nạp lại đúng dữ liệu đó
+- **Then** hai trại loại "nuôi thương phẩm" gắn CS01, ba bể có mã số nhận diện, diện tích, địa chỉ, tên trên giấy và đối tượng đăng ký theo đoạn 5; lần nạp thứ hai không tạo thêm gì
+- **Assert** count(trại) == 2 · count(bể) == 3 · count(giấy) == 1 sau cả hai lần · bể `99-99999-999999-9-II17-001`: registered_species == loài II17, area_m2 == 12,25, volume_m3 == null
+
+### AC-54 — Nạp giấy báo lỗi từng dòng, chỉ quản trị được nạp, mã số không sửa được bằng đường khác · Maps to: NV0a · Test: integration
+- **Given** tệp giấy lẫn dòng mã số sai định dạng, mã số lặp trong tệp, mã đối tượng nuôi (đoạn 5) không có trong danh mục loài, thiếu diện tích
+- **When** U6 nạp tệp; rồi mỗi vai trò khác quản trị gọi nạp giấy; rồi U6 import bể thường có truyền mã số nhận diện/đối tượng/giấy
+- **Then** mỗi dòng lỗi trả đúng số dòng và lý do (`bad_ident_format`, `duplicate_ident_in_file`, `unknown_species_code`, `bad_area`; ngoài ra `ident_taken`, `tank_other_farm`, `farm_other_site`, `code_conflict`, `farm_code_conflict` khi hai tên trại khác nhau trong tệp sinh cùng mã trại (dòng đến sau bị báo lỗi, không bị gộp vào trại trước), `missing_farm_name`, `missing_tank_name`), dòng hợp lệ vẫn lưu; vai trò khác bị từ chối; import thường không đổi các cột đó
+- **Assert** errors == [(2, bad_ident_format), (3, duplicate_ident_in_file), (4, unknown_species_code), (5, bad_area)] · saved == số dòng hợp lệ · vai trò ≠ admin: error == "forbidden" và count(trại, bể, giấy) không đổi · bể thuộc giấy: ident_code, registered_species_id, cert_id không đổi sau import
+
+### AC-55 — Giấy mới thay thế giấy cũ: giấy cũ còn tra cứu, bể theo giấy mới, bể thiếu bị gỡ mã số · Maps to: NV0a · Test: integration
+- **Given** cơ sở CS01 có giấy A hiệu lực với 3 bể có mã số (hai trại); U6 (quản trị) nạp giấy B khai thay thế A, gồm 2 bể đã có trong A (diện tích đổi) và 1 bể mới, thiếu 1 bể của A
+- **When** B được nạp
+- **Then** A thành "đã bị thay thế" (vẫn tra cứu được), B "hiệu lực" và ghi nhận thay A; bể có trong cả A và B mang mã số, diện tích theo B và trỏ giấy B; bể mới được tạo; bể thiếu trong B không còn mã số nhận diện, đối tượng đăng ký, giấy nhưng bể và lịch sử (lô, nhật ký) còn nguyên; không trại nào bị tạo thêm; toàn bộ là một thao tác trọn vẹn (nhật ký thay đổi ghi giấy mới, giấy cũ, số bể bị gỡ mã số)
+- **Assert** status(A) == superseded · status(B) == active · replaces_cert_id(B) == A · bể thiếu: ident_code/registered_species_id/cert_id == null và count(bể) == 4 · bể chung: area_m2 == theo B, cert_id == B · count(trại) không đổi · lỗi hệ thống giữa chừng: không dữ liệu nào đổi
+
+### AC-56 — Khai thay thế sai bị từ chối, không dữ liệu nào đổi · Maps to: NV0a · Test: integration
+- **Given** giấy A hiệu lực của CS01; giấy của cơ sở khác; giấy đã bị thay thế; và một tệp giấy mới khai thay thế mà có một dòng lỗi (ví dụ diện tích sai trên bể thuộc giấy cũ, mã số sai định dạng, mã số thuộc giấy khác)
+- **When** U6 nạp giấy mới khai thay thế một giấy không tồn tại, thuộc cơ sở khác, đã bị thay thế, hoặc chính giấy đó; hoặc nạp tệp khai thay thế có dòng lỗi; hoặc vai trò khác quản trị nạp
+- **Then** thao tác bị từ chối (`not_found` cho giấy không tồn tại, `invalid_input` cho các trường hợp còn lại, `forbidden` cho vai trò khác quản trị); giấy cũ vẫn hiệu lực, bể giữ nguyên mã số, không tạo giấy; riêng tệp có dòng lỗi thì toàn bộ thao tác bị từ chối với `saved == 0`, `certId == null`, đủ các dòng lỗi (số dòng + lý do), không ghi gì, và sửa dòng rồi nạp lại thì thay thế thành công
+- **Assert** count(giấy), status(giấy cũ), ident_code các bể, count(nhật ký) y nguyên sau lệnh bị từ chối · bể thuộc giấy cũ có dòng lỗi giữ ident_code/registered_species_id/cert_id · mã số đang thuộc giấy khác (không phải giấy bị thay thế) báo `ident_taken` và từ chối toàn bộ
+
+### AC-57 — Trang Cơ sở đọc giấy và bể theo trại, chỉ giấy hiệu lực lên bảng bể · Maps to: NV0a · Test: integration/e2e
+- **Given** cơ sở CS01 đã nạp giấy GXN-001 (3 bể ở T1, T2); một cơ sở khác chưa có giấy; sau đó có giấy mới thay giấy cũ (giấy cũ ở trạng thái đã bị thay thế)
+- **When** bất kỳ vai trò đã đăng nhập mở trang Cơ sở (quản trị có thêm nút nạp giấy)
+- **Then** trang liệt kê cả giấy hiệu lực và giấy đã bị thay thế (số giấy, lần cấp, ngày cấp, cơ quan cấp); bảng bể nhóm theo trại và chỉ lấy theo giấy hiệu lực, mỗi trại có tổng số bể và tổng diện tích, mỗi bể có tên trên giấy, mã số, diện tích, tên đối tượng đăng ký, địa chỉ; cơ sở chưa có giấy hiện trạng thái trống có hướng dẫn
+- **Assert** farms(CS01) == [(T1, 2 bể, 42,25 m²), (T2, 1 bể, 45,5 m²)] · giấy bị thay thế ∈ danh sách giấy ∧ ∉ nguồn của bảng bể · cơ sở chưa có giấy → {certs: [], farms: []} không lỗi · chưa đăng nhập → /dang-nhap · vai trò ≠ admin không thấy thao tác nạp
+
+### AC-58 — Nạp giấy từ tệp: đọc tệp đúng cột, lỗi theo dòng có lời giải thích vi/en · Maps to: NV0a · Test: integration/e2e
+- **Given** tệp CSV UTF-8 có tiêu đề `farmName,tankName,identCode,areaM2[,address]` (diện tích có thể viết "12,25"); hoặc tệp thiếu cột bắt buộc
+- **When** U6 chọn tệp và nạp giấy; vai trò khác không có thao tác này
+- **Then** tệp đúng cột cho ra đúng số dòng và giá trị, diện tích "12,25" lưu 12,25; tệp thiếu cột bắt buộc hoặc rỗng bị từ chối `invalid_input`; kết quả hiện số dòng đã lưu và danh sách dòng lỗi (số dòng + lý do bằng lời); mỗi lý do của lỗi nạp giấy có chuỗi tiếng Việt và tiếng Anh, không hiện mã thô
+- **Assert** parse(tệp 3 dòng) == 3 dòng đúng giá trị · tệp thiếu cột → error == "invalid_input" · ∀ lý do ∈ CertRowReason: vi(lý do) ≠ "" ∧ en(lý do) ≠ "" ∧ en ≠ vi
+
 ## 11. Assumptions / Open questions
 - **Assumptions**:
+  - Thay thế giấy (AC-55/56): giấy cơ sở khác bị từ chối bằng `invalid_input` (không lộ giấy của cơ sở khác); khai thay thế mà có BẤT KỲ dòng lỗi (mọi lý do theo dòng) thì từ chối toàn bộ (saved 0, certId null, trả đủ danh sách lỗi, không ghi gì, giấy cũ vẫn hiệu lực), vì dòng lỗi vẫn là bể có trong giấy mới và gỡ mã số do lỗi gõ không phục hồi được; vì vậy khai thay thế mà không dòng nào hợp lệ cũng không tạo giấy; bể thiếu hẳn trong giấy mới được gỡ `cert_id` cùng mã số/đối tượng. Không khai thay thế thì dòng hợp lệ vẫn lưu, dòng lỗi báo lỗi như cũ.
   - Quy trình theo chuẩn ngành trại giống tôm thẻ (chưa có SOP Đắc Lộc); chuỗi giai đoạn, ngưỡng nước, danh sách bệnh PCR là cấu hình, giá trị mặc định do chuyên gia trại điền lúc NV0.
   - Hiệu lực PCR trước thu hoạch mặc định 3 ngày; ngưỡng leo thang 2h; lệch kiểm kê 2% — đều cấu hình được.
   - Số PL trong bể là ước lượng (lấy mẫu đếm); số thu hoạch là số đếm thực.
@@ -636,6 +673,11 @@ ttl_days: 90
   - Ba ca chặn thật cho ATSH ở demo: bể chờ vệ sinh không nhận lô (R16), không chuyển lô từ khu mức thấp lên mức cao (R17), điểm kiểm soát trong quy trình (R18). Do dự án chọn, chưa qua SOP Đắc Lộc. Mức an toàn của khu là thang thứ tự 1 (thấp) → n (cao).
   - Mọi khai báo ghi nhật ký thay đổi (ai, gì, lúc nào) — mặc định an toàn, cũng là hồ sơ GlobalGAP.
   - Loài mẫu thêm vào dữ liệu khai báo: ốc hương (giả định, chưa xác nhận), tôm sú, tôm hùm bông, tôm hùm xanh; loài "Tôm hùm" cũ giữ nếu còn lô tham chiếu (R14). Chuỗi giai đoạn, ngưỡng, lịch của loài mới là dữ liệu mẫu giả định, không dùng làm AC.
+  - E5-02: danh mục chuẩn có thêm tôm hùm bông (mã danh mục II17, *Panulirus ornatus*) và tôm hùm xanh (II23, *Panulirus versicolor*) là hai loài riêng, dùng lại chuỗi giai đoạn và ngưỡng giả định của mục "Tôm hùm" chung (giữ nguyên); `species.catalog_code` duy nhất nên không có hai loài trùng mã danh mục. Nguồn mã: Phụ lục IV Thông tư 16/2026/TT-BNNMT (bản đã đọc chưa có số và ngày ban hành, cần đối chiếu bản chính thức). Thêm loại trại "nuôi thương phẩm" (`grow_out`) cạnh bố mẹ và giống.
+  - E5-02 (Bể): bể có thêm tên trên giấy, diện tích m², địa chỉ; thể tích không còn bắt buộc nhưng phải có thể tích hoặc diện tích (service `importTanks` trả `invalid_row` cho dòng thiếu cả hai, dòng hợp lệ khác vẫn lưu; DB có CHECK). Import cũ (farmCode, code, volumeM3) giữ nguyên (AC-1); diện tích nhận dấu phẩy thập phân. Mã số nhận diện, đối tượng nuôi đăng ký, giấy đang cấp mã chỉ để sẵn cột, không ghi qua import/sửa bể thường. Nơi hiện số đo bể dùng `fmtTankSize` (m³ khi có thể tích, không thì m² theo dấu thập phân vi/en, cả hai trống → "—"). Hiện chưa có màn nào hiện thể tích bể nên chưa thay chỗ hiển thị nào.
+  - E5-02 (Nạp giấy, tầng nghiệp vụ `importCertificate`, chưa có màn): chỉ quản trị (qua `assertCanEditDeclaration("sites")`); một giao dịch cho cả giấy + trại + bể + nhật ký, lỗi hệ thống thì không đổi gì. Số giấy + cơ quan cấp là khoá (nạp lại cùng khoá tái dùng giấy, đổi lần cấp/ngày cấp thì cập nhật; số giấy của cơ sở khác bị `duplicate_code`; giấy đã bị thay thế không nhận thêm dòng, mặc định an toàn chờ ticket thay giấy). Mã số nhận diện mẫu `AA-BBBBB-CCCCCC-D-XXnn-NNN` chỉ kiểm định dạng; chỉ đoạn 5 được diễn giải (loài có `catalog_code` trùng → đối tượng đăng ký). Mã trại sinh từ tên trên giấy (chữ cái đầu mỗi từ, giữ số: "Trại 1" → T1), mã bể = mã trại + `-B` + số bể hai chữ số lấy từ tên bể sau khi bỏ phần trùng tên trại ("Trại 2 – Bể 7" → B07); hai tên trại khác nhau trong cùng tệp mà cùng mã thì dòng sau báo lỗi `farm_code_conflict`; trại có sẵn TRONG DB cùng mã nhưng tên khác (vd "Trại giống 1" với dòng "Trại 1") được tái dùng mà không cảnh báo (giả định có chủ ý, chờ Đắc Lộc xác nhận; người nạp phải tự đảm bảo mã trại đúng), trại đã gắn cơ sở khác bị báo lỗi dòng thay vì đổi ngầm; trại mới tạo loại nuôi thương phẩm kèm kho trại. Bể tạo từ giấy có thể tích trống. Nếu không dòng nào hợp lệ thì không tạo giấy. Chưa rõ nghĩa các đoạn 1–4 và 6 của mã số, chờ Đắc Lộc xác nhận.
+  - E5-02 (Cơ sở): admin khai/sửa Cơ sở (mã duy nhất, tên tổ chức bắt buộc; mã số DN, địa chỉ, điện thoại, email tuỳ chọn, email phải đúng dạng); trại gắn vào cơ sở bằng cột cho phép trống nên trại mẫu không bị ép gắn; mọi vai trò khác chỉ xem. Mọi tạo/sửa ghi nhật ký thay đổi (ai, trước/sau, lúc nào); sửa không đổi gì thì không ghi. Mục "Cơ sở / địa điểm" ở Tổng quan Khai báo là thiếu khi chưa có cơ sở, đủ khi có ít nhất một (AC-37). Chưa có thao tác gắn trại trên giao diện (chỉ ở tầng nghiệp vụ).
+  - E5-02 (Mở lô, AC-4/AC-5 mở rộng): `openLot` chặn bằng mã lỗi `species_mismatch` khi bể có đối tượng đăng ký (`registered_species_id`) khác loài của lô; kiểm trước khi trừ số còn lại của mẻ nên không lô nào được tạo, bể vẫn trống, mẻ không đổi. Thông báo nêu tên loài đã đăng ký của bể (vi/en, khoá `lot.speciesMismatch`). Bể chưa có mã số nhận diện (`ident_code` trống) vẫn mở lô, kết quả mang `warnings: ["ident_code_missing"]` và hiện cảnh báo "bể chưa có mã số nhận diện" (khoá `lot.noIdentCode`) cùng thông báo thành công. Bể không khai đối tượng đăng ký thì không chặn. Test: tests/open-lot-registered-species.test.ts.
   - Trạng thái "chờ vệ sinh" ở AC-31 và R16 chính là `cleaning` trong schema (AC-13 viết `empty_cleaning`); luồng đưa bể về trống sau vệ sinh viết ở NV17 khi có SOP.
   - Hệ thống nuôi, nguồn nước và vị trí trên sơ đồ khu chỉ là thuộc tính khai báo; cách hiển thị sơ đồ thuộc design-spec.
   - Định mức vật tư theo giai đoạn: dùng để tính yêu cầu cấp của lệnh (NV16, AC-42); cảnh báo tiêu hao thực vượt định mức chưa có hành vi.
@@ -665,3 +707,12 @@ ttl_days: 90
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx chỉ đổi giao diện form/bảng; server action, quy tắc nghiệp vụ, AC không đổi; ô tìm bảng lọc phía trình duyệt, không đổi dữ liệu trả về -->
 <!-- re-verified: 2026-11-15 20:50 - generateDailyTasks chỉ đổi cách chèn (gộp khối 500 thay vì mỗi lô một lệnh); R12 không trùng (unique index + onConflictDoNothing) và AC-23 giữ nguyên, test AC-23 xanh -->
 <!-- re-verified: 2026-12-01 14:30 - code E5-01 khớp NV0/R15/AC-28/AC-37 đã có (9 vai trò, ma trận 21 trang, độ đầy đủ khai báo); sửa lỗi tồn 0 chỉ làm S10 hiện dòng tồn 0 của kho tổng cùng điều kiện với cảnh báo tồn thấp; nhãn chỉ tiêu trong cảnh báo chỉ đổi cách hiển thị; AC-1..24 không đổi, 64 test xanh -->
+<!-- re-verified: 2026-12-01 16:30 - E5-02 chỉ thêm loài II17/II23, cột catalog_code/scientific_name, loại trại grow_out, nhãn farm.kind.*; AC-1..24 không đổi, hành vi cũ giữ -->
+<!-- re-verified: 2026-12-01 18:30 - E5-02 bể thêm diện tích/địa chỉ/tên trên giấy, thể tích tuỳ chọn; AC-1 giữ nguyên hành vi cũ, import nhận thêm cột tuỳ chọn; AC-1..24 không đổi -->
+<!-- re-verified: 2026-12-01 22:30 - E5-02 trang Cơ sở: thêm hành vi xem giấy + bảng bể theo trại + nạp giấy từ tệp CSV (AC-57, AC-58); AC-1..56 không đổi -->
+<!-- re-verified: 2026-12-01 21:30 - E5-02 nạp giấy thêm lỗi farm_code_conflict (hai tên trại cùng mã trong tệp), mã bể bỏ phần trùng tên trại; AC-54 cập nhật, AC khác không đổi -->
+<!-- re-verified: 2026-12-01 20:30 - E5-02 thêm nạp Giấy xác nhận (certificates.ts, bảng site_certificates, AC-53/54); AC-1..52 không đổi, importTanks giữ nguyên hành vi -->
+<!-- re-verified: 2026-12-01 17:30 - E5-02 thêm khai báo Cơ sở (bảng sites, audit_log, trại gắn cơ sở) khớp AC-37 phần Cơ sở; AC-1..24 không đổi, hành vi cũ giữ -->
+<!-- re-verified: 2026-12-01 19:00 - E5-02 openLot thêm chặn species_mismatch và cảnh báo ident_code_missing (đã ghi ở mục E5-02 Mở lô); AC-1..24 giữ nguyên, test cũ xanh -->
+<!-- re-verified: 2026-12-01 22:00 - E5-06 importCertificate thêm replacesCertId (thay giấy cũ, AC-55/56); AC-1..54 không đổi -->
+<!-- re-verified: 2026-12-01 23:00 - E5-06 khai thay thế có dòng lỗi thì từ chối toàn bộ (AC-55/56 và Assumptions cập nhật); AC-1..54 không đổi -->

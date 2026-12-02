@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial,
+  type AnyPgColumn, boolean, check, date, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial,
   text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
@@ -8,30 +8,60 @@ const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" 
 const created = () => ts("created_at").notNull().defaultNow();
 
 export const roleEnum = pgEnum("role", ["worker", "farm_lead", "lab", "storekeeper", "director", "admin", "rnd", "technical", "biosecurity"]);
-export const farmKindEnum = pgEnum("farm_kind", ["broodstock", "hatchery"]);
+export const farmKindEnum = pgEnum("farm_kind", ["broodstock", "hatchery", "grow_out"]);
 export const tankStatusEnum = pgEnum("tank_status", ["empty", "rearing", "cleaning", "quarantine"]);
 
 // ───────── Danh mục (NV0)
+/** Cơ sở nuôi (pháp nhân/địa điểm đứng tên giấy xác nhận); trại gắn vào cơ sở qua farms.site_id (null = trại mẫu chưa gắn). */
+export const sites = pgTable("sites", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  orgName: text("org_name").notNull(),
+  businessId: text("business_id"),
+  address: text("address"),
+  phone: text("phone"),
+  email: text("email"),
+  createdAt: created(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
 export const farms = pgTable("farms", {
   id: serial("id").primaryKey(),
   code: text("code").notNull().unique(),
   name: text("name").notNull(),
   kind: farmKindEnum("kind").notNull().default("hatchery"),
+  siteId: integer("site_id").references(() => sites.id),
 });
 
 export const tanks = pgTable("tanks", {
   id: serial("id").primaryKey(),
   farmId: integer("farm_id").notNull().references(() => farms.id),
   code: text("code").notNull().unique(),
-  volumeM3: doublePrecision("volume_m3").notNull().default(20),
+  /** Thể tích m³; cho phép trống (bể chỉ khai diện tích) — phải có ít nhất volume_m3 hoặc area_m2 (CHECK) */
+  volumeM3: doublePrecision("volume_m3").default(20),
+  /** Tên bể ghi trên giấy xác nhận cơ sở nuôi */
+  nameOnCert: text("name_on_cert"),
+  areaM2: doublePrecision("area_m2"),
+  address: text("address"),
+  /** Ba cột dưới chỉ được ghi qua thao tác nạp giấy (ticket 04), không qua sửa/import bể thường */
+  identCode: text("ident_code"),
+  registeredSpeciesId: integer("registered_species_id").references(() => species.id),
+  certId: integer("cert_id").references(() => siteCertificates.id),
   status: tankStatusEnum("status").notNull().default("empty"),
-}, (t) => [index("tanks_farm_idx").on(t.farmId)]);
+}, (t) => [
+  index("tanks_farm_idx").on(t.farmId),
+  uniqueIndex("tanks_ident_code_uq").on(t.identCode).where(sql`${t.identCode} is not null`),
+  check("tanks_measure_chk", sql`${t.volumeM3} is not null or ${t.areaM2} is not null`),
+]);
 
 export const species = pgTable("species", {
   id: serial("id").primaryKey(),
   code: text("code").notNull().unique(),
   nameVi: text("name_vi").notNull(),
   nameEn: text("name_en").notNull(),
+  /** Mã trong danh mục loài (Phụ lục IV Thông tư 16/2026/TT-BNNMT, bản đọc chưa có số/ngày ban hành); null = loài chưa gắn danh mục */
+  catalogCode: text("catalog_code").unique(),
+  scientificName: text("scientific_name"),
   standardSurvival: doublePrecision("standard_survival").notNull().default(0.6),
   harvestMinStageSeq: integer("harvest_min_stage_seq").notNull().default(1),
   pcrValidDays: integer("pcr_valid_days").notNull().default(3),
@@ -374,3 +404,36 @@ export const RLS_TABLES = [
   "incidents", "finished_lots", "stock_lots", "stock_tx", "receipts", "receipt_lines", "requests",
   "request_lines", "stock_counts", "stock_count_lines", "plans", "plan_lines", "tasks",
 ] as const;
+
+/** Nhật ký thay đổi của mọi khai báo (ADR 0002): ai, làm gì, trên đối tượng nào, trước/sau, lúc nào. Chỉ thêm, không sửa/xoá. */
+export const auditLog = pgTable("audit_log", {
+  id: serial("id").primaryKey(),
+  actorId: integer("actor_id").notNull().references(() => users.id),
+  action: text("action").notNull(), // create | update
+  entity: text("entity").notNull(), // vd "site"
+  entityId: text("entity_id").notNull(),
+  before: jsonb("before"),
+  after: jsonb("after"),
+  at: created(),
+}, (t) => [index("audit_log_entity_idx").on(t.entity, t.entityId)]);
+
+/**
+ * Giấy xác nhận cơ sở nuôi (E5-02): gắn với cơ sở; các bể thuộc giấy qua tanks.cert_id.
+ * status: active (hiệu lực, mặc định) | superseded (đã bị giấy khác thay — ticket 06 ghi, replaces_cert_id nằm ở giấy MỚI trỏ về giấy cũ).
+ */
+export const siteCertificates = pgTable("site_certificates", {
+  id: serial("id").primaryKey(),
+  siteId: integer("site_id").notNull().references(() => sites.id),
+  certNo: text("cert_no").notNull(),
+  issueNo: integer("issue_no").notNull().default(1),
+  issuedOn: date("issued_on", { mode: "string" }).notNull(),
+  issuer: text("issuer").notNull(),
+  status: text("status").notNull().default("active"),
+  replacesCertId: integer("replaces_cert_id").references((): AnyPgColumn => siteCertificates.id),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+  createdAt: created(),
+}, (t) => [
+  uniqueIndex("site_certificates_no_issuer_uq").on(t.certNo, t.issuer),
+  index("site_certificates_site_idx").on(t.siteId),
+  check("site_certificates_status_chk", sql`${t.status} in ('active', 'superseded')`),
+]);

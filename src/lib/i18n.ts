@@ -8,7 +8,8 @@ const vi = {
   "nav.broodstock": "Đàn bố mẹ", "nav.spawn": "Mẻ đẻ", "nav.lots": "Lô ương", "nav.incidents": "Sự cố",
   "nav.lab": "Xét nghiệm", "nav.samples": "Hàng đợi mẫu", "nav.inventory": "Kho", "nav.stock": "Tồn kho",
   "nav.receipts": "Phiếu nhập", "nav.requests": "Yêu cầu cấp", "nav.counts": "Kiểm kê", "nav.settings": "Cài đặt",
-  "nav.declare": "Khai báo", "nav.declareOverview": "Tổng quan khai báo", "nav.catalog": "Danh mục", "nav.users": "Người dùng", "nav.trace": "Tra mã lô / QR", "nav.field": "Hiện trường",
+  "farm.kind.broodstock": "Trại bố mẹ", "farm.kind.hatchery": "Trại ương", "farm.kind.grow_out": "Trại nuôi thương phẩm",
+  "nav.declare": "Khai báo", "nav.declareOverview": "Tổng quan khai báo", "nav.catalog": "Danh mục", "nav.users": "Người dùng", "nav.sites": "Cơ sở", "nav.trace": "Tra mã lô / QR", "nav.field": "Hiện trường",
   "field.today": "Hôm nay", "field.tanks": "Bể", "field.scan": "Quét", "field.alerts": "Cảnh báo", "field.me": "Tôi",
   "common.save": "Lưu", "common.cancel": "Huỷ", "common.retry": "Thử lại", "common.all": "Tất cả", "common.search": "Tìm",
   "common.logout": "Đăng xuất", "common.loading": "Đang tải", "common.sampleData": "Số liệu mẫu", "common.close": "Đóng",
@@ -24,6 +25,31 @@ const vi = {
   "ov.survival": "Tỷ lệ sống TB 30 ngày", "ov.byFarm": "Tiến độ theo trại", "ov.openAlerts": "Cảnh báo mở",
   "ov.weekly": "Sản lượng theo tuần", "ov.lowStock": "Vật tư dưới mức tối thiểu", "ov.actual": "Thực tế", "ov.plan": "Kế hoạch",
   "ov.million": "triệu", "ov.markLegend": "Vạch: mốc kế hoạch hôm nay", "ov.daysLeft": "Còn {n} ngày",
+  "sites.title": "Cơ sở", "sites.crumb": "Khai báo", "sites.metaCount": "{n} cơ sở", "sites.metaReadOnly": "Bạn chỉ xem. Chỉ Quản trị hệ thống khai báo và sửa cơ sở",
+  "sites.empty": "Chưa có cơ sở nào", "sites.emptyAdmin": "Khai báo cơ sở đầu tiên: mã, tên tổ chức và thông tin liên hệ. Sau đó gắn các trại vào cơ sở.",
+  "sites.emptyViewer": "Quản trị hệ thống chưa khai báo cơ sở. Hãy báo Quản trị hệ thống để khai báo.",
+  "sites.add": "Khai báo cơ sở", "sites.edit": "Sửa", "sites.editTitle": "Sửa cơ sở", "sites.save": "Lưu", "sites.created": "Đã khai báo cơ sở {name}", "sites.updated": "Đã lưu cơ sở {name}",
+  "sites.code": "Mã cơ sở", "sites.orgName": "Tên tổ chức", "sites.businessId": "Mã số doanh nghiệp", "sites.address": "Địa chỉ", "sites.phone": "Điện thoại", "sites.email": "Email",
+  "sites.farms": "Trại đã gắn", "sites.noFarms": "Chưa gắn trại",
+  "lot.speciesMismatch": "Bể này đăng ký nuôi {species}, không mở được lô loài khác",
+  "lot.noIdentCode": "Bể chưa có mã số nhận diện. Hãy bổ sung mã số cho bể",
+  // ── Giấy xác nhận cơ sở nuôi (E5-02, trang Cơ sở)
+  "cert.section": "Giấy xác nhận cơ sở nuôi", "cert.no": "Số giấy", "cert.issueNo": "Lần cấp", "cert.issuedOn": "Ngày cấp", "cert.issuer": "Cơ quan cấp", "cert.status": "Trạng thái",
+  "cert.status.active": "Hiệu lực", "cert.status.superseded": "Đã bị thay thế",
+  "cert.empty": "Chưa có giấy xác nhận", "cert.emptyAdmin": "Nạp giấy từ tệp CSV: số giấy, cơ quan cấp và danh sách bể kèm mã số nhận diện.", "cert.emptyViewer": "Quản trị hệ thống chưa nạp giấy xác nhận cho cơ sở này.",
+  "cert.import": "Nạp giấy từ tệp", "cert.importTitle": "Nạp giấy xác nhận", "cert.site": "Cơ sở", "cert.file": "Tệp CSV", "cert.fileHint": "Cột bắt buộc: farmName, tankName, identCode, areaM2. Cột tuỳ chọn: address. Diện tích m² viết dấu chấm hoặc dấu phẩy đều được.",
+  "cert.template": "Tải tệp mẫu", "cert.submit": "Nạp giấy",
+  "cert.saved": "Đã nạp giấy {certNo}: {n} dòng đã lưu, {e} dòng lỗi", "cert.savedNone": "Chưa lưu dòng nào: {e} dòng lỗi, hãy sửa tệp rồi nạp lại",
+  "cert.errors": "Dòng lỗi", "cert.errRow": "Dòng", "cert.errIdent": "Mã số", "cert.errReason": "Lý do", "cert.reason.unknown": "Dòng không hợp lệ",
+  "cert.tanks": "Bể theo trại", "cert.noTanks": "Giấy hiệu lực chưa có bể nào", "cert.farmTotals": "{n} bể · {area} m²",
+  "cert.nameOnCert": "Tên bể trên giấy", "cert.identCode": "Mã số nhận diện", "cert.area": "Diện tích", "cert.species": "Đối tượng nuôi đăng ký", "cert.address": "Địa chỉ",
+  "cert.reason.missing_farm_name": "Thiếu tên trại", "cert.reason.missing_tank_name": "Thiếu tên bể trên giấy",
+  "cert.reason.bad_ident_format": "Mã số nhận diện không đúng mẫu AA-BBBBB-CCCCCC-D-XXnn-NNN",
+  "cert.reason.unknown_species_code": "Đối tượng nuôi trong mã số không có trong danh mục loài",
+  "cert.reason.bad_area": "Diện tích thiếu hoặc không hợp lệ (số dương, tối đa 10.000.000 m²)",
+  "cert.reason.duplicate_ident_in_file": "Mã số lặp lại trong cùng tệp", "cert.reason.ident_taken": "Mã số đã thuộc bể của giấy khác",
+  "cert.reason.tank_other_farm": "Mã số đã thuộc bể ở trại khác", "cert.reason.farm_other_site": "Trại đã thuộc cơ sở khác",
+  "cert.reason.code_conflict": "Mã bể nội bộ sinh ra trùng với bể khác", "cert.reason.farm_code_conflict": "Hai tên trại khác nhau cho cùng một mã trại"
 } as const;
 
 const en: Partial<Record<keyof typeof vi, string>> = {
@@ -32,7 +58,8 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "nav.broodstock": "Broodstock", "nav.spawn": "Spawning", "nav.lots": "Rearing lots", "nav.incidents": "Incidents",
   "nav.lab": "Lab", "nav.samples": "Sample queue", "nav.inventory": "Inventory", "nav.stock": "Stock",
   "nav.receipts": "Receipts", "nav.requests": "Requests", "nav.counts": "Stock counts", "nav.settings": "Settings",
-  "nav.declare": "Setup", "nav.declareOverview": "Setup overview", "nav.catalog": "Catalog", "nav.users": "Users", "nav.trace": "Find lot / QR", "nav.field": "Field",
+  "farm.kind.broodstock": "Broodstock farm", "farm.kind.hatchery": "Hatchery", "farm.kind.grow_out": "Grow-out farm",
+  "nav.declare": "Setup", "nav.declareOverview": "Setup overview", "nav.catalog": "Catalog", "nav.users": "Users", "nav.sites": "Sites", "nav.trace": "Find lot / QR", "nav.field": "Field",
   "field.today": "Today", "field.tanks": "Tanks", "field.scan": "Scan", "field.alerts": "Alerts", "field.me": "Me",
   "common.save": "Save", "common.cancel": "Cancel", "common.retry": "Retry", "common.all": "All", "common.search": "Search",
   "common.logout": "Sign out", "common.loading": "Loading", "common.sampleData": "Sample data", "common.close": "Close",
@@ -48,6 +75,31 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "ov.survival": "Avg survival 30 days", "ov.byFarm": "Progress by farm", "ov.openAlerts": "Open alerts",
   "ov.weekly": "Weekly harvest", "ov.lowStock": "Below minimum stock", "ov.actual": "Actual", "ov.plan": "Plan",
   "ov.million": "million", "ov.markLegend": "Mark: plan to date", "ov.daysLeft": "{n} days left",
+  "sites.title": "Sites", "sites.crumb": "Setup", "sites.metaCount": "{n} sites", "sites.metaReadOnly": "View only. Only the system administrator can declare and edit sites",
+  "sites.empty": "No sites yet", "sites.emptyAdmin": "Declare the first site: code, organisation name and contact details. Then attach farms to it.",
+  "sites.emptyViewer": "The system administrator has not declared a site yet. Ask them to declare one.",
+  "sites.add": "Declare site", "sites.edit": "Edit", "sites.editTitle": "Edit site", "sites.save": "Save", "sites.created": "Site {name} declared", "sites.updated": "Site {name} saved",
+  "sites.code": "Site code", "sites.orgName": "Organisation name", "sites.businessId": "Business registration no.", "sites.address": "Address", "sites.phone": "Phone", "sites.email": "Email",
+  "sites.farms": "Attached farms", "sites.noFarms": "No farms attached",
+  "lot.speciesMismatch": "This tank is registered for {species}; a lot of another species cannot be opened",
+  "lot.noIdentCode": "This tank has no identification code. Please add one for the tank",
+  // ── Farm certificates (E5-02, Sites page)
+  "cert.section": "Aquaculture facility certificates", "cert.no": "Certificate no.", "cert.issueNo": "Issue no.", "cert.issuedOn": "Issued on", "cert.issuer": "Issuing authority", "cert.status": "Status",
+  "cert.status.active": "In force", "cert.status.superseded": "Superseded",
+  "cert.empty": "No certificate yet", "cert.emptyAdmin": "Import a certificate from a CSV file: certificate number, issuer and the tank list with identification codes.", "cert.emptyViewer": "The system administrator has not imported a certificate for this site yet.",
+  "cert.import": "Import certificate", "cert.importTitle": "Import certificate", "cert.site": "Site", "cert.file": "CSV file", "cert.fileHint": "Required columns: farmName, tankName, identCode, areaM2. Optional: address. Area in m² may use a dot or a comma.",
+  "cert.template": "Download sample file", "cert.submit": "Import",
+  "cert.saved": "Certificate {certNo} imported: {n} rows saved, {e} rows with errors", "cert.savedNone": "No row saved: {e} rows with errors, fix the file and import again",
+  "cert.errors": "Rows with errors", "cert.errRow": "Row", "cert.errIdent": "Code", "cert.errReason": "Reason", "cert.reason.unknown": "Invalid row",
+  "cert.tanks": "Tanks by farm", "cert.noTanks": "The certificate in force has no tanks", "cert.farmTotals": "{n} tanks · {area} m²",
+  "cert.nameOnCert": "Tank name on certificate", "cert.identCode": "Identification code", "cert.area": "Area", "cert.species": "Registered species", "cert.address": "Address",
+  "cert.reason.missing_farm_name": "Farm name is missing", "cert.reason.missing_tank_name": "Tank name on the certificate is missing",
+  "cert.reason.bad_ident_format": "Identification code does not match AA-BBBBB-CCCCCC-D-XXnn-NNN",
+  "cert.reason.unknown_species_code": "The species in the code is not in the species catalogue",
+  "cert.reason.bad_area": "Area is missing or invalid (positive number, at most 10,000,000 m²)",
+  "cert.reason.duplicate_ident_in_file": "Code repeated in the same file", "cert.reason.ident_taken": "Code already belongs to a tank of another certificate",
+  "cert.reason.tank_other_farm": "Code already belongs to a tank in another farm", "cert.reason.farm_other_site": "Farm already belongs to another site",
+  "cert.reason.code_conflict": "The generated internal tank code clashes with another tank", "cert.reason.farm_code_conflict": "Two different farm names give the same farm code"
 };
 
 export type MsgKey = keyof typeof vi;
@@ -64,6 +116,12 @@ export function translator(locale: Locale) {
 const NF: Record<Locale, string> = { vi: "vi-VN", en: "en-US" };
 export const fmtNum = (locale: Locale, n: number, digits = 0) =>
   new Intl.NumberFormat(NF[locale], { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(n);
+/** Số đo bể: thể tích (m³) nếu có, không thì diện tích (m²); cả hai trống → "—" */
+export const fmtTankSize = (locale: Locale, t: { volumeM3?: number | null; areaM2?: number | null }) => {
+  if (t.volumeM3 != null) return `${fmtNum(locale, t.volumeM3, 2)} m³`;
+  if (t.areaM2 != null) return `${fmtNum(locale, t.areaM2, 2)} m²`;
+  return "—";
+};
 export const fmtMillion = (locale: Locale, n: number, digits = 1) => fmtNum(locale, n / 1e6, digits);
 export const fmtCompact = (locale: Locale, n: number) => {
   if (Math.abs(n) >= 1e9) return `${fmtNum(locale, n / 1e9, 1)} ${locale === "vi" ? "tỷ" : "B"}`;

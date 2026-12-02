@@ -70,6 +70,7 @@ export function FarmSheet({ action }: { action: Act }) {
             <Select name="kind" defaultValue="hatchery">
               <option value="hatchery">Trại ương</option>
               <option value="broodstock">Trại bố mẹ</option>
+              <option value="grow_out">Trại nuôi thương phẩm</option>
             </Select>
           </Field>
           <Submit>Thêm trại</Submit>

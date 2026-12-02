@@ -1,7 +1,7 @@
 # 12 — Design-spec: MVP Sản xuất giống + Kho (Đắc Lộc)
 > Load khi: task chạm UI của sản xuất (trại/bể/lô/nhật ký), xét nghiệm, kho, tổng quan BGĐ, truy xuất QR, cài đặt danh mục.
 covers: src/app/(office), src/app/hien-truong, src/components, src/app/globals.css, themes/dacloc
-last_verified: 2026-11-15
+last_verified: 2026-12-01
 ttl_days: 90
 
 > Oracle GIAO DIỆN. Oracle HÀNH VI là [11-ba-spec-mvp-san-xuat-kho.md](11-ba-spec-mvp-san-xuat-kho.md) — mọi màn dưới đây phục vụ một nghiệp vụ NV0–NV13 và phải làm được các AC tương ứng. Tham chiếu hình: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md) §4.
@@ -220,3 +220,8 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 - v5.1 (2026-11-15): giai đoạn 2 — ô nhập dùng chung sang Astryx (TextInput/Selector/TextArea), Sheet → Astryx Drawer, hành động không đảo được hỏi qua AlertDialog (`ConfirmSubmit`, mô tả hậu quả bằng số), ô tìm cho 10 bảng danh sách (`SearchTable`), trang lỗi dùng `ErrorState` chung. Không đổi hành vi nghiệp vụ.
 
 **Last Updated**: 2026-11-15
+<!-- re-verified: 2026-12-01 18:30 - E5-02 bể: chỉ đổi danh sách cột trong ImportForm sẵn có và thêm hàm hiển thị số đo bể (chưa có màn hiện thể tích); không đổi layout/token/component -->
+<!-- re-verified: 2026-12-01 16:40 - E5-02 chỉ thêm một option Select và đổi nhãn qua từ điển, không đổi layout/token/component -->
+<!-- re-verified: 2026-12-01 17:30 - thêm trang Cơ sở dùng Table/Card/Empty/Sheet/ActionForm sẵn có theo GD-1..5 và ma trận trạng thái (trống, tải qua loading.tsx, lỗi qua error.tsx, chỉ xem); không dựng thành phần mới -->
+<!-- re-verified: 2026-12-01 22:30 - trang Cơ sở thêm khối giấy xác nhận (Table + Badge) và bảng bể theo trại (Card + Table, truncate cột dài, 48+ dòng cuộn theo trang) cùng Sheet nạp giấy; ma trận trạng thái: trống có hướng dẫn, chỉ xem không thấy thao tác nạp, đang nhập (nút isLoading), lỗi tại chỗ + bảng dòng lỗi; thẻ bể ở S2 và meta lô ở S3 thêm mã số nhận diện (token sẵn có); không dựng thành phần mới -->
+<!-- re-verified: 2026-12-01 19:00 - không đổi bố cục/component; thông báo mới dùng ActionForm (lỗi tại chỗ) và toast sẵn có, token màu sẵn có -->

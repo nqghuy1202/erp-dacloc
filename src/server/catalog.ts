@@ -27,17 +27,31 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const tankRow = z.object({ farmCode: z.string().min(1), code: z.string().min(1).max(40), volumeM3: z.coerce.number().positive().max(10000) });
+/** Số đo tuỳ chọn: ô trống → undefined; chấp nhận dấu phẩy thập phân ("12,25"); sai kiểu → NaN (bị zod chặn) */
+const optNum = (max: number) => z.preprocess((v) => {
+  if (v === undefined || v === null || String(v).trim() === "") return undefined;
+  if (typeof v === "number") return v;
+  return Number(String(v).trim().replace(",", "."));
+}, z.number().positive().max(max).optional());
+const optText = (max: number) => z.preprocess((v) => (v == null || String(v).trim() === "" ? undefined : String(v).trim()), z.string().max(max).optional());
 
-/** AC-1: dòng hợp lệ được lưu, dòng lỗi trả về kèm lý do */
-export async function importTanks(db: DB, actor: Actor, rows: { farmCode: string; code: string; volumeM3: string | number }[]) {
+/** Bể phải có ít nhất thể tích hoặc diện tích */
+const tankRow = z.object({
+  farmCode: z.string().min(1), code: z.string().min(1).max(40),
+  volumeM3: optNum(10000), areaM2: optNum(1e7), address: optText(300), nameOnCert: optText(120),
+}).refine((r) => r.volumeM3 !== undefined || r.areaM2 !== undefined);
+
+export type TankImportRow = { farmCode: string; code: string; volumeM3?: string | number; areaM2?: string | number; address?: string; nameOnCert?: string };
+
+/** AC-1, AC-25: dòng hợp lệ được lưu, dòng lỗi trả về kèm lý do. KHÔNG nhận/ghi mã số nhận diện, đối tượng đăng ký, giấy xác nhận (chỉ thao tác nạp giấy ghi) */
+export async function importTanks(db: DB, actor: Actor, rows: TankImportRow[]) {
   assertRole(actor, ["admin"]);
   const allFarms = await db.select().from(farms);
   const codes = rows.map((r) => String(r.code).trim().toUpperCase());
   const existing = new Set((await db.select({ code: tanks.code }).from(tanks).where(inArray(tanks.code, codes.length ? codes : ["~"]))).map((r) => r.code));
   const seen = new Set<string>();
   const errors: ImportError[] = [];
-  const ok: { farmId: number; code: string; volumeM3: number }[] = [];
+  const ok: { farmId: number; code: string; volumeM3: number | null; areaM2: number | null; address: string | null; nameOnCert: string | null }[] = [];
   rows.forEach((r, i) => {
     const p = tankRow.safeParse(r);
     if (!p.success) return errors.push({ row: i + 1, code: String(r.code ?? ""), reason: "invalid_row" });
@@ -46,7 +60,11 @@ export async function importTanks(db: DB, actor: Actor, rows: { farmCode: string
     if (!farm) return errors.push({ row: i + 1, code, reason: "unknown_farm" });
     if (existing.has(code) || seen.has(code)) return errors.push({ row: i + 1, code, reason: "duplicate_code" });
     seen.add(code);
-    ok.push({ farmId: farm.id, code, volumeM3: p.data.volumeM3 });
+    // chỉ có diện tích → thể tích để trống (không rơi về mặc định 20 của DB)
+    ok.push({
+      farmId: farm.id, code, volumeM3: p.data.volumeM3 ?? null, areaM2: p.data.areaM2 ?? null,
+      address: p.data.address ?? null, nameOnCert: p.data.nameOnCert ?? null,
+    });
   });
   if (ok.length) await db.insert(tanks).values(ok);
   return { saved: ok.length, errors };
@@ -78,7 +96,7 @@ export async function setMaterialBanned(db: DB, actor: Actor, materialId: number
   await db.update(materials).set({ banned }).where(eq(materials.id, materialId));
 }
 
-export const farmInput = z.object({ code: z.string().trim().min(1).max(20), name: z.string().trim().min(1).max(80), kind: z.enum(["broodstock", "hatchery"]) });
+export const farmInput = z.object({ code: z.string().trim().min(1).max(20), name: z.string().trim().min(1).max(80), kind: z.enum(["broodstock", "hatchery", "grow_out"]) });
 
 export async function createFarm(db: DB, actor: Actor, input: z.input<typeof farmInput>) {
   assertRole(actor, ["admin"]);

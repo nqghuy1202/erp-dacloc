@@ -4,14 +4,14 @@ import { db } from "@/lib/db/client";
 import { type ActionState, num, run, str } from "@/lib/action";
 import { requireActor } from "@/lib/session";
 import { fail } from "@/server/errors";
-import { createFarm, importMaterials, importTanks, parseCsv, setMaterialBanned } from "@/server/catalog";
+import { createFarm, importMaterials, importTanks, parseCsv, setMaterialBanned, type TankImportRow } from "@/server/catalog";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_ROWS = 5000;
 const done = () => revalidatePath("/cai-dat/danh-muc");
 
 /** Đọc CSV từ file tải lên hoặc ô dán; dòng đầu là tiêu đề, phải có đủ cột bắt buộc */
-async function readCsv(f: FormData, required: string[]) {
+async function readCsv(f: FormData, required: string[], optional: string[] = []) {
   const file = f.get("file");
   let text = "";
   if (file instanceof File && file.size > 0) {
@@ -25,7 +25,7 @@ async function readCsv(f: FormData, required: string[]) {
   if (!required.every((r) => lower.includes(r.toLowerCase()))) fail("invalid_input", `File không đúng mẫu: cần cột ${required.join(", ")}`);
   if (rows.length > MAX_ROWS) fail("invalid_input", `Tối đa ${MAX_ROWS} dòng mỗi lần`);
   return rows.map((cells) => Object.fromEntries(cols.map((c, i) => {
-    const canon = required.find((r) => r.toLowerCase() === c.toLowerCase()) ?? c;
+    const canon = [...required, ...optional].find((r) => r.toLowerCase() === c.toLowerCase()) ?? c;
     return [canon, cells[i] ?? ""];
   })));
 }
@@ -35,8 +35,9 @@ const summary = (r: { saved: number; errors: unknown[] }) => ({ message: `${r.sa
 export async function importTanksAction(_: ActionState, f: FormData): Promise<ActionState> {
   return run(async () => {
     const actor = await requireActor(["admin"]);
-    const rows = await readCsv(f, ["farmCode", "code", "volumeM3"]);
-    const r = await importTanks(db, actor, rows as { farmCode: string; code: string; volumeM3: string }[]);
+    // cần ít nhất một trong volumeM3/areaM2 ở từng dòng (importTanks kiểm); cột mã nhận diện/đối tượng đăng ký không đọc ở đây
+    const rows = await readCsv(f, ["farmCode", "code"], ["volumeM3", "areaM2", "address", "nameOnCert"]);
+    const r = await importTanks(db, actor, rows as TankImportRow[]);
     done();
     return summary(r);
   });
@@ -57,7 +58,8 @@ export async function importMaterialsAction(_: ActionState, f: FormData): Promis
 export async function createFarmAction(_: ActionState, f: FormData): Promise<ActionState> {
   return run(async () => {
     const actor = await requireActor(["admin"]);
-    const kind = str(f, "kind") === "broodstock" ? "broodstock" : "hatchery";
+    const k = str(f, "kind");
+    const kind = k === "broodstock" || k === "grow_out" ? k : "hatchery";
     const farm = await createFarm(db, actor, { code: str(f, "code"), name: str(f, "name"), kind });
     done();
     return `Đã thêm trại ${farm.code}`;

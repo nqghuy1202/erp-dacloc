@@ -24,6 +24,7 @@ export const NAV: NavItem[] = [
   ] },
   { href: "/khai-bao", key: "nav.declare", icon: "cog", roles: DECLARATION_VIEWERS, children: [
     { href: "/khai-bao", key: "nav.declareOverview", icon: "cog", roles: DECLARATION_VIEWERS },
+    { href: "/khai-bao/co-so", key: "nav.sites", icon: "cog", roles: DECLARATION_VIEWERS },
     { href: "/cai-dat/danh-muc", key: "nav.catalog", icon: "cog", roles: ["admin"] },
     { href: "/cai-dat/nguoi-dung", key: "nav.users", icon: "cog", roles: ["admin"] },
   ] },

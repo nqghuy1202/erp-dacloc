@@ -1,7 +1,7 @@
 ---
 title: Họp Đắc Lộc — ghi nhận, đối chiếu với spec, việc tiếp theo
-status: draft (chờ Đắc Lộc xác nhận 10 câu hỏi ở §5)
-last_verified: 2026-11-13
+status: draft (chờ Đắc Lộc xác nhận 12 câu hỏi ở §5)
+last_verified: 2026-12-01
 ttl_days: 30
 ---
 
@@ -72,13 +72,14 @@ ttl_days: 30
 | Phương pháp PCR | PCR là phương pháp ưu tiên ở mọi giai đoạn, ngoại lệ WSSV ở giai đoạn ấu trùng chưa có phương pháp khuyến nghị ([Global Seafood](https://www.globalseafood.org/advocate/proficiency-test-farmed-shrimp/)) | Trung bình; kiểm lại WOAH trước khi viết AC |
 | GlobalGAP | IFA Aquaculture phủ toàn chuỗi từ trại giống, truy xuất bố mẹ, giống, thức ăn; đánh giá hằng năm bởi bên thứ ba; bản v6 thêm kế hoạch cải tiến liên tục ([GLOBALG.A.P.](https://www.globalgap.org/what-we-offer/solutions/ifa-aquaculture)) | Cao về phạm vi; chưa đọc điều khoản chi tiết |
 | Quan trắc tự động | Thiết bị đo pH, nhiệt độ, độ mặn trên phao, truyền LoRa/di động; bám bẩn làm sai số nên cần vệ sinh định kỳ ([bản tin thiết bị giám sát](https://bavutex.baria-vungtau.gov.vn/tin-tuc/vien-nghien-cuu-sang-che-va-khai-thac-cong-nghe-nghien-cuu-phat-trien-thiet-bi-tu-dong-giam-sat-moi-truong-nuoi-trong-thuy-san.html)) → dữ liệu cảm biến cần cờ chất lượng/hiệu chuẩn | Thấp — một nguồn |
+| Mã danh mục loài | Mã II17 (tôm hùm bông) và II23 (tôm hùm xanh) lấy từ Phụ lục IV Thông tư 16/2026/TT-BNNMT; bản đã đọc chưa có số và ngày ban hành, cần đối chiếu bản chính thức. Số liệu "3 trại bố mẹ + 11 trại giống" là số công khai, chưa được Đắc Lộc xác nhận | Chưa xác nhận — hỏi Đắc Lộc / đối chiếu văn bản |
 | Pháp lý | Số hiệu quy chuẩn chưa xác định: một nguồn gắn QCVN 02-22:2015 với nuôi cá lồng bè nước ngọt, và Thông tư 16/2015 có thể đã được thay thế từ 01/11/2023 ([caselaw.vn](https://caselaw.vn/van-ban-phap-luat/263890-thong-tu-16-2015-tt-bnnptnt-quy-chuan-ky-thuat-quoc-gia-ve-dieu-kien-nuoi-thuy-san-do-bo-truong-bo-nong-nghiep-va-phat-trien-nong-thon-ban-hanh)) | **Chưa dùng được** — kiểm vbpl.vn hoặc Chi cục Thuỷ sản trước khi viết AC tuân thủ |
 | Vietsun | **Không tìm thấy tài liệu công khai** về phần mềm này (kết quả chỉ ra phần mềm khác) | Không có — phải hỏi trực tiếp (Q2) |
 | Thiết bị chịu mặn | **Không tìm thấy** thông số vật liệu cảm biến chịu ăn mòn nước biển; hướng hỏi nhà cung cấp: điện cực, vỏ chống nước, hiệu chuẩn độ mặn | Không có |
 
 Khoảng trống chưa tra được: phân khu sạch–bẩn, quy trình all-in/all-out cụ thể, quy trình ốc giống. Các mục này cần người trong ngành hoặc SOP của Đắc Lộc.
 
-# 5. Mười câu hỏi gộp gửi Đắc Lộc (ưu tiên từ trên xuống)
+# 5. Mười hai câu hỏi gộp gửi Đắc Lộc (ưu tiên từ trên xuống)
 
 1. **An toàn sinh học:** đã có quy định/SOP về ra vào, thay đồ, khử trùng bể và dụng cụ chưa; ghi vào sổ nào, ai chịu trách nhiệm? Khi một lô dương tính thì xử lý ra sao, có thu hồi lô đã xuất không? *(T1)*
 2. **Vietsun:** phiên bản nào, ai dùng, ngồi ở đâu; nhập/xuất Excel được không, danh mục mã vật tư/khách hàng đang đặt thế nào; ERP cần đẩy gì sang (nhập kho, giá vốn, xuất bán, công nợ)? *(L1)*
@@ -90,6 +91,8 @@ Khoảng trống chưa tra được: phân khu sạch–bẩn, quy trình all-in
 8. **Tăng trưởng:** có đo cỡ/trọng lượng mẫu không, tần suất, có tính FCR không? *(T2)*
 9. **Hiệu quả tài chính:** BGĐ muốn xem chỉ số nào (giá thành/triệu PL, lãi lỗ theo mảng, công nợ…)? *(Mục 2)*
 10. **GlobalGAP:** đang theo phiên bản nào, lần đánh giá gần nhất khi nào, hồ sơ nào khó chuẩn bị nhất? *(§4)*
+11. **Địa chỉ trụ sở:** Giấy xác nhận số 01/2026 ghi 34 Nguyễn Đình Chiểu, ghi chú họp ghi 35 Nguyễn Đình Chiểu — số nào đúng? *(Giấy xác nhận cơ sở nuôi; dữ liệu nạp hiện theo giấy: số 34)*
+12. **Phạm vi cơ sở:** ngoài 48 bể tôm hùm, những trại và bể nào khác đang hoạt động và có giấy tờ gì? *(Giấy xác nhận cơ sở nuôi)*
 
 # 6. Việc tiếp theo
 

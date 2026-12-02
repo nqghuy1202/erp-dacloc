@@ -14,6 +14,9 @@ const LEGACY_HREF: Partial<Record<CompletenessRow["key"], string>> = {
   users: "/cai-dat/nguoi-dung",
 };
 
+/** Trang khai báo mới (mọi vai trò xem được; nút sửa chỉ hiện cho người soạn trong trang). */
+const PAGE_HREF: Partial<Record<CompletenessRow["key"], string>> = { sites: "/khai-bao/co-so" };
+
 function StatusCell({ r }: { r: CompletenessRow }) {
   if (r.status === "ok") return <Badge tone="ok">Đủ</Badge>;
   if (r.status === "missing") return <Badge tone="bad">Thiếu</Badge>;
@@ -53,7 +56,7 @@ export default async function DeclarationOverviewPage() {
           <CardBody>
             <Table head={["Trang", "Phòng soạn", "Cần duyệt", "Số bản ghi", "Trạng thái", ""]}>
               {rows.filter((r) => r.group === g).map((r) => {
-                const href = actor.role === "admin" ? LEGACY_HREF[r.key] : undefined;
+                const href = PAGE_HREF[r.key] ?? (actor.role === "admin" ? LEGACY_HREF[r.key] : undefined);
                 return (
                   <tr key={r.key} data-key={r.key} data-status={r.status}>
                     <td className="font-medium">
