@@ -721,3 +721,6 @@ ttl_days: 90
 <!-- re-verified: 2026-12-02 11:00 - auth.ts/catalog.ts: tên đăng nhập chuẩn hoá chữ thường, đăng nhập không phân biệt hoa thường (ADR 0004; ghi ở Assumptions); AC-1..58 không đổi, AC-8 (đăng nhập, quyền trại) giữ nguyên, tests/login-username.test.ts xanh -->
 <!-- re-verified: 2026-12-02 12:00 - NV5 hàng đợi mẫu (S8) chỉ đổi màu hiển thị (bỏ nền đỏ cả hàng quá hạn); hành vi, hạn xử lý và AC-1..58 không đổi -->
 <!-- re-verified: 2026-12-02 22:55 - ticket 01 đăng nhập nhanh thêm bảng system_settings và service settings.ts, không đổi AC-1..24 hay nghiệp vụ sản xuất/kho -->
+<!-- re-verified: 2026-12-02 23:30 - sửa lỗi ticket 02 (bộ chọn e2e, khoá React, trần id); nghiệp vụ sản xuất/kho, AC-1..58 không đổi -->
+<!-- re-verified: 2026-12-02 23:10 - ticket 02 đăng nhập nhanh chỉ thêm đường vào ở trang đăng nhập (auth.ts, actions.ts, account-labels.ts; ADR 0005); không đổi nghiệp vụ sản xuất/kho, AC-1..58. Giả định: có đường đăng nhập không mật khẩu cho tài khoản không phải quản trị khi công tắc bật (mặc định bật vì dữ liệu hiện là mẫu); phải tắt công tắc trước khi nhập dữ liệu thật -->
+

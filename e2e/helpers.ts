@@ -7,7 +7,7 @@ export async function login(page: Page, empCode: string) {
   await page.goto("/dang-nhap");
   await page.locator("#empCode").fill(empCode);
   await page.locator("#password").fill(PASSWORD);
-  await page.getByRole("button", { name: /Đăng nhập|Sign in/ }).click();
+  await page.getByRole("button", { name: /^(Đăng nhập|Sign in)$/ }).click();
   // DB cloud (Supabase) có thể chậm ở lần đăng nhập đầu sau khi khởi động
   await expect(page).not.toHaveURL(/dang-nhap/, { timeout: 20_000 });
 }

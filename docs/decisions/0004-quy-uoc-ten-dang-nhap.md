@@ -1,7 +1,7 @@
 # ADR 0004 — Quy ước tên đăng nhập: chữ thường, dạng `chức vụ_phòng ban_stt`
 
 > Load khi: tạo tài khoản, đổi cách đăng nhập, thêm chức vụ hoặc phòng ban mới vào quy ước, hoặc import người dùng hàng loạt.
-covers: src/server/auth.ts, src/server/catalog.ts, src/app/actions.ts, src/app/dang-nhap
+covers: src/server/auth.ts, src/server/account-labels.ts, src/server/catalog.ts, src/app/actions.ts, src/app/dang-nhap
 last_verified: 2026-12-02
 ttl_days: 180
 
@@ -45,6 +45,8 @@ Bảng viết tắt (mở rộng khi cần, mỗi mã một nghĩa):
 | Phụ trách an toàn sinh học | `pt_atsh_01` | biosecurity |
 | Kỹ thuật viên xét nghiệm | `ktv_xn_01` | lab |
 | Thủ kho | `tk_kho_01` | storekeeper |
+
+Bảng viết tắt này còn dùng để HIỂN THỊ chức vụ và phòng ban của tài khoản trong hộp thoại đăng nhập nhanh (`src/server/account-labels.ts`, ADR 0005); thêm mã mới vào quy ước thì thêm cả nhãn tiếng Việt và tiếng Anh ở đó.
 
 ## Phương án đã cân nhắc và loại
 - Đặt theo tên người (`nguyenvana`): đổi khi nghỉ việc, trùng tên khá thường gặp, lộ danh tính trong nhật ký.

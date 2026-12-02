@@ -53,7 +53,9 @@ const vi = {
   "quickLogin.section": "Đăng nhập nhanh", "quickLogin.label": "Cho phép đăng nhập nhanh",
   "quickLogin.desc": "Ai có đường link đều vào được mọi tài khoản không phải quản trị mà không cần mật khẩu.",
   "quickLogin.savedOn": "Đã bật đăng nhập nhanh", "quickLogin.savedOff": "Đã tắt đăng nhập nhanh",
-  "quickLogin.error": "Chưa lưu được, công tắc giữ nguyên như cũ. Hãy thử lại."
+  "quickLogin.error": "Chưa lưu được, công tắc giữ nguyên như cũ. Hãy thử lại.",
+  "quickLogin.open": "Đăng nhập nhanh", "quickLogin.dialogTitle": "Đăng nhập nhanh", "quickLogin.dialogHint": "Chọn tài khoản để vào ngay, không cần mật khẩu.",
+  "quickLogin.empty": "Chưa có tài khoản để đăng nhập nhanh.", "quickLogin.other": "Khác", "quickLogin.signingIn": "Đang đăng nhập"
 } as const;
 
 const en: Partial<Record<keyof typeof vi, string>> = {
@@ -107,7 +109,9 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "quickLogin.section": "Quick sign-in", "quickLogin.label": "Allow quick sign-in",
   "quickLogin.desc": "Anyone with the link can enter any non-admin account without a password.",
   "quickLogin.savedOn": "Quick sign-in is on", "quickLogin.savedOff": "Quick sign-in is off",
-  "quickLogin.error": "Could not save; the switch is back to its previous state. Please try again."
+  "quickLogin.error": "Could not save; the switch is back to its previous state. Please try again.",
+  "quickLogin.open": "Quick sign-in", "quickLogin.dialogTitle": "Quick sign-in", "quickLogin.dialogHint": "Pick an account to enter right away, no password needed.",
+  "quickLogin.empty": "No accounts available for quick sign-in yet.", "quickLogin.other": "Other", "quickLogin.signingIn": "Signing in"
 };
 
 export type MsgKey = keyof typeof vi;

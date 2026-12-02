@@ -8,7 +8,8 @@ Quy ước: page là Server Component (`export const dynamic = "force-dynamic"`)
 |---|---|
 | layout.tsx · layers.css · globals.css | Gốc: `layers.css` import ĐẦU TIÊN (thứ tự cascade layer), `globals.css` = Tailwind 4 + CSS Astryx + ánh xạ token app → Astryx; `Providers` + `data-theme` từ cookie; đăng ký `public/sw.js` chỉ khi production (dev: SW cache-first giữ JS cũ) |
 | dang-nhap/ | Đăng nhập mã NV — Astryx (Card, TextInput lg 48px có icon, CheckboxInput "Hiện mật khẩu", Button isLoading, Banner lỗi); sai thì giữ mã NV, xoá mật khẩu (ADR 0003 cập nhật 2026-11-20); ô mã NV không tự viết hoa, đăng nhập không phân biệt hoa thường (ADR 0004) |
-| actions.ts | login, logout, setLocale |
+| dang-nhap/quick-login.tsx | Nút phụ "Đăng nhập nhanh" + hộp thoại Astryx (Dialog, List/ListItem gom nhóm phòng ban, form gửi `userId` tới `quickLogin`); chỉ render khi công tắc bật (ADR 0005) |
+| actions.ts | login, quickLogin, logout, setLocale (cookie phiên đặt ở một hàm chung `setSessionCookie`) |
 | (office)/layout.tsx | Shell văn phòng (Astryx AppShell): SideNav theo vai trò + TopNav (chuông, sáng/tối, tài khoản có VI/EN và đăng xuất) |
 | (office)/page.tsx | S1 Tổng quan |
 | (office)/san-xuat/{trai,lo,bo-me,me-de,su-co,ke-hoach} | S2, S6/S3, S4, S5, S7, S17 |

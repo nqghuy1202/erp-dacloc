@@ -5,7 +5,7 @@ test("đăng nhập sai báo lỗi, không vào được", async ({ page }) => {
   await page.goto("/dang-nhap");
   await page.locator("#empCode").fill("GD01");
   await page.locator("#password").fill("sai-mat-khau");
-  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "không đúng" })).toBeVisible();
 });
 
