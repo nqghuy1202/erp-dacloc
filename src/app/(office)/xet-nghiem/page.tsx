@@ -67,7 +67,7 @@ export default async function LabQueuePage({ searchParams }: { searchParams: Pro
                     ? <Link href={`/san-xuat/bo-me?q=${encodeURIComponent(broodCode)}`} className="font-medium text-accent-ink hover:underline">Đàn {broodCode}</Link>
                     : <Badge tone="warn">Thiếu đối tượng</Badge>;
                 return (
-                  <tr key={t.id} className={cn(tab === "pending" && due.overdue && "bg-bad-soft")}>
+                  <tr key={t.id}>
                     <td className="font-medium">{t.code}</td>
                     <td><div>{subject}</div>{farmName ? <div className="text-xs text-fg-2">{farmName}</div> : null}</td>
                     <td>{KIND[t.kind] ?? t.kind}</td>

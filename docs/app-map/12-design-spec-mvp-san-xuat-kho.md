@@ -160,7 +160,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S5 Mẻ đẻ | 403 | Không có đàn sẵn sàng → "Chưa có đàn sẵn sàng" + về S4 | Skeleton | Thử lại | Số Nauplius 9 chữ số format locale |
 | S6 Lô ương | 403 | "Chưa có lô" + Mở lô ương | Skeleton bảng | Thử lại | 2.000 lô: phân trang + lọc theo trại mặc định |
 | S7 Sự cố | 403 | "Không có sự cố mở" (trạng thái tốt, không CTA) | Skeleton | Thử lại | Mô tả dài: 3 dòng + xem thêm |
-| S8 Hàng đợi mẫu | Chỉ U3/U2/U6 | "Không có mẫu chờ" | Skeleton | Thử lại | Mẫu quá hạn đứng đầu, đỏ + chữ "Quá hạn 2 ngày" |
+| S8 Hàng đợi mẫu | Chỉ U3/U2/U6 | "Không có mẫu chờ" | Skeleton | Thử lại | Mẫu quá hạn đứng đầu, chỉ chip đỏ "Quá hạn 2 ngày" ở cột Hạn (không tô nền cả hàng; trạng thái nằm ở chip) |
 | S9 Phiếu kết quả | Chỉ U3 ghi; U2 xem | — (luôn có mẫu) | Skeleton form | Lưu lỗi: giữ dữ liệu đã nhập, báo trường lỗi | 12 chỉ tiêu: nhóm theo loại |
 | S10 Tồn kho | Chỉ U4/U2 (trại mình)/U5/U6 | "Chưa có vật tư" + Tạo phiếu nhập / Import tồn đầu kỳ | Skeleton bảng | Thử lại | Tồn âm hiện đỏ có dấu trừ + badge `Âm kho` (AC-17) |
 | S11 Phiếu nhập | Chỉ U4 | Phiếu mới chưa có dòng: "Thêm dòng vật tư" | — | Vật tư cấm: lỗi tại dòng "Vật tư cấm dùng" (AC-15); lưu lỗi giữ nháp | 100 dòng: cuộn trong bảng, tổng tiền cố định đáy |
@@ -226,3 +226,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-01 22:30 - trang Cơ sở thêm khối giấy xác nhận (Table + Badge) và bảng bể theo trại (Card + Table, truncate cột dài, 48+ dòng cuộn theo trang) cùng Sheet nạp giấy; ma trận trạng thái: trống có hướng dẫn, chỉ xem không thấy thao tác nạp, đang nhập (nút isLoading), lỗi tại chỗ + bảng dòng lỗi; thẻ bể ở S2 và meta lô ở S3 thêm mã số nhận diện (token sẵn có); không dựng thành phần mới -->
 <!-- re-verified: 2026-12-01 19:00 - không đổi bố cục/component; thông báo mới dùng ActionForm (lỗi tại chỗ) và toast sẵn có, token màu sẵn có -->
 <!-- re-verified: 2026-12-02 11:00 - không đổi bố cục/component/token; ô mã NV ở đăng nhập và thêm người dùng chỉ đổi thuộc tính nhập liệu (autoCapitalize none, bỏ chữ hoa cưỡng bức, placeholder gợi ý) -->
+<!-- re-verified: 2026-12-02 12:00 - S8 Hàng đợi mẫu: bỏ nền đỏ cả hàng cho mẫu quá hạn, chỉ giữ chip trạng thái/hạn (ma trận trạng thái S8 sửa ở dòng S8); các màn khác không đổi -->

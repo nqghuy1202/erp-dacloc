@@ -719,3 +719,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 23:00 - E5-06 khai thay thế có dòng lỗi thì từ chối toàn bộ (AC-55/56 và Assumptions cập nhật); AC-1..54 không đổi -->
 <!-- re-verified: 2026-12-02 10:00 - chỉ đổi dữ liệu mẫu, test và ví dụ mã số trong comment certificates.ts sang số mẫu; hành vi, AC-1..58 không đổi; 50 test liên quan và tsc xanh -->
 <!-- re-verified: 2026-12-02 11:00 - auth.ts/catalog.ts: tên đăng nhập chuẩn hoá chữ thường, đăng nhập không phân biệt hoa thường (ADR 0004; ghi ở Assumptions); AC-1..58 không đổi, AC-8 (đăng nhập, quyền trại) giữ nguyên, tests/login-username.test.ts xanh -->
+<!-- re-verified: 2026-12-02 12:00 - NV5 hàng đợi mẫu (S8) chỉ đổi màu hiển thị (bỏ nền đỏ cả hàng quá hạn); hành vi, hạn xử lý và AC-1..58 không đổi -->

@@ -36,3 +36,4 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 <!-- re-verified: 2026-12-01 17:30 - thêm form Khai báo/Sửa cơ sở dùng Sheet + ActionForm sẵn có; cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->
 <!-- re-verified: 2026-12-01 22:30 - thêm form Nạp giấy từ tệp (Sheet + useActionState giữ mở để hiện kết quả/dòng lỗi); cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->
 <!-- re-verified: 2026-12-01 19:00 - form Mở lô ương giữ nguyên trường; chỉ thêm lỗi sai đối tượng đăng ký (hiện tại chỗ qua ActionForm) và cảnh báo thiếu mã số trong toast thành công -->
+<!-- re-verified: 2026-12-02 12:00 - không thêm/sửa form nào; /xet-nghiem chỉ bỏ nền đỏ cả hàng của mẫu quá hạn (form Nhập kết quả, Chốt, Huỷ phiếu giữ nguyên) -->

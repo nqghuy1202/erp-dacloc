@@ -43,3 +43,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 22:30 - E5-02: /khai-bao/co-so thêm giấy xác nhận + bảng bể + nạp tệp; /san-xuat/trai/[farmId] và /san-xuat/lo/[id] hiện thêm mã số nhận diện của bể (khi có); không thêm route -->
 <!-- re-verified: 2026-12-01 19:00 - không thêm route; /san-xuat/me-de chỉ đổi thông báo của thao tác Mở lô (lỗi sai đối tượng đăng ký, cảnh báo thiếu mã số) -->
 <!-- re-verified: 2026-12-02 11:00 - không thêm route, không đổi điều hướng; /dang-nhap và /cai-dat/nguoi-dung chỉ đổi thuộc tính ô nhập mã NV (không tự viết hoa, gợi ý tp_rnd_01) và chuẩn hoá chữ thường ở đăng nhập (ADR 0004) -->
+<!-- re-verified: 2026-12-02 12:00 - không thêm route, không đổi điều hướng; /xet-nghiem chỉ bỏ nền đỏ cả hàng của mẫu quá hạn -->
