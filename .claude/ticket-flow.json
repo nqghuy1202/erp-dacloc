@@ -1,5 +1,5 @@
 {
-  "targetBranch": "main",
+  "targetBranch": "chore/vercel-framework",
   "testCommand": "npm test",
   "language": {
     "conversation": "vi",
@@ -10,6 +10,8 @@
   "parallel": 3,
   "maxFixAttempts": 2,
   "maxCriteria": 5,
+  "ticketTargetSeconds": 420,
+  "silenceThresholdSeconds": 600,
   "stages": {
     "thinking": {
       "model": "claude-fable-5-2",
@@ -17,7 +19,7 @@
     },
     "implementer": {
       "model": "claude-sonnet-5-5",
-      "effort": "high"
+      "effort": "medium"
     },
     "reviewer": {
       "model": "claude-sonnet-5-5",
@@ -32,6 +34,8 @@
     "webUi": true,
     "astryx": true,
     "docCouplingRule": "Tìm doc trong docs/app-map/ có trường covers: (frontmatter) chứa đường dẫn tệp; đối chiếu thêm bảng 'Doc + Test sync' trong CLAUDE.md gốc và CLAUDE.md của module src/<module>/.",
-    "hookChecks": []
+    "hookChecks": [],
+    "docUpdateTiming": "cung-commit",
+    "systemMap": "docs/app-map"
   }
 }
