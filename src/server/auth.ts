@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { DB } from "@/lib/db/types";
 import { users } from "@/lib/db/schema";
 
@@ -15,10 +15,14 @@ function secret() {
 
 export const hashPassword = (pw: string) => bcrypt.hash(pw, 10);
 
+/** Tên đăng nhập chuẩn hoá: chữ thường, bỏ khoảng trắng hai đầu (ADR 0004). Dùng chung cho đăng nhập, tạo tài khoản và khoá đăng nhập sai. */
+export const normalizeEmpCode = (s: string) => s.trim().toLowerCase();
+
 export async function verifyLogin(db: DB, empCode: string, password: string) {
-  const code = empCode.trim().toUpperCase();
+  const code = normalizeEmpCode(empCode);
   if (!code || !password) return null;
-  const [u] = await db.select().from(users).where(eq(users.empCode, code));
+  // so khớp không phân biệt hoa thường: tài khoản cũ lưu chữ hoa (AD01…) vẫn đăng nhập được bằng chữ thường
+  const [u] = await db.select().from(users).where(sql`lower(${users.empCode}) = ${code}`);
   // so sánh cả khi không có user để thời gian phản hồi như nhau
   const ok = await bcrypt.compare(password, u?.passwordHash ?? "$2a$10$invalidinvalidinvalidinvalidinvalidinvalidinvali");
   return u && u.active && ok ? u : null;

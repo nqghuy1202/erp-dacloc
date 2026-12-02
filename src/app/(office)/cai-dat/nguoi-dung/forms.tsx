@@ -26,7 +26,7 @@ export function NewUserSheet({ action, farms, roles }: { action: Act; farms: Far
     <Sheet title="Thêm người dùng" trigger={<><UserPlus size={16} />Thêm người dùng</>}>
       {(close) => (
         <ActionForm action={action} onDone={close} className="flex flex-col gap-4">
-          <Field label="Mã nhân viên"><Input name="empCode" required minLength={2} maxLength={20} pattern="[A-Za-z0-9_\-]+" autoCapitalize="characters" autoComplete="off" className="uppercase" /></Field>
+          <Field label="Mã nhân viên"><Input name="empCode" required minLength={2} maxLength={20} pattern="[A-Za-z0-9_\-]+" placeholder="vd: tp_rnd_01" autoCapitalize="none" autoComplete="off" /></Field>
           <Field label="Họ tên"><Input name="name" required maxLength={80} autoComplete="off" /></Field>
           <Field label="Vai trò">
             <Select name="role" required defaultValue="">

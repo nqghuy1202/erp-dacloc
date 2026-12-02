@@ -7,7 +7,7 @@ Hàm thuần nhận `db: DB` (postgres-js ở prod, PGlite ở test) + `actor: A
 | File | Việc | NV / AC |
 |---|---|---|
 | access.ts | loadActor, assertRole, assertFarm, assertCanLogTank (R1) | AC-8 |
-| auth.ts | bcrypt, phiên JWT HS256 cookie | — |
+| auth.ts | bcrypt, phiên JWT HS256 cookie; `normalizeEmpCode` (tên đăng nhập chữ thường), `verifyLogin` không phân biệt hoa thường (ADR 0004) | AC-8 |
 | alerts.ts | raiseAlert (dedupe + thông báo theo role×trại), ackAlert, runEscalation 2h | AC-9, AC-10 |
 | production.ts | bố mẹ, xét nghiệm, mẻ đẻ, mở lô, giai đoạn, thu hoạch QR, sự cố, truy xuất | NV1–NV7, NV13 · AC-2..5, 11..14 |
 | logs.ts | syncLogs idempotent theo UUID, ngưỡng nước, hao hụt, trừ kho | NV4 · AC-6..9 |

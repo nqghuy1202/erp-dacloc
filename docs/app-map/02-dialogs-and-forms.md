@@ -2,7 +2,7 @@
 
 > Load khi: thêm/sửa form, Sheet, xác nhận.
 covers: src/components/ui/client.tsx, src/app
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 ttl_days: 90
 
 Menu tài khoản (header, `shell/account-menu.tsx`): popover không modal, chứa form đổi ngôn ngữ (`setLocale`) và đăng xuất (`logout`); đóng bằng Esc, bấm ngoài, rời focus. Ngăn menu mobile do Astryx `AppShell` dựng (dialog modal, bẫy focus, Esc đóng, trả focus về nút).
@@ -11,7 +11,7 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 
 | Form | Ở màn | Service | AC |
 |---|---|---|---|
-| Đăng nhập (mã NV + mật khẩu, tuỳ chọn hiện mật khẩu; lỗi hiện Banner, giữ mã NV, xoá mật khẩu; 5 lần sai khoá 5 phút) | /dang-nhap | verifyLogin | — |
+| Đăng nhập (mã NV + mật khẩu, tuỳ chọn hiện mật khẩu; lỗi hiện Banner, giữ mã NV, xoá mật khẩu; 5 lần sai khoá 5 phút; mã NV không phân biệt hoa thường và ô không tự viết hoa — ADR 0004) | /dang-nhap | verifyLogin | — |
 | Tiếp nhận đàn | S4 | receiveBroodstock | AC-2 |
 | Tạo mẻ đẻ · Huỷ mẻ | S5 | createSpawnBatch · cancelSpawnBatch | AC-4 |
 | Mở lô ương | S5 | openLot | AC-4, AC-5 |
@@ -25,7 +25,7 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 | Thêm trại (loại: ương / bố mẹ / nuôi thương phẩm) · Import bể/vật tư · Cấm vật tư | S15 | createFarm · importTanks · importMaterials · setMaterialBanned | AC-1 |
 | Khai báo cơ sở · Sửa cơ sở (mã, tên tổ chức, mã số DN, địa chỉ, điện thoại, email; chỉ admin; Sheet dùng chung cho tạo và sửa, xong thấy ngay dòng trong bảng) | /khai-bao/co-so | createSite · updateSite | AC-37 |
 | Nạp giấy từ tệp (Sheet; chọn cơ sở, số giấy, lần cấp, ngày cấp, cơ quan cấp, tệp CSV `farmName,tankName,identCode,areaM2[,address]`, link tải `/mau-nap-giay.csv`; chỉ admin; Sheet giữ mở để hiện "N dòng đã lưu, M dòng lỗi" + bảng dòng lỗi với lý do bằng lời vi/en; trang phía sau cập nhật ngay) | /khai-bao/co-so | importCertificateAction → parseCertificateCsv · importCertificate | AC-53, AC-54, AC-57, AC-58 |
-| Thêm người dùng · Sửa trại · Khoá | S16 | createUser · setUserFarms · setUserActive | — |
+| Thêm người dùng (mã NV lưu chữ thường theo quy ước `chức vụ_phòng ban_stt`, gợi ý `tp_rnd_01`, ADR 0004) · Sửa trại · Khoá | S16 | createUser · setUserFarms · setUserActive | — |
 | Ghi nhật ký (offline) | M2 | outbox → /api/logs/sync | AC-6..9 |
 | Xác nhận cảnh báo | M4, /thong-bao | ackAlert | AC-10 |
 

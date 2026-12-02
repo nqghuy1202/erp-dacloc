@@ -2,7 +2,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db/client";
-import { SESSION_COOKIE, SESSION_MAX_AGE, signSession, verifyLogin } from "@/server/auth";
+import { SESSION_COOKIE, SESSION_MAX_AGE, normalizeEmpCode, signSession, verifyLogin } from "@/server/auth";
 import { loadActor } from "@/server/access";
 import { homeFor } from "@/lib/session";
 import type { ActionState } from "@/lib/action";
@@ -10,7 +10,7 @@ import type { ActionState } from "@/lib/action";
 const attempts = new Map<string, { n: number; until: number }>();
 
 export async function login(_: ActionState, f: FormData): Promise<ActionState> {
-  const empCode = String(f.get("empCode") ?? "").trim().toUpperCase();
+  const empCode = normalizeEmpCode(String(f.get("empCode") ?? ""));
   const password = String(f.get("password") ?? "");
   const a = attempts.get(empCode);
   if (a && a.until > Date.now()) return { ok: false, error: "Đăng nhập sai quá nhiều lần, thử lại sau 5 phút", at: Date.now() };

@@ -2,7 +2,7 @@
 
 > Load khi: cần đường đi end-to-end qua màn.
 covers: src/app
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
@@ -16,3 +16,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-01 17:30 - thêm luồng admin khai báo Cơ sở ở /khai-bao/co-so (NV0a), Tổng quan khai báo chuyển mục Cơ sở sang đủ; các flow khác không đổi -->
 <!-- re-verified: 2026-12-01 22:30 - thêm luồng admin nạp Giấy xác nhận từ tệp CSV ở /khai-bao/co-so (NV0a): chọn tệp → đang xử lý → thấy số dòng đã lưu + dòng lỗi bằng lời, giấy và bể hiện ngay; vai trò khác chỉ xem; các flow khác không đổi -->
 <!-- re-verified: 2026-12-01 19:00 - luồng mở lô ương thêm hai tình huống: bể đăng ký loài khác bị chặn kèm tên loài; bể thiếu mã số vẫn mở lô kèm cảnh báo -->
+<!-- re-verified: 2026-12-02 11:00 - luồng đăng nhập không đổi thứ tự màn; chỉ khác là mã NV gõ hoa hay thường đều vào được (ADR 0004); các luồng khác không đổi -->

@@ -686,6 +686,7 @@ ttl_days: 90
   - (v5) Các duyệt cố định hiện có (kế hoạch NV14 → U5, kiểm kê lệch NV11 → U2) trở thành nghiệp vụ trong Khai báo nghiệp vụ với cấu hình mặc định bằng hành vi hiện tại, nên AC-18, AC-21 không đổi.
   - (v5) Lệnh "đang lập" là trạng thái đầu (user chọn tên này thay cho "nháp").
   - Chưa có trường mã kế toán Vietsun (user chọn "chưa làm").
+  - (E5-02, ADR 0004) Tên đăng nhập (NV0a "Người dùng & quyền"): hệ thống luôn lưu chữ thường, đăng nhập không phân biệt hoa thường (bỏ khoảng trắng hai đầu), trùng tên khác hoa/thường bị từ chối; quy ước đặt tên khuyến nghị `chức vụ_phòng ban_stt` (vd `tp_rnd_01`), gắn với vị trí chứ không gắn người; tài khoản cũ lưu chữ hoa vẫn đăng nhập được. Khoá đăng nhập sai (5 lần/5 phút) tính theo tên đã chuẩn hoá. Giả định: chưa có ràng buộc duy nhất `lower(emp_code)` ở DB (nợ đã ghi trong code), chưa có màn đổi mật khẩu.
 - **Open (RED — chờ user)**: không có.
 - **Open (chờ Đắc Lộc xác nhận, không chặn MVP)** — theo họp 2026-11, chi tiết [research 02](../research/02-hop-dac-loc-2026-11.md):
   - An toàn sinh học là ưu tiên 1: đề xuất NV17 vệ sinh–khử trùng bể (đóng vòng "chờ vệ sinh" → trống), NV18 truy vết và phong toả khi dương tính, NV19 ra vào khu an toàn sinh học; chưa viết AC vì cần SOP thật (Q1). (Đánh số lại so với research 02 vì NV16 dành cho lệnh sản xuất.) Phần khai báo của chúng (khu sạch–bẩn, khử trùng) đã nằm ở NV0d.
@@ -717,3 +718,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 22:00 - E5-06 importCertificate thêm replacesCertId (thay giấy cũ, AC-55/56); AC-1..54 không đổi -->
 <!-- re-verified: 2026-12-01 23:00 - E5-06 khai thay thế có dòng lỗi thì từ chối toàn bộ (AC-55/56 và Assumptions cập nhật); AC-1..54 không đổi -->
 <!-- re-verified: 2026-12-02 10:00 - chỉ đổi dữ liệu mẫu, test và ví dụ mã số trong comment certificates.ts sang số mẫu; hành vi, AC-1..58 không đổi; 50 test liên quan và tsc xanh -->
+<!-- re-verified: 2026-12-02 11:00 - auth.ts/catalog.ts: tên đăng nhập chuẩn hoá chữ thường, đăng nhập không phân biệt hoa thường (ADR 0004; ghi ở Assumptions); AC-1..58 không đổi, AC-8 (đăng nhập, quyền trại) giữ nguyên, tests/login-username.test.ts xanh -->

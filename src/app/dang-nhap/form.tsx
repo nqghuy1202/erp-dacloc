@@ -31,7 +31,7 @@ export function LoginForm({ labels }: { labels: Labels }) {
           {state.error ? <Banner status="error" title={state.error} collapsible={false} /> : null}
           <VStack gap={4}>
             <TextInput label={labels.empCode} htmlName="empCode" value={empCode} onChange={setEmpCode} size="lg" width="100%" controlClassName="min-h-12"
-              startIcon={UserRound} autoComplete="username" autoCapitalize="characters" hasAutoCorrect={false} hasSpellCheck={false}
+              startIcon={UserRound} autoComplete="username" autoCapitalize="none" hasAutoCorrect={false} hasSpellCheck={false}
               enterKeyHint="next" {...native("empCode")} />
             <TextInput label={labels.password} htmlName="password" type={reveal ? "text" : "password"} value={password} onChange={setPassword} size="lg" width="100%" controlClassName="min-h-12"
               startIcon={LockKeyhole} autoComplete="current-password" enterKeyHint="go" {...native("password")} />

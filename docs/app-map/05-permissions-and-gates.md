@@ -2,10 +2,10 @@
 
 > Load khi: đổi vai trò, phạm vi trại, cổng truy cập màn.
 covers: src/server/access.ts, src/server/declarations.ts, src/lib/session.ts, src/components/shell/nav.ts
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 ttl_days: 90
 
-Đăng nhập mã NV + mật khẩu (bcrypt), phiên JWT 12h cookie httpOnly. Sai 5 lần → khoá 5 phút (theo mã NV, bộ nhớ tiến trình — `// nợ: khoá chỉ trong 1 tiến trình, chuyển sang bảng DB khi chạy nhiều instance`).
+Đăng nhập mã NV + mật khẩu (bcrypt), phiên JWT 12h cookie httpOnly. Mã NV chuẩn hoá chữ thường, không phân biệt hoa thường khi đăng nhập (ADR 0004; tài khoản cũ lưu chữ hoa vẫn vào được). Sai 5 lần → khoá 5 phút (theo mã NV đã chuẩn hoá, bộ nhớ tiến trình — `// nợ: khoá chỉ trong 1 tiến trình, chuyển sang bảng DB khi chạy nhiều instance`).
 
 | Vai trò | Trang chính | Phạm vi trại | Ghi |
 |---|---|---|---|

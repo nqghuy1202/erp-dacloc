@@ -1,9 +1,9 @@
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/lib/db/types";
 import { farms, materials, tanks, userFarms, users, warehouses } from "@/lib/db/schema";
 import { assertRole } from "./access";
-import { hashPassword } from "./auth";
+import { hashPassword, normalizeEmpCode } from "./auth";
 import { fail } from "./errors";
 import { type Actor, ROLES } from "./types";
 
@@ -122,8 +122,9 @@ export const userInput = z.object({
 export async function createUser(db: DB, actor: Actor, input: z.input<typeof userInput>) {
   assertRole(actor, ["admin"]);
   const v = userInput.parse(input);
-  const empCode = v.empCode.toUpperCase();
-  const [dup] = await db.select().from(users).where(eq(users.empCode, empCode));
+  const empCode = normalizeEmpCode(v.empCode); // tên đăng nhập luôn lưu chữ thường (ADR 0004)
+  // nợ: unique của emp_code chỉ theo đúng chữ; trùng khác hoa/thường chỉ chặn ở đây (lower()), nâng cấp: unique index lower(emp_code) ở migration kế tiếp
+  const [dup] = await db.select().from(users).where(sql`lower(${users.empCode}) = ${empCode}`);
   if (dup) fail("duplicate_code", "Mã nhân viên đã tồn tại");
   return db.transaction(async (tx) => {
     const [u] = await tx.insert(users).values({ empCode, name: v.name, role: v.role, passwordHash: await hashPassword(v.password) }).returning();

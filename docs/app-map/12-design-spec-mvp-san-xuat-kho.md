@@ -1,7 +1,7 @@
 # 12 — Design-spec: MVP Sản xuất giống + Kho (Đắc Lộc)
 > Load khi: task chạm UI của sản xuất (trại/bể/lô/nhật ký), xét nghiệm, kho, tổng quan BGĐ, truy xuất QR, cài đặt danh mục.
 covers: src/app/(office), src/app/hien-truong, src/components, src/app/globals.css, themes/dacloc
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 ttl_days: 90
 
 > Oracle GIAO DIỆN. Oracle HÀNH VI là [11-ba-spec-mvp-san-xuat-kho.md](11-ba-spec-mvp-san-xuat-kho.md) — mọi màn dưới đây phục vụ một nghiệp vụ NV0–NV13 và phải làm được các AC tương ứng. Tham chiếu hình: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md) §4.
@@ -225,3 +225,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-01 17:30 - thêm trang Cơ sở dùng Table/Card/Empty/Sheet/ActionForm sẵn có theo GD-1..5 và ma trận trạng thái (trống, tải qua loading.tsx, lỗi qua error.tsx, chỉ xem); không dựng thành phần mới -->
 <!-- re-verified: 2026-12-01 22:30 - trang Cơ sở thêm khối giấy xác nhận (Table + Badge) và bảng bể theo trại (Card + Table, truncate cột dài, 48+ dòng cuộn theo trang) cùng Sheet nạp giấy; ma trận trạng thái: trống có hướng dẫn, chỉ xem không thấy thao tác nạp, đang nhập (nút isLoading), lỗi tại chỗ + bảng dòng lỗi; thẻ bể ở S2 và meta lô ở S3 thêm mã số nhận diện (token sẵn có); không dựng thành phần mới -->
 <!-- re-verified: 2026-12-01 19:00 - không đổi bố cục/component; thông báo mới dùng ActionForm (lỗi tại chỗ) và toast sẵn có, token màu sẵn có -->
+<!-- re-verified: 2026-12-02 11:00 - không đổi bố cục/component/token; ô mã NV ở đăng nhập và thêm người dùng chỉ đổi thuộc tính nhập liệu (autoCapitalize none, bỏ chữ hoa cưỡng bức, placeholder gợi ý) -->
