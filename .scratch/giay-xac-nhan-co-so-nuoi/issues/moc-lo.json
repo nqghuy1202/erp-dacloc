@@ -1,0 +1,38 @@
+{
+  "fullChecks": [
+    {
+      "seconds": 16,
+      "result": "xanh"
+    },
+    {
+      "seconds": 15,
+      "result": "xanh"
+    },
+    {
+      "seconds": 18,
+      "result": "xanh"
+    },
+    {
+      "seconds": 107,
+      "result": "xanh"
+    },
+    {
+      "seconds": 27,
+      "result": "xanh"
+    },
+    {
+      "seconds": 30,
+      "result": "xanh"
+    },
+    {
+      "seconds": 16,
+      "result": "xanh"
+    },
+    {
+      "seconds": 17,
+      "result": "xanh"
+    }
+  ],
+  "startedAt": 1796116908,
+  "finishedAt": 1796132545
+}
