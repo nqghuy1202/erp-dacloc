@@ -71,6 +71,18 @@ export async function listQuickLoginAccounts(db: DB, locale: Locale = "vi"): Pro
     .map(({ r, l }) => ({ id: r.id, empCode: r.empCode, name: r.name, position: l.position, department: l.department }));
 }
 
+/** Trạng thái đăng nhập nhanh cho trang đăng nhập: cờ + danh sách. Đọc cờ hoặc nạp danh sách lỗi (bảng cài đặt chưa có, truy vấn lỗi…)
+ *  thì trả cờ tắt + danh sách rỗng và ghi lỗi gốc ra log máy chủ một lần, để form mật khẩu luôn hiện. Không thử lại, không đặt hạn chờ. */
+export async function quickLoginPageState(db: DB, locale: Locale = "vi"): Promise<{ enabled: boolean; accounts: QuickLoginAccount[] }> {
+  try {
+    if (!(await isQuickLoginEnabled(db))) return { enabled: false, accounts: [] };
+    return { enabled: true, accounts: await listQuickLoginAccounts(db, locale) };
+  } catch (e) {
+    console.error("[dang-nhap] không nạp được trạng thái đăng nhập nhanh, ẩn nút", e);
+    return { enabled: false, accounts: [] };
+  }
+}
+
 /** Đăng nhập nhanh không mật khẩu. Kiểm lần lượt: công tắc bật → tài khoản tồn tại → đang hoạt động → không phải quản trị;
  *  sai bước nào cũng `forbidden` cùng một thông báo. Không đụng bộ đếm khoá đăng nhập sai (chỉ `login` quản bộ đếm). */
 export async function quickLoginUser(db: DB, userId: number): Promise<Actor> {

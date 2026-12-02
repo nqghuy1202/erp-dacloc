@@ -4,8 +4,7 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { BrandLogo, BrandWave } from "@/components/brand";
 import { db } from "@/lib/db/client";
 import { getActor, getT, homeFor } from "@/lib/session";
-import { listQuickLoginAccounts } from "@/server/auth";
-import { isQuickLoginEnabled } from "@/server/settings";
+import { quickLoginPageState } from "@/server/auth";
 import { LoginForm } from "./form";
 import { QuickLogin } from "./quick-login";
 
@@ -16,8 +15,8 @@ export default async function LoginPage() {
   if (actor) redirect(homeFor(actor));
   const { locale, t } = await getT();
   // Công tắc tắt → không có nút; bật mà chưa có tài khoản → nút có, hộp thoại nói chưa có tài khoản.
-  const quickEnabled = await isQuickLoginEnabled(db);
-  const accounts = quickEnabled ? await listQuickLoginAccounts(db, locale) : [];
+  // Lỗi đọc cờ/nạp danh sách đã được nuốt ở service (cờ tắt) → trang luôn có form mật khẩu.
+  const { enabled: quickEnabled, accounts } = await quickLoginPageState(db, locale);
   return (
     <main className="relative flex min-h-dvh flex-col items-center px-4 pb-12">
       <BrandWave className="pointer-events-none absolute inset-x-0 top-0 h-64 w-full" />

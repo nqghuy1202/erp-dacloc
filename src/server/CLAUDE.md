@@ -7,7 +7,7 @@ Hàm thuần nhận `db: DB` (postgres-js ở prod, PGlite ở test) + `actor: A
 | File | Việc | NV / AC |
 |---|---|---|
 | access.ts | loadActor, assertRole, assertFarm, assertCanLogTank (R1) | AC-8 |
-| auth.ts | bcrypt, phiên JWT HS256 cookie; `normalizeEmpCode` (tên đăng nhập chữ thường), `verifyLogin` không phân biệt hoa thường (ADR 0004); `listQuickLoginAccounts` (không quản trị, không khoá, không cột mật khẩu, rỗng khi công tắc tắt, xếp nhóm phòng ban → Khác → công nhân) và `quickLoginUser` (công tắc → tồn tại → hoạt động → không quản trị; mọi lỗi `forbidden` cùng `QUICK_LOGIN_DENIED`; ADR 0005) | AC-8 |
+| auth.ts | bcrypt, phiên JWT HS256 cookie; `normalizeEmpCode` (tên đăng nhập chữ thường), `verifyLogin` không phân biệt hoa thường (ADR 0004); `listQuickLoginAccounts` (không quản trị, không khoá, không cột mật khẩu, rỗng khi công tắc tắt, xếp nhóm phòng ban → Khác → công nhân) `quickLoginPageState` (cho trang đăng nhập: lỗi đọc cờ/nạp danh sách → cờ tắt + rỗng + log, ticket 04) và `quickLoginUser` (công tắc → tồn tại → hoạt động → không quản trị; mọi lỗi `forbidden` cùng `QUICK_LOGIN_DENIED`; ADR 0005) | AC-8 |
 | account-labels.ts | `deriveAccountLabels`: chức vụ + phòng ban suy từ tên đăng nhập theo bảng viết tắt ADR 0004 (`POSITION_CODES`, `DEPARTMENT_CODES` — nguồn duy nhất, nhãn vi/en; mã trại của công nhân/trưởng trại → "Sản xuất" + mã hoa; không khớp → nhãn vai trò, phòng ban trống) | Đăng nhập nhanh · ticket 02 |
 | alerts.ts | raiseAlert (dedupe + thông báo theo role×trại), ackAlert, runEscalation 2h | AC-9, AC-10 |
 | production.ts | bố mẹ, xét nghiệm, mẻ đẻ, mở lô, giai đoạn, thu hoạch QR, sự cố, truy xuất | NV1–NV7, NV13 · AC-2..5, 11..14 |
