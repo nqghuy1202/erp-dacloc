@@ -37,3 +37,7 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 <!-- re-verified: 2026-12-01 22:30 - thêm form Nạp giấy từ tệp (Sheet + useActionState giữ mở để hiện kết quả/dòng lỗi); cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->
 <!-- re-verified: 2026-12-01 19:00 - form Mở lô ương giữ nguyên trường; chỉ thêm lỗi sai đối tượng đăng ký (hiện tại chỗ qua ActionForm) và cảnh báo thiếu mã số trong toast thành công -->
 <!-- re-verified: 2026-12-02 12:00 - không thêm/sửa form nào; /xet-nghiem chỉ bỏ nền đỏ cả hàng của mẫu quá hạn (form Nhập kết quả, Chốt, Huỷ phiếu giữ nguyên) -->
+
+**Công tắc "Cho phép đăng nhập nhanh"** (`/cai-dat/nguoi-dung`, `QuickLoginSwitch` trong `forms.tsx`): mục riêng trên bảng người dùng, Astryx `Switch` với `changeAction` (lưu ngay, vòng quay trong lúc lưu). Thành công: toast "Đã bật/tắt đăng nhập nhanh" và trạng thái mới; lỗi: công tắc về trạng thái cũ, thông báo lỗi dưới công tắc + toast. Service `setQuickLoginEnabled`, action `setQuickLoginAction`; nhãn song ngữ khoá `quickLogin.*` trong `src/lib/i18n.ts`. Chỉ admin thấy (xem 05).
+
+<!-- re-verified: 2026-12-02 22:50 - thêm công tắc lưu ngay ở màn Người dùng & quyền; cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->

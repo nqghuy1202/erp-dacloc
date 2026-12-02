@@ -11,6 +11,7 @@ Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NN
 |---|---|---|
 | Danh mục | farms, tanks, species, stages, water_thresholds, materials, warehouses | stages mang lịch mẫu cho ăn/đo nước (NV15); `0003_loai_tom_hum_thuong_pham.sql` (E5-02, additive): enum `farm_kind` thêm `grow_out`, `species.catalog_code` (duy nhất, cho phép trống) + `scientific_name`; cách down ghi trong file |
 | Cơ sở & nhật ký | sites, audit_log | `0004_co_so_nhat_ky.sql` (E5-02, additive, bật RLS): `sites` (mã duy nhất, tên tổ chức, mã số DN, địa chỉ, điện thoại, email), `farms.site_id` cho phép trống (trại mẫu không bị ép gắn), `audit_log` chỉ thêm (ai, hành động, đối tượng, trước/sau jsonb, lúc nào) dùng chung cho mọi khai báo (ADR 0002); cách down ghi trong file |
+| Cài đặt hệ thống | system_settings | `0007_cai_dat_he_thong.sql` (đăng nhập nhanh ticket 01, additive YELLOW, bật RLS, không policy, không chèn dữ liệu): khoá (PK) – giá trị jsonb – người sửa – lúc sửa gần nhất; mỗi khoá một hàng; chưa có hàng `quick_login_enabled` = BẬT. Down: `DROP TABLE "system_settings"` (ghi trong file) |
 | Bể: số đo & địa chỉ | tanks | `0005_be_dien_tich_dia_chi.sql` (E5-02, additive): `volume_m3` hết NOT NULL, thêm `name_on_cert`, `area_m2`, `address`, `ident_code` (duy nhất khi có giá trị), `registered_species_id` (FK loài), `cert_id` (số nguyên trống; FK thêm ở 0006) và CHECK `tanks_measure_chk` (có thể tích hoặc diện tích); ba cột cuối chỉ ghi qua thao tác nạp giấy; cách down ghi trong file |
 | Giấy xác nhận | site_certificates | `0006_giay_xac_nhan_co_so_nuoi.sql` (E5-02, additive, bật RLS): `site_certificates` (FK `sites`, số giấy + cơ quan cấp duy nhất, lần cấp, ngày cấp kiểu date, trạng thái `active`/`superseded` mặc định `active` có CHECK, `replaces_cert_id` FK tự tham chiếu cho phép trống, người tạo, lúc tạo) và FK `tanks.cert_id` → giấy; chỉ ghi qua `importCertificate` (src/server/certificates.ts); cách down ghi trong file |
 | Người dùng | users, user_farms, tank_workers | quyền theo trại (R1), bể giao công nhân; enum `role` thêm `rnd`, `technical`, `biosecurity` ở `0002_roles_khai_bao.sql` (E5-01, additive; cách down ghi trong file) |
@@ -19,7 +20,7 @@ Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NN
 | Kho | stock_lots, stock_tx, receipts(+lines), requests(+lines), stock_counts(+lines) | tồn = Σ stock_tx; `stock_tx_ref` (ref_key, material) → tiêu hao idempotent |
 | Kế hoạch | plans, plan_lines, tasks | `tasks_auto_unique` (R12) |
 
-**RLS**: migration `0001_rls.sql` bật RLS cho 30 bảng (+ `sites`, `audit_log` bật ở 0004, `site_certificates` ở 0006), không policy → API REST anon/authenticated của Supabase không truy cập được. App truy cập bằng role chủ bảng từ server. Test `tests/smoke.test.ts` chặn bảng thiếu RLS.
+**RLS**: migration `0001_rls.sql` bật RLS cho 30 bảng (+ `sites`, `audit_log` bật ở 0004, `site_certificates` ở 0006, `system_settings` ở 0007), không policy → API REST anon/authenticated của Supabase không truy cập được. App truy cập bằng role chủ bảng từ server. Test `tests/smoke.test.ts` chặn bảng thiếu RLS.
 
 **Việc nền** (idempotent, gọi lặp an toàn):
 | Việc | Gọi bởi | Hàm |
@@ -36,3 +37,5 @@ Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NN
 <!-- re-verified: 2026-12-01 18:30 - 0005_be_dien_tich_dia_chi.sql khớp schema.ts (tanks: volume_m3 nullable, 6 cột mới, unique một phần ident_code, CHECK số đo); không thêm bảng mới nên RLS không đổi -->
 <!-- re-verified: 2026-12-01 20:30 - 0006_giay_xac_nhan_co_so_nuoi.sql khớp schema.ts (site_certificates, FK tanks.cert_id) và bật RLS bảng mới; smoke test chặn bảng thiếu RLS xanh -->
 <!-- re-verified: 2026-12-01 17:30 - 0004_co_so_nhat_ky.sql khớp schema.ts (sites, audit_log, farms.site_id nullable) và bật RLS cho 2 bảng mới; smoke test chặn bảng thiếu RLS xanh -->
+
+<!-- re-verified: 2026-12-02 22:50 - 0007_cai_dat_he_thong.sql khớp schema.ts (system_settings) và bật RLS; smoke test chặn bảng thiếu RLS xanh -->

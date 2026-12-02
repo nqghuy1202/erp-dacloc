@@ -418,6 +418,17 @@ export const auditLog = pgTable("audit_log", {
 }, (t) => [index("audit_log_entity_idx").on(t.entity, t.entityId)]);
 
 /**
+ * Cài đặt hệ thống dạng khoá–giá trị (đăng nhập nhanh, ticket 01): mỗi khoá một hàng; CHƯA có hàng = dùng mặc định của khoá đó.
+ * nợ: chỉ phục vụ một cờ boolean, chưa có khung cài đặt tổng quát; thêm khoá thứ hai thì tách kiểu giá trị theo khoá ở src/server/settings.ts.
+ */
+export const systemSettings = pgTable("system_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedBy: integer("updated_by").notNull().references(() => users.id),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+/**
  * Giấy xác nhận cơ sở nuôi (E5-02): gắn với cơ sở; các bể thuộc giấy qua tanks.cert_id.
  * status: active (hiệu lực, mặc định) | superseded (đã bị giấy khác thay — ticket 06 ghi, replaces_cert_id nằm ở giấy MỚI trỏ về giấy cũ).
  */
