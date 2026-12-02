@@ -7,7 +7,7 @@ ttl_days: 90
 
 | Route | Màn (design-spec 12) | Vai trò |
 |---|---|---|
-| /dang-nhap | Đăng nhập | công khai |
+| /dang-nhap | Đăng nhập (form tên đăng nhập + mật khẩu; khi công tắc đăng nhập nhanh bật có thêm nút phụ "Đăng nhập nhanh" mở hộp thoại danh sách tài khoản — ADR 0005; đã đăng nhập → trang chính vai trò) | công khai |
 | / | S1 Tổng quan | director, farm_lead, admin |
 | /san-xuat/ke-hoach | S17 Kế hoạch | farm_lead, director |
 | /san-xuat/trai, /san-xuat/trai/[farmId] | S2 Trại | farm_lead, director, lab |
@@ -42,6 +42,7 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 17:30 - thêm route /khai-bao/co-so và mục menu "Cơ sở" (nav.ts); Tổng quan khai báo trỏ tới trang; các route khác không đổi -->
 <!-- re-verified: 2026-12-01 22:30 - E5-02: /khai-bao/co-so thêm giấy xác nhận + bảng bể + nạp tệp; /san-xuat/trai/[farmId] và /san-xuat/lo/[id] hiện thêm mã số nhận diện của bể (khi có); không thêm route -->
 <!-- re-verified: 2026-12-01 19:00 - không thêm route; /san-xuat/me-de chỉ đổi thông báo của thao tác Mở lô (lỗi sai đối tượng đăng ký, cảnh báo thiếu mã số) -->
+<!-- re-verified: 2026-12-02 23:10 - không thêm route; /dang-nhap thêm nút phụ Đăng nhập nhanh (ADR 0005) -->
 <!-- re-verified: 2026-12-02 11:00 - không thêm route, không đổi điều hướng; /dang-nhap và /cai-dat/nguoi-dung chỉ đổi thuộc tính ô nhập mã NV (không tự viết hoa, gợi ý tp_rnd_01) và chuẩn hoá chữ thường ở đăng nhập (ADR 0004) -->
 <!-- re-verified: 2026-12-02 12:00 - không thêm route, không đổi điều hướng; /xet-nghiem chỉ bỏ nền đỏ cả hàng của mẫu quá hạn -->
 <!-- re-verified: 2026-12-02 22:55 - đối chiếu tickets 01 đăng nhập nhanh: không thêm route, không đổi điều hướng; /cai-dat/nguoi-dung vẫn chỉ admin (chỉ thêm mục công tắc trong trang) -->

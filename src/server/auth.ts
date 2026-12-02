@@ -1,8 +1,14 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
-import { sql } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import type { DB } from "@/lib/db/types";
+import type { Locale } from "@/lib/i18n";
 import { users } from "@/lib/db/schema";
+import { deriveAccountLabels } from "./account-labels";
+import { loadActor } from "./access";
+import { fail } from "./errors";
+import { isQuickLoginEnabled } from "./settings";
+import type { Actor } from "./types";
 
 export const SESSION_COOKIE = "dl_session";
 const MAX_AGE = 60 * 60 * 12; // 12 giờ
@@ -43,3 +49,35 @@ export async function readSession(token: string | undefined): Promise<number | n
 }
 
 export const SESSION_MAX_AGE = MAX_AGE;
+
+/** Một thông báo cho mọi lý do từ chối đăng nhập nhanh — không lộ tài khoản có tồn tại, bị khoá hay là quản trị. */
+export const QUICK_LOGIN_DENIED = "Không đăng nhập nhanh được tài khoản này";
+
+export type QuickLoginAccount = { id: number; empCode: string; name: string; position: string; department: string };
+
+/** Danh sách cho hộp thoại đăng nhập nhanh: tài khoản đang hoạt động, không phải quản trị; rỗng khi công tắc tắt. Không bao giờ chọn cột mật khẩu.
+ *  Thứ tự: nhóm phòng ban theo bảng ADR 0004, "Khác" kế cuối, công nhân cuối cùng; trong nhóm theo tên đăng nhập. */
+export async function listQuickLoginAccounts(db: DB, locale: Locale = "vi"): Promise<QuickLoginAccount[]> {
+  if (!(await isQuickLoginEnabled(db))) return [];
+  const rows = await db.select({ id: users.id, empCode: users.empCode, name: users.name, role: users.role })
+    .from(users).where(and(eq(users.active, true), ne(users.role, "admin")));
+  return rows
+    .map((r) => ({ r, l: deriveAccountLabels(r.empCode, r.role, locale) }))
+    .sort((a, b) =>
+      Number(a.r.role === "worker") - Number(b.r.role === "worker")
+      || a.l.groupRank - b.l.groupRank
+      || a.l.department.localeCompare(b.l.department, "vi")
+      || a.r.empCode.toLowerCase().localeCompare(b.r.empCode.toLowerCase()))
+    .map(({ r, l }) => ({ id: r.id, empCode: r.empCode, name: r.name, position: l.position, department: l.department }));
+}
+
+/** Đăng nhập nhanh không mật khẩu. Kiểm lần lượt: công tắc bật → tài khoản tồn tại → đang hoạt động → không phải quản trị;
+ *  sai bước nào cũng `forbidden` cùng một thông báo. Không đụng bộ đếm khoá đăng nhập sai (chỉ `login` quản bộ đếm). */
+export async function quickLoginUser(db: DB, userId: number): Promise<Actor> {
+  if (!(await isQuickLoginEnabled(db))) fail("forbidden", QUICK_LOGIN_DENIED);
+  const [u] = Number.isSafeInteger(userId) ? await db.select({ id: users.id, role: users.role, active: users.active }).from(users).where(eq(users.id, userId)) : [];
+  if (!u || !u.active || u.role === "admin") fail("forbidden", QUICK_LOGIN_DENIED);
+  const actor = await loadActor(db, userId);
+  if (!actor) fail("forbidden", QUICK_LOGIN_DENIED);
+  return actor!;
+}

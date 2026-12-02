@@ -40,4 +40,12 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 
 **Công tắc "Cho phép đăng nhập nhanh"** (`/cai-dat/nguoi-dung`, `QuickLoginSwitch` trong `forms.tsx`): mục riêng trên bảng người dùng, Astryx `Switch` với `changeAction` (lưu ngay, vòng quay trong lúc lưu). Thành công: toast "Đã bật/tắt đăng nhập nhanh" và trạng thái mới; lỗi: công tắc về trạng thái cũ, thông báo lỗi dưới công tắc + toast. Service `setQuickLoginEnabled`, action `setQuickLoginAction`; nhãn song ngữ khoá `quickLogin.*` trong `src/lib/i18n.ts`. Chỉ admin thấy (xem 05).
 
+**Hộp thoại "Đăng nhập nhanh"** (`/dang-nhap`, `dang-nhap/quick-login.tsx`, ticket 02, ADR 0005): nút phụ cao ≥ 48px dưới thẻ form, chỉ có khi công tắc bật (page đọc `isQuickLoginEnabled`). Bấm mở Astryx `Dialog` (tiêu đề + nút đóng đứng yên, chỉ phần thân cuộn, tối đa 85% chiều cao, nền/Esc/nút đóng đóng được) liệt kê `listQuickLoginAccounts`: `List` theo phòng ban (tiêu đề nhóm = tên phòng ban, "Khác" cho tên không theo quy ước), mỗi `ListItem` dòng chính họ tên, dòng phụ "chức vụ · tên đăng nhập", không bọc thẻ từng tài khoản. Mỗi hàng điền `userId` rồi gửi form tới `quickLogin` (action → `quickLoginUser` → `setSessionCookie` → chuyển tới trang chính vai trò). Trạng thái: công tắc tắt = không có nút · danh sách rỗng = hộp thoại ghi "Chưa có tài khoản để đăng nhập nhanh" · đang gửi = hàng bấm hiện vòng quay, các hàng khác vô hiệu, không đóng được · lỗi = Banner trong hộp thoại, hộp thoại giữ mở · chế độ tối theo token · bàn phím: Tab qua nút và hàng, Enter chọn, Esc đóng, vòng focus của Astryx giữ nguyên. Nhãn song ngữ khoá `quickLogin.*` trong `src/lib/i18n.ts`. Form tên đăng nhập + mật khẩu không đổi. Test: `tests/quick-login.test.ts`, `e2e/quick-login.spec.ts`.
+
+## Assumptions (ticket 02)
+- Hàng gửi form bằng `requestSubmit` từ `onClick` của `ListItem` (ListItem của Astryx không có `type="submit"`), nên cần JS; trang đăng nhập đã là client form nên chấp nhận.
+- Nhãn vai trò dự phòng cho tên không theo quy ước dùng `ROLE_LABEL` (chỉ tiếng Việt) cả ở giao diện tiếng Anh; chưa có bản tiếng Anh của nhãn vai trò.
+- Một phòng ban có cả công nhân và người không phải công nhân sẽ hiện hai nhóm cùng tên (công nhân luôn nằm cuối cùng theo yêu cầu).
+
 <!-- re-verified: 2026-12-02 22:50 - thêm công tắc lưu ngay ở màn Người dùng & quyền; cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->
+<!-- re-verified: 2026-12-02 23:10 - thêm hộp thoại Đăng nhập nhanh (Astryx Dialog + List) ở /dang-nhap; form đăng nhập thường, Sheet/ActionForm/ConfirmSubmit không đổi -->
