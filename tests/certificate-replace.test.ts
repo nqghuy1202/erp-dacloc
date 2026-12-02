@@ -21,10 +21,10 @@ type W = Awaited<ReturnType<typeof lean>>;
 const ISSUER = "Chi cục Thuỷ sản Khánh Hoà";
 const HA = (siteId: number) => ({ siteId, certNo: "GXN-A", issueNo: 1, issuedOn: "2026-01-10", issuer: ISSUER });
 const HB = (siteId: number, replacesCertId?: number) => ({ siteId, certNo: "GXN-B", issueNo: 1, issuedOn: "2026-11-20", issuer: ISSUER, replacesCertId });
-const ID1 = "66-22057-000001-2-II17-001";
-const ID2 = "66-22057-000001-2-II17-002";
-const ID3 = "66-22057-000001-2-II23-001";
-const ID4 = "66-22057-000001-2-II17-003";
+const ID1 = "99-99999-999999-9-II17-001";
+const ID2 = "99-99999-999999-9-II17-002";
+const ID3 = "99-99999-999999-9-II23-001";
+const ID4 = "99-99999-999999-9-II17-003";
 const ROWS_A: CertTankRow[] = [
   { farmName: "Trại 1", tankName: "Bể 1 – Trại 1", identCode: ID1, areaM2: 12, address: "Ấp 1" },
   { farmName: "Trại 1", tankName: "Bể 2 – Trại 1", identCode: ID2, areaM2: 30, address: "Ấp 1" },
@@ -119,7 +119,7 @@ describe("E5-06 giấy mới thay thế giấy cũ", () => {
   it("quy tắc áp cho mọi lý do lỗi: bad_ident_format và unknown_species_code cũng từ chối toàn bộ", async () => {
     const w = await withA();
     const before = await snapshot(w);
-    for (const [row, reason] of [[{ ...ROWS_B[2], identCode: "66-22057-000001-2-II17" }, "bad_ident_format"], [{ ...ROWS_B[2], identCode: "66-22057-000001-2-II99-003" }, "unknown_species_code"]] as const) {
+    for (const [row, reason] of [[{ ...ROWS_B[2], identCode: "99-99999-999999-9-II17" }, "bad_ident_format"], [{ ...ROWS_B[2], identCode: "99-99999-999999-9-II99-003" }, "unknown_species_code"]] as const) {
       const r = await importCertificate(w.db, w.admin, HB(w.site.id, w.a), [ROWS_B[0], ROWS_B[1], row]);
       expect(r).toMatchObject({ saved: 0, certId: null });
       expect(r.errors.map((e) => [e.row, e.reason])).toEqual([[3, reason]]);
@@ -138,7 +138,7 @@ describe("E5-06 giấy mới thay thế giấy cũ", () => {
   it("khai thay giấy không tồn tại, thuộc cơ sở khác hoặc đã bị thay thế: bị từ chối, dữ liệu y nguyên", async () => {
     const w = await withA();
     const other = await importCertificate(w.db, w.admin, { siteId: w.site2.id, certNo: "GXN-O", issueNo: 1, issuedOn: "2026-01-10", issuer: ISSUER }, [
-      { farmName: "Trại 9", tankName: "Bể 1 – Trại 9", identCode: "66-22057-000009-2-II17-001", areaM2: 5 },
+      { farmName: "Trại 9", tankName: "Bể 1 – Trại 9", identCode: "99-99999-000009-9-II17-001", areaM2: 5 },
     ]);
     const before = await snapshot(w);
     expect(await codeOf(importCertificate(w.db, w.admin, HB(w.site.id, 9999), ROWS_B))).toBe("not_found");
@@ -180,7 +180,7 @@ describe("E5-06 giấy mới thay thế giấy cũ", () => {
     const w = await withA();
     const before = await snapshot(w);
     await w.db.insert(warehouses).values({ code: "K-T3", name: "Kho có sẵn" });
-    const rows = [...ROWS_B, { farmName: "Trại 3", tankName: "Bể 1 – Trại 3", identCode: "66-22057-000001-2-II17-005", areaM2: 8 }];
+    const rows = [...ROWS_B, { farmName: "Trại 3", tankName: "Bể 1 – Trại 3", identCode: "99-99999-999999-9-II17-005", areaM2: 8 }];
     const preSnap = await snapshot(w);
     await expect(importCertificate(w.db, w.admin, HB(w.site.id, w.a), rows)).rejects.toThrow();
     expect(await snapshot(w)).toEqual(preSnap);

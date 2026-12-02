@@ -20,9 +20,9 @@ async function lean() {
 }
 const HEADER = (siteId: number, certNo = "GXN-001") => ({ siteId, certNo, issueNo: 1, issuedOn: "2026-11-20", issuer: "Chi cục Thuỷ sản Khánh Hoà" });
 const ROWS: CertTankRow[] = [
-  { farmName: "Trại 1", tankName: "Bể 1 – Trại 1", identCode: "66-22057-000001-2-II17-001", areaM2: "12,25", address: "Ấp 1, Cam Lâm" },
-  { farmName: "Trại 1", tankName: "Bể 2 – Trại 1", identCode: "66-22057-000001-2-II17-002", areaM2: 30, address: "Ấp 1, Cam Lâm" },
-  { farmName: "Trại 2", tankName: "Bể 1 – Trại 2", identCode: "66-22057-000001-2-II23-001", areaM2: 45.5, address: null },
+  { farmName: "Trại 1", tankName: "Bể 1 – Trại 1", identCode: "99-99999-999999-9-II17-001", areaM2: "12,25", address: "Ấp 1, Cam Lâm" },
+  { farmName: "Trại 1", tankName: "Bể 2 – Trại 1", identCode: "99-99999-999999-9-II17-002", areaM2: 30, address: "Ấp 1, Cam Lâm" },
+  { farmName: "Trại 2", tankName: "Bể 1 – Trại 2", identCode: "99-99999-999999-9-II23-001", areaM2: 45.5, address: null },
 ];
 
 describe("E5-02 truy vấn đọc cho trang Cơ sở (AC-57)", () => {
@@ -34,7 +34,7 @@ describe("E5-02 truy vấn đọc cho trang Cơ sở (AC-57)", () => {
     expect(v.certs[0]).toMatchObject({ certNo: "GXN-001", issueNo: 1, issuedOn: "2026-11-20", status: "active" });
     expect(v.farms.map((f) => [f.farmCode, f.tankCount, f.totalAreaM2])).toEqual([["T1", 2, 42.25], ["T2", 1, 45.5]]);
     const t1 = v.farms[0].tanks;
-    expect(t1.map((t) => t.identCode)).toEqual(["66-22057-000001-2-II17-001", "66-22057-000001-2-II17-002"]);
+    expect(t1.map((t) => t.identCode)).toEqual(["99-99999-999999-9-II17-001", "99-99999-999999-9-II17-002"]);
     expect(t1[0]).toMatchObject({ nameOnCert: "Bể 1 – Trại 1", areaM2: 12.25, address: "Ấp 1, Cam Lâm" });
     expect(t1[0].registeredSpeciesNameVi).toBeTruthy();
     expect(t1[0].registeredSpeciesNameEn).toBeTruthy();
@@ -47,7 +47,7 @@ describe("E5-02 truy vấn đọc cho trang Cơ sở (AC-57)", () => {
     await importCertificate(w.db, w.admin, HEADER(w.site.id, "GXN-OLD"), ROWS);
     const [old] = await w.db.select().from(siteCertificates);
     await importCertificate(w.db, w.admin, HEADER(w.site.id, "GXN-NEW"), [
-      { farmName: "Trại 9", tankName: "Bể 1 – Trại 9", identCode: "66-22057-000009-2-II17-001", areaM2: 10 },
+      { farmName: "Trại 9", tankName: "Bể 1 – Trại 9", identCode: "99-99999-000009-9-II17-001", areaM2: 10 },
     ]);
     // dựng "bị thay thế" trực tiếp (ticket 06 chưa có trong nhánh này)
     await w.db.update(siteCertificates).set({ status: "superseded" }).where(eq(siteCertificates.id, old.id));
@@ -67,7 +67,7 @@ describe("E5-02 truy vấn đọc cho trang Cơ sở (AC-57)", () => {
     expect((await certificateViews(w.db)).size).toBe(0);
     await importCertificate(w.db, w.admin, HEADER(w.site.id), ROWS);
     await importCertificate(w.db, w.admin, HEADER(w.site2.id, "GXN-002"), [
-      { farmName: "Trại 7", tankName: "Bể 1", identCode: "66-22057-000007-2-II17-001", areaM2: 5 },
+      { farmName: "Trại 7", tankName: "Bể 1", identCode: "99-99999-000007-9-II17-001", areaM2: 5 },
     ]);
     const all = await certificateViews(w.db);
     expect([...all.keys()].sort()).toEqual([w.site.id, w.site2.id].sort());
@@ -107,25 +107,25 @@ describe("E5-02 lý do lỗi bằng lời (AC-58)", () => {
 describe("E5-02 phân tích tệp CSV nạp giấy (AC-58)", () => {
   const CSV = [
     "farmName,tankName,identCode,areaM2,address",
-    'Trại 1,Bể 1 – Trại 1,66-22057-000001-2-II17-001,"12,25","Ấp 1, Cam Lâm"',
-    "Trại 1,Bể 2 – Trại 1,66-22057-000001-2-II17-002,30,",
-    "Trại 2,Bể 1 – Trại 2,66-22057-000001-2-II23-001,45.5,Ấp 2",
+    'Trại 1,Bể 1 – Trại 1,99-99999-999999-9-II17-001,"12,25","Ấp 1, Cam Lâm"',
+    "Trại 1,Bể 2 – Trại 1,99-99999-999999-9-II17-002,30,",
+    "Trại 2,Bể 1 – Trại 2,99-99999-999999-9-II23-001,45.5,Ấp 2",
   ].join("\n");
 
   it("tệp đúng cột → đúng số dòng và giá trị (kể cả diện tích dấu phẩy, BOM, CRLF, thứ tự cột tuỳ ý)", () => {
     const rows = parseCertificateCsv(CSV);
     expect(rows).toHaveLength(3);
-    expect(rows[0]).toEqual({ farmName: "Trại 1", tankName: "Bể 1 – Trại 1", identCode: "66-22057-000001-2-II17-001", areaM2: "12,25", address: "Ấp 1, Cam Lâm" });
+    expect(rows[0]).toEqual({ farmName: "Trại 1", tankName: "Bể 1 – Trại 1", identCode: "99-99999-999999-9-II17-001", areaM2: "12,25", address: "Ấp 1, Cam Lâm" });
     expect(rows[1].areaM2).toBe("30");
     expect(rows[2]).toMatchObject({ areaM2: "45.5", address: "Ấp 2" });
     const bom = parseCertificateCsv(`﻿${CSV.replace(/\n/g, "\r\n")}`);
     expect(bom).toEqual(rows);
-    const shuffled = parseCertificateCsv("AREAM2,identCode,tankName,FarmName\n7,66-22057-000001-2-II17-009,Bể 9,Trại 1\n");
-    expect(shuffled).toEqual([{ farmName: "Trại 1", tankName: "Bể 9", identCode: "66-22057-000001-2-II17-009", areaM2: "7", address: "" }]);
+    const shuffled = parseCertificateCsv("AREAM2,identCode,tankName,FarmName\n7,99-99999-999999-9-II17-009,Bể 9,Trại 1\n");
+    expect(shuffled).toEqual([{ farmName: "Trại 1", tankName: "Bể 9", identCode: "99-99999-999999-9-II17-009", areaM2: "7", address: "" }]);
   });
 
   it("cột address tuỳ chọn: thiếu cột vẫn đọc được", () => {
-    const rows = parseCertificateCsv("farmName,tankName,identCode,areaM2\nTrại 1,Bể 1,66-22057-000001-2-II17-001,5\n");
+    const rows = parseCertificateCsv("farmName,tankName,identCode,areaM2\nTrại 1,Bể 1,99-99999-999999-9-II17-001,5\n");
     expect(rows[0].address).toBe("");
   });
 
@@ -143,10 +143,10 @@ describe("E5-02 phân tích tệp CSV nạp giấy (AC-58)", () => {
     const w = await lean();
     const r = await importCertificate(w.db, w.admin, HEADER(w.site.id), parseCertificateCsv(CSV));
     expect(r).toMatchObject({ saved: 3, errors: [] });
-    const t = (await w.db.select().from(tanks)).find((x) => x.identCode === "66-22057-000001-2-II17-001")!;
+    const t = (await w.db.select().from(tanks)).find((x) => x.identCode === "99-99999-999999-9-II17-001")!;
     expect(t.areaM2).toBe(12.25);
     expect(t.address).toBe("Ấp 1, Cam Lâm");
-    expect((await w.db.select().from(tanks)).find((x) => x.identCode === "66-22057-000001-2-II17-002")!.address).toBeNull();
+    expect((await w.db.select().from(tanks)).find((x) => x.identCode === "99-99999-999999-9-II17-002")!.address).toBeNull();
   });
 
   it("tệp mẫu public/mau-nap-giay.csv đọc được và nạp không lỗi dòng nào", async () => {
@@ -162,7 +162,7 @@ describe("E5-02 phân tích tệp CSV nạp giấy (AC-58)", () => {
 
   it("bảng dài 60 dòng: truy vấn trả đủ, tổng đúng", async () => {
     const w = await lean();
-    const rows = Array.from({ length: 60 }, (_, i) => `Trại 1,Bể ${i + 1} – Trại 1,66-22057-000001-2-II17-${String(i + 1).padStart(3, "0")},2`);
+    const rows = Array.from({ length: 60 }, (_, i) => `Trại 1,Bể ${i + 1} – Trại 1,99-99999-999999-9-II17-${String(i + 1).padStart(3, "0")},2`);
     await importCertificate(w.db, w.admin, HEADER(w.site.id), parseCertificateCsv(`farmName,tankName,identCode,areaM2\n${rows.join("\n")}`));
     const v = await certificateView(w.db, w.site.id);
     expect(v.farms).toHaveLength(1);

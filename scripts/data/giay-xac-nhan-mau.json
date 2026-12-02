@@ -1,0 +1,28 @@
+{
+  "site": {
+    "code": "DACLOC",
+    "orgName": "Công ty TNHH Thủy sản Đắc Lộc",
+    "businessId": "4400385898",
+    "address": "34 Nguyễn Đình Chiểu, Phường Tuy Hòa, tỉnh Đắk Lắk",
+    "phone": "02573 841 675",
+    "email": "dacloc@thuysandacloc.vn"
+  },
+  "certificate": {
+    "certNo": "MẪU-001/2026",
+    "issueNo": 1,
+    "issuedOn": "2026-01-15",
+    "issuer": "Cơ quan cấp (mẫu)"
+  },
+  "rows": [
+    { "farmName": "Trại mẫu 1", "tankName": "Bể 1 – Trại mẫu 1", "identCode": "99-99999-999999-9-II17-001", "areaM2": 10, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 1", "tankName": "Bể 2 – Trại mẫu 1", "identCode": "99-99999-999999-9-II17-002", "areaM2": 10, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 1", "tankName": "Bể 3 – Trại mẫu 1", "identCode": "99-99999-999999-9-II23-003", "areaM2": 15.5, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 1", "tankName": "Bể 4 – Trại mẫu 1", "identCode": "99-99999-999999-9-II23-004", "areaM2": 15.5, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 2", "tankName": "Bể 1 – Trại mẫu 2", "identCode": "99-99999-999999-9-II17-005", "areaM2": 25, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 2", "tankName": "Bể 2 – Trại mẫu 2", "identCode": "99-99999-999999-9-II17-006", "areaM2": 25, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 2", "tankName": "Bể 3 – Trại mẫu 2", "identCode": "99-99999-999999-9-II23-007", "areaM2": 30.5, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 3", "tankName": "Bể 1 – Trại mẫu 3", "identCode": "99-99999-999999-9-II23-008", "areaM2": 40, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 3", "tankName": "Bể 2 – Trại mẫu 3", "identCode": "99-99999-999999-9-II23-009", "areaM2": 40, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" },
+    { "farmName": "Trại mẫu 3", "tankName": "Bể 3 – Trại mẫu 3", "identCode": "99-99999-999999-9-II23-010", "areaM2": 60, "address": "Địa chỉ mẫu, xã Mẫu, tỉnh Mẫu" }
+  ]
+}

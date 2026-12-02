@@ -2,7 +2,7 @@
 
 > Load khi: task chạm hành vi / nghiệp vụ / flow / acceptance của sản xuất giống (bố mẹ → PL), nhật ký bể, xét nghiệm, lô thành phẩm, truy xuất QR, kho vật tư.
 covers: src/server, src/app/(office), src/app/hien-truong, src/app/api
-last_verified: 2026-12-01
+last_verified: 2026-12-02
 ttl_days: 90
 
 > **Mục đích**: oracle HÀNH VI cho MVP — USER nào làm nghiệp vụ gì, flow vào/ra sao, đúng-sai đo bằng AC nào. KHÔNG mô tả giao diện (việc của design-spec). Nguồn bối cảnh: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md).
@@ -716,3 +716,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 19:00 - E5-02 openLot thêm chặn species_mismatch và cảnh báo ident_code_missing (đã ghi ở mục E5-02 Mở lô); AC-1..24 giữ nguyên, test cũ xanh -->
 <!-- re-verified: 2026-12-01 22:00 - E5-06 importCertificate thêm replacesCertId (thay giấy cũ, AC-55/56); AC-1..54 không đổi -->
 <!-- re-verified: 2026-12-01 23:00 - E5-06 khai thay thế có dòng lỗi thì từ chối toàn bộ (AC-55/56 và Assumptions cập nhật); AC-1..54 không đổi -->
+<!-- re-verified: 2026-12-02 10:00 - chỉ đổi dữ liệu mẫu, test và ví dụ mã số trong comment certificates.ts sang số mẫu; hành vi, AC-1..58 không đổi; 50 test liên quan và tsc xanh -->

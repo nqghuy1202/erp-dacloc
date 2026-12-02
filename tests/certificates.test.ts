@@ -21,9 +21,9 @@ type Lean = Awaited<ReturnType<typeof lean>>;
 
 const HEADER = (siteId: number) => ({ siteId, certNo: "GXN-001", issueNo: 1, issuedOn: "2026-11-20", issuer: "Chi cục Thuỷ sản Khánh Hoà" });
 const ROWS: CertTankRow[] = [
-  { farmName: "Trại 1", tankName: "Bể 1 – Trại 1", identCode: "66-22057-000001-2-II17-001", areaM2: "12,25", address: "Ấp 1, Cam Lâm" },
-  { farmName: "Trại 1", tankName: "Bể 2 – Trại 1", identCode: "66-22057-000001-2-II17-002", areaM2: 30, address: "Ấp 1, Cam Lâm" },
-  { farmName: "Trại 2", tankName: "Bể 1 – Trại 2", identCode: "66-22057-000001-2-II23-001", areaM2: 45.5, address: "Ấp 2, Cam Lâm" },
+  { farmName: "Trại 1", tankName: "Bể 1 – Trại 1", identCode: "99-99999-999999-9-II17-001", areaM2: "12,25", address: "Ấp 1, Cam Lâm" },
+  { farmName: "Trại 1", tankName: "Bể 2 – Trại 1", identCode: "99-99999-999999-9-II17-002", areaM2: 30, address: "Ấp 1, Cam Lâm" },
+  { farmName: "Trại 2", tankName: "Bể 1 – Trại 2", identCode: "99-99999-999999-9-II23-001", areaM2: 45.5, address: "Ấp 2, Cam Lâm" },
 ];
 const codeOf = async (p: Promise<unknown>) => { try { await p; return "ok"; } catch (e) { return (e as { code?: string }).code; } };
 const counts = async (w: Lean) => ({
@@ -81,13 +81,13 @@ describe("E5-02 nạp Giấy xác nhận + danh sách bể", () => {
     const w = await lean();
     const rows: CertTankRow[] = [
       { ...ROWS[0] },                                                                        // 1 ok
-      { ...ROWS[1], identCode: "66-22057-000001-2-II17" },                                   // 2 sai định dạng
+      { ...ROWS[1], identCode: "99-99999-999999-9-II17" },                                   // 2 sai định dạng
       { ...ROWS[1], tankName: "Bể 3 – Trại 1", identCode: ROWS[0].identCode },               // 3 trùng trong tệp
-      { ...ROWS[1], tankName: "Bể 4 – Trại 1", identCode: "66-22057-000001-2-II99-004" },    // 4 mã đối tượng không có trong danh mục
-      { ...ROWS[1], tankName: "Bể 5 – Trại 1", identCode: "66-22057-000001-2-II17-005", areaM2: "" }, // 5 thiếu diện tích
-      { ...ROWS[1], tankName: "Bể 6 – Trại 1", identCode: "66-22057-000001-2-II17-006", areaM2: "-3" }, // 6 diện tích sai
-      { ...ROWS[1], farmName: "  ", identCode: "66-22057-000001-2-II17-007" },               // 7 thiếu tên trại
-      { ...ROWS[1], tankName: "", identCode: "66-22057-000001-2-II17-008" },                 // 8 thiếu tên bể
+      { ...ROWS[1], tankName: "Bể 4 – Trại 1", identCode: "99-99999-999999-9-II99-004" },    // 4 mã đối tượng không có trong danh mục
+      { ...ROWS[1], tankName: "Bể 5 – Trại 1", identCode: "99-99999-999999-9-II17-005", areaM2: "" }, // 5 thiếu diện tích
+      { ...ROWS[1], tankName: "Bể 6 – Trại 1", identCode: "99-99999-999999-9-II17-006", areaM2: "-3" }, // 6 diện tích sai
+      { ...ROWS[1], farmName: "  ", identCode: "99-99999-999999-9-II17-007" },               // 7 thiếu tên trại
+      { ...ROWS[1], tankName: "", identCode: "99-99999-999999-9-II17-008" },                 // 8 thiếu tên bể
       { ...ROWS[2] },                                                                        // 9 ok
     ];
     const r = await importCertificate(w.db, w.admin, HEADER(w.site.id), rows);
@@ -101,7 +101,7 @@ describe("E5-02 nạp Giấy xác nhận + danh sách bể", () => {
 
   it("mã số chặt chẽ: chuỗi tuỳ ý, thiếu/dư đoạn, chữ thường vẫn nhận (chuẩn hoá hoa)", async () => {
     const w = await lean();
-    const bad = ["abc", "66-22057-000001-2-II17-0001", "66-22057-000001-22-II17-001", "66-22057-000001-2-17-001", "66-22057-000001-2-II17-001-9", "66_22057_000001_2_II17_001"];
+    const bad = ["abc", "99-99999-999999-9-II17-0001", "99-99999-999999-92-II17-001", "99-99999-999999-9-17-001", "99-99999-999999-9-II17-001-9", "99_99999_999999_9_II17_001"];
     const r = await importCertificate(w.db, w.admin, HEADER(w.site.id), [
       ...bad.map((identCode, i) => ({ ...ROWS[0], tankName: `Bể ${i + 1}`, identCode })),
       { ...ROWS[0], identCode: ROWS[0].identCode.toLowerCase() },
@@ -134,7 +134,7 @@ describe("E5-02 nạp Giấy xác nhận + danh sách bể", () => {
     const w = await lean();
     await importCertificate(w.db, w.admin, HEADER(w.site.id), ROWS);
     const h2 = { ...HEADER(w.site.id), certNo: "GXN-002" };
-    const r = await importCertificate(w.db, w.admin, h2, [ROWS[0], { ...ROWS[0], tankName: "Bể 9 – Trại 1", identCode: "66-22057-000001-2-II17-009" }]);
+    const r = await importCertificate(w.db, w.admin, h2, [ROWS[0], { ...ROWS[0], tankName: "Bể 9 – Trại 1", identCode: "99-99999-999999-9-II17-009" }]);
     expect(r.errors).toEqual([{ row: 1, ident: ROWS[0].identCode, reason: "ident_taken" }]);
     expect(r.saved).toBe(1);
     expect(await codeOf(importCertificate(w.db, w.admin, HEADER(w.site2.id), ROWS))).toBe("duplicate_code");
@@ -173,8 +173,8 @@ describe("E5-02 nạp Giấy xác nhận + danh sách bể", () => {
     const w = await lean();
     const rows: CertTankRow[] = [
       { ...ROWS[0], farmName: "Trại An", tankName: "Bể 1 – Trại An" },                                                  // 1 ok
-      { ...ROWS[1], farmName: "Trại Ánh", tankName: "Bể 1 – Trại Ánh", identCode: "66-22057-000001-2-II17-002" },       // 2 cùng mã TA, tên khác
-      { ...ROWS[1], farmName: "  trại   an ", tankName: "Bể 2 – Trại An", identCode: "66-22057-000001-2-II17-003" },    // 3 cùng tên (chuẩn hoá) → ok
+      { ...ROWS[1], farmName: "Trại Ánh", tankName: "Bể 1 – Trại Ánh", identCode: "99-99999-999999-9-II17-002" },       // 2 cùng mã TA, tên khác
+      { ...ROWS[1], farmName: "  trại   an ", tankName: "Bể 2 – Trại An", identCode: "99-99999-999999-9-II17-003" },    // 3 cùng tên (chuẩn hoá) → ok
       { ...ROWS[2] },                                                                                                    // 4 ok
     ];
     const r = await importCertificate(w.db, w.admin, HEADER(w.site.id), rows);

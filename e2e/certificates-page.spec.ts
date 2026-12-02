@@ -5,7 +5,7 @@ import { login } from "./helpers";
 
 const CSV = [
   "farmName,tankName,identCode,areaM2,address",
-  'Trại E2E,Bể 1 – Trại E2E,66-22057-000099-2-II17-001,"12,25","Ấp 1"',
+  'Trại E2E,Bể 1 – Trại E2E,99-99999-000099-9-II17-001,"12,25","Ấp 1"',
   "Trại E2E,Bể 2 – Trại E2E,not-a-code,30,",
 ].join("\n");
 
@@ -27,7 +27,7 @@ test("admin nạp giấy từ tệp: thấy số dòng đã lưu, dòng lỗi b�
   await expect(page.getByRole("status")).toContainText("1 dòng đã lưu, 1 dòng lỗi");
   await expect(page.getByRole("status")).toContainText("Mã số nhận diện không đúng mẫu");
   await expect(page.locator(`tr[data-cert="${certNo}"]`)).toContainText("Hiệu lực");
-  await expect(page.locator('tr[data-tank-ident="66-22057-000099-2-II17-001"]')).toContainText("12,25 m²");
+  await expect(page.locator('tr[data-tank-ident="99-99999-000099-9-II17-001"]')).toContainText("12,25 m²");
 });
 
 test("BGĐ chỉ xem: thấy giấy và bảng bể nhưng không có thao tác nạp giấy", async ({ page }) => {

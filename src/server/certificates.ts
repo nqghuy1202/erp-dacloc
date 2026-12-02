@@ -28,7 +28,7 @@ export type CertImportError = { row: number; ident?: string; reason: CertRowReas
 
 export interface CertTankRow { farmName: string; tankName: string; identCode: string; areaM2?: string | number | null; address?: string | null }
 
-/** AA-BBBBB-CCCCCC-D-XXnn-NNN (ví dụ 66-22057-000001-2-II17-001). Chỉ kiểm định dạng; chỉ diễn giải đoạn 5. */
+/** AA-BBBBB-CCCCCC-D-XXnn-NNN (ví dụ 99-99999-999999-9-II17-001, số mẫu). Chỉ kiểm định dạng; chỉ diễn giải đoạn 5. */
 const IDENT_RE = /^(\d{2})-(\d{5})-(\d{6})-(\d)-([IVX]{1,4}\d{2})-(\d{3})$/;
 const MAX_AREA_M2 = 1e7;
 const MAX_ROWS = 5000;
