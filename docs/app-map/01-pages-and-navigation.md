@@ -34,6 +34,7 @@ ttl_days: 90
 
 Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (thu gọn thành rail ở chân, nhớ lựa chọn; mobile vào ngăn menu "Mở điều hướng" của `AppShell`); bottom tabs hiện trường 5 mục. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
 
+<!-- re-verified: 2026-12-03 06:35 - sửa hiển thị nhỏ ở công tắc và hộp thoại đăng nhập nhanh (vùng chạm, khoảng đệm); route, điều hướng, vai trò không đổi -->
 <!-- re-verified: 2026-11-13 16:40 - đổi icon nút menu header sang 3 gạch; route, điều hướng, vai trò không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - khung văn phòng chuyển sang Astryx AppShell/SideNav/TopNav (ADR 0003); route, vai trò, mục điều hướng không đổi -->
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx: không thêm/bớt route; trang lỗi dùng ErrorState chung; điều hướng, vai trò không đổi -->

@@ -77,6 +77,8 @@ export function QuickLoginSwitch({ action, enabled, label, description, errorTex
 }) {
   const [error, setError] = useState<string | null>(null);
   return (
+    // Vùng chạm ≥44px trên màn cảm ứng: đặt sẵn phần nới của lớp bấm vô hình (Astryx chỉ dùng khi con trỏ thô), không chờ Astryx tự đo.
+    <div className="[--astryx-hit-inset-bottom:10px] [--astryx-hit-inset-left:2px] [--astryx-hit-inset-right:2px] [--astryx-hit-inset-top:10px]">
     <Switch label={label} description={description} value={enabled} width="100%"
       status={error ? { type: "error", message: error } : undefined}
       changeAction={async (next) => {
@@ -88,5 +90,6 @@ export function QuickLoginSwitch({ action, enabled, label, description, errorTex
         setError(msg);
         toast(msg, "bad"); // không ném lỗi: giá trị lạc quan tự về `value` cũ khi hành động kết thúc mà server chưa đổi
       }} />
+    </div>
   );
 }
