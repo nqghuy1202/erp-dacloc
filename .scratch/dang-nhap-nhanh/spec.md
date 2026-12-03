@@ -99,6 +99,13 @@ Form đăng nhập bằng tên đăng nhập và mật khẩu giữ nguyên.
 - Ma trận trạng thái: cờ tắt (không có nút) · danh sách rỗng (hộp thoại nói chưa có tài khoản để đăng nhập nhanh) · đang gửi · lỗi (thông báo lỗi trong hộp thoại, không đóng hộp thoại) · chế độ tối · bàn phím (Tab, Enter, Esc, vòng focus còn nguyên).
 - Chỉ dùng thành phần và token của theme `dacloc`; không màu hay kích thước viết tay.
 
+**Trang đăng nhập chịu lỗi cơ sở dữ liệu (bổ sung 2026-12-02, sau lượt review lô; người dùng duyệt Q1–Q4)**
+
+- Trang đăng nhập không được hỏng vì đường đăng nhập nhanh. Khi đọc cờ hoặc nạp danh sách tài khoản gặp bất kỳ lỗi nào (bảng cài đặt chưa có, mất kết nối, hết kết nối), lượt tải đó coi như cờ tắt: không có nút "Đăng nhập nhanh", form tên đăng nhập và mật khẩu vẫn hiện và dùng được.
+- Không hiện thông báo nào cho khách về lỗi này; lỗi được ghi vào log máy chủ. Không thử lại, không đặt thời hạn chờ riêng.
+- Phần "đọc cờ và danh sách cho trang đăng nhập, lỗi thì trả về tắt và danh sách rỗng" nằm ở tầng nghiệp vụ để test được trên cơ sở dữ liệu thử; trang chỉ gọi nó.
+- Chỉ áp cho trang đăng nhập. Thao tác đăng nhập nhanh vẫn từ chối khi không đọc được cờ. Màn "Người dùng & quyền" giữ nguyên: đọc cờ lỗi thì màn báo lỗi, không hiện trạng thái giả.
+
 **Giao diện công tắc quản trị**
 
 - Đặt trong màn "Người dùng & quyền" của khu cài đặt (màn vốn chỉ quản trị vào được), thành một mục riêng phía trên bảng người dùng: công tắc "Cho phép đăng nhập nhanh" kèm một dòng mô tả hệ quả ("Ai có đường link đều vào được mọi tài khoản không phải quản trị mà không cần mật khẩu").

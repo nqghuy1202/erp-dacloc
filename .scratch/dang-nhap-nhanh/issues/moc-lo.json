@@ -1,4 +1,22 @@
 {
-  "fullChecks": [],
-  "startedAt": 1796199255
+  "fullChecks": [
+    {
+      "seconds": 26,
+      "result": "xanh"
+    },
+    {
+      "seconds": 27,
+      "result": "xanh"
+    },
+    {
+      "seconds": 20,
+      "result": "xanh"
+    },
+    {
+      "seconds": 22,
+      "result": "xanh"
+    }
+  ],
+  "startedAt": 1796199255,
+  "finishedAt": 1796229462
 }
