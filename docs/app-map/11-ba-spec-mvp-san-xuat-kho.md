@@ -2,7 +2,7 @@
 
 > Load khi: task chạm hành vi / nghiệp vụ / flow / acceptance của sản xuất giống (bố mẹ → PL), nhật ký bể, xét nghiệm, lô thành phẩm, truy xuất QR, kho vật tư.
 covers: src/server, src/app/(office), src/app/hien-truong, src/app/api
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ttl_days: 90
 
 > **Mục đích**: oracle HÀNH VI cho MVP — USER nào làm nghiệp vụ gì, flow vào/ra sao, đúng-sai đo bằng AC nào. KHÔNG mô tả giao diện (việc của design-spec). Nguồn bối cảnh: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md).
@@ -703,6 +703,7 @@ ttl_days: 90
 
 **Last Updated**: 2026-11-13
 
+<!-- re-verified: 2026-12-03 06:35 - chỉ chỉnh vùng chạm và khoảng đệm giao diện đăng nhập nhanh; server, quy tắc nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-11-13 18:10 - v5 thêm NV16, NV0f, AC-38..52 theo trả lời của user; chưa có code, AC-1..24 không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - chỉ đổi giao diện (ADR 0003): không đổi server, server action, quy tắc nghiệp vụ hay AC; S6 tìm/sắp xếp phía trình duyệt không đổi dữ liệu trả về -->
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx chỉ đổi giao diện form/bảng; server action, quy tắc nghiệp vụ, AC không đổi; ô tìm bảng lọc phía trình duyệt, không đổi dữ liệu trả về -->
@@ -720,3 +721,8 @@ ttl_days: 90
 <!-- re-verified: 2026-12-02 10:00 - chỉ đổi dữ liệu mẫu, test và ví dụ mã số trong comment certificates.ts sang số mẫu; hành vi, AC-1..58 không đổi; 50 test liên quan và tsc xanh -->
 <!-- re-verified: 2026-12-02 11:00 - auth.ts/catalog.ts: tên đăng nhập chuẩn hoá chữ thường, đăng nhập không phân biệt hoa thường (ADR 0004; ghi ở Assumptions); AC-1..58 không đổi, AC-8 (đăng nhập, quyền trại) giữ nguyên, tests/login-username.test.ts xanh -->
 <!-- re-verified: 2026-12-02 12:00 - NV5 hàng đợi mẫu (S8) chỉ đổi màu hiển thị (bỏ nền đỏ cả hàng quá hạn); hành vi, hạn xử lý và AC-1..58 không đổi -->
+<!-- re-verified: 2026-12-02 22:55 - ticket 01 đăng nhập nhanh thêm bảng system_settings và service settings.ts, không đổi AC-1..24 hay nghiệp vụ sản xuất/kho -->
+<!-- re-verified: 2026-12-02 23:30 - sửa lỗi ticket 02 (bộ chọn e2e, khoá React, trần id); nghiệp vụ sản xuất/kho, AC-1..58 không đổi -->
+<!-- re-verified: 2026-12-02 23:10 - ticket 02 đăng nhập nhanh chỉ thêm đường vào ở trang đăng nhập (auth.ts, actions.ts, account-labels.ts; ADR 0005); không đổi nghiệp vụ sản xuất/kho, AC-1..58. Giả định: có đường đăng nhập không mật khẩu cho tài khoản không phải quản trị khi công tắc bật (mặc định bật vì dữ liệu hiện là mẫu); phải tắt công tắc trước khi nhập dữ liệu thật -->
+
+<!-- re-verified: 2026-12-03 00:10 - không đổi hành vi nghiệp vụ sản xuất/kho; chỉ trang đăng nhập chịu lỗi cơ sở dữ liệu -->

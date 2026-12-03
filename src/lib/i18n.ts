@@ -49,7 +49,13 @@ const vi = {
   "cert.reason.bad_area": "Diện tích thiếu hoặc không hợp lệ (số dương, tối đa 10.000.000 m²)",
   "cert.reason.duplicate_ident_in_file": "Mã số lặp lại trong cùng tệp", "cert.reason.ident_taken": "Mã số đã thuộc bể của giấy khác",
   "cert.reason.tank_other_farm": "Mã số đã thuộc bể ở trại khác", "cert.reason.farm_other_site": "Trại đã thuộc cơ sở khác",
-  "cert.reason.code_conflict": "Mã bể nội bộ sinh ra trùng với bể khác", "cert.reason.farm_code_conflict": "Hai tên trại khác nhau cho cùng một mã trại"
+  "cert.reason.code_conflict": "Mã bể nội bộ sinh ra trùng với bể khác", "cert.reason.farm_code_conflict": "Hai tên trại khác nhau cho cùng một mã trại",
+  "quickLogin.section": "Đăng nhập nhanh", "quickLogin.label": "Cho phép đăng nhập nhanh",
+  "quickLogin.desc": "Ai có đường link đều vào được mọi tài khoản không phải quản trị mà không cần mật khẩu.",
+  "quickLogin.savedOn": "Đã bật đăng nhập nhanh", "quickLogin.savedOff": "Đã tắt đăng nhập nhanh",
+  "quickLogin.error": "Chưa lưu được, công tắc giữ nguyên như cũ. Hãy thử lại.",
+  "quickLogin.open": "Đăng nhập nhanh", "quickLogin.dialogTitle": "Đăng nhập nhanh", "quickLogin.dialogHint": "Chọn tài khoản để vào ngay, không cần mật khẩu.",
+  "quickLogin.empty": "Chưa có tài khoản để đăng nhập nhanh.", "quickLogin.other": "Khác", "quickLogin.signingIn": "Đang đăng nhập"
 } as const;
 
 const en: Partial<Record<keyof typeof vi, string>> = {
@@ -99,7 +105,13 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "cert.reason.bad_area": "Area is missing or invalid (positive number, at most 10,000,000 m²)",
   "cert.reason.duplicate_ident_in_file": "Code repeated in the same file", "cert.reason.ident_taken": "Code already belongs to a tank of another certificate",
   "cert.reason.tank_other_farm": "Code already belongs to a tank in another farm", "cert.reason.farm_other_site": "Farm already belongs to another site",
-  "cert.reason.code_conflict": "The generated internal tank code clashes with another tank", "cert.reason.farm_code_conflict": "Two different farm names give the same farm code"
+  "cert.reason.code_conflict": "The generated internal tank code clashes with another tank", "cert.reason.farm_code_conflict": "Two different farm names give the same farm code",
+  "quickLogin.section": "Quick sign-in", "quickLogin.label": "Allow quick sign-in",
+  "quickLogin.desc": "Anyone with the link can enter any non-admin account without a password.",
+  "quickLogin.savedOn": "Quick sign-in is on", "quickLogin.savedOff": "Quick sign-in is off",
+  "quickLogin.error": "Could not save; the switch is back to its previous state. Please try again.",
+  "quickLogin.open": "Quick sign-in", "quickLogin.dialogTitle": "Quick sign-in", "quickLogin.dialogHint": "Pick an account to enter right away, no password needed.",
+  "quickLogin.empty": "No accounts available for quick sign-in yet.", "quickLogin.other": "Other", "quickLogin.signingIn": "Signing in"
 };
 
 export type MsgKey = keyof typeof vi;

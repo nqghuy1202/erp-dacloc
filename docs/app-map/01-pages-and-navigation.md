@@ -2,12 +2,12 @@
 
 > Load khi: thêm route, đổi điều hướng.
 covers: src/app, src/components/shell, src/components/field
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ttl_days: 90
 
 | Route | Màn (design-spec 12) | Vai trò |
 |---|---|---|
-| /dang-nhap | Đăng nhập | công khai |
+| /dang-nhap | Đăng nhập (form tên đăng nhập + mật khẩu; khi công tắc đăng nhập nhanh bật có thêm nút phụ "Đăng nhập nhanh" mở hộp thoại danh sách tài khoản — ADR 0005; đã đăng nhập → trang chính vai trò) | công khai |
 | / | S1 Tổng quan | director, farm_lead, admin |
 | /san-xuat/ke-hoach | S17 Kế hoạch | farm_lead, director |
 | /san-xuat/trai, /san-xuat/trai/[farmId] | S2 Trại | farm_lead, director, lab |
@@ -34,6 +34,7 @@ ttl_days: 90
 
 Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (thu gọn thành rail ở chân, nhớ lựa chọn; mobile vào ngăn menu "Mở điều hướng" của `AppShell`); bottom tabs hiện trường 5 mục. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
 
+<!-- re-verified: 2026-12-03 06:35 - sửa hiển thị nhỏ ở công tắc và hộp thoại đăng nhập nhanh (vùng chạm, khoảng đệm); route, điều hướng, vai trò không đổi -->
 <!-- re-verified: 2026-11-13 16:40 - đổi icon nút menu header sang 3 gạch; route, điều hướng, vai trò không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - khung văn phòng chuyển sang Astryx AppShell/SideNav/TopNav (ADR 0003); route, vai trò, mục điều hướng không đổi -->
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx: không thêm/bớt route; trang lỗi dùng ErrorState chung; điều hướng, vai trò không đổi -->
@@ -42,5 +43,9 @@ ttl_days: 90
 <!-- re-verified: 2026-12-01 17:30 - thêm route /khai-bao/co-so và mục menu "Cơ sở" (nav.ts); Tổng quan khai báo trỏ tới trang; các route khác không đổi -->
 <!-- re-verified: 2026-12-01 22:30 - E5-02: /khai-bao/co-so thêm giấy xác nhận + bảng bể + nạp tệp; /san-xuat/trai/[farmId] và /san-xuat/lo/[id] hiện thêm mã số nhận diện của bể (khi có); không thêm route -->
 <!-- re-verified: 2026-12-01 19:00 - không thêm route; /san-xuat/me-de chỉ đổi thông báo của thao tác Mở lô (lỗi sai đối tượng đăng ký, cảnh báo thiếu mã số) -->
+<!-- re-verified: 2026-12-02 23:30 - sửa bộ chọn e2e và khoá React của hộp thoại đăng nhập nhanh; route, điều hướng không đổi -->
+<!-- re-verified: 2026-12-02 23:10 - không thêm route; /dang-nhap thêm nút phụ Đăng nhập nhanh (ADR 0005) -->
 <!-- re-verified: 2026-12-02 11:00 - không thêm route, không đổi điều hướng; /dang-nhap và /cai-dat/nguoi-dung chỉ đổi thuộc tính ô nhập mã NV (không tự viết hoa, gợi ý tp_rnd_01) và chuẩn hoá chữ thường ở đăng nhập (ADR 0004) -->
 <!-- re-verified: 2026-12-02 12:00 - không thêm route, không đổi điều hướng; /xet-nghiem chỉ bỏ nền đỏ cả hàng của mẫu quá hạn -->
+<!-- re-verified: 2026-12-02 22:55 - đối chiếu tickets 01 đăng nhập nhanh: không thêm route, không đổi điều hướng; /cai-dat/nguoi-dung vẫn chỉ admin (chỉ thêm mục công tắc trong trang) -->
+<!-- re-verified: 2026-12-03 00:10 - route và điều hướng không đổi, /dang-nhap vẫn công khai, chỉ đổi cách nạp trạng thái đăng nhập nhanh -->

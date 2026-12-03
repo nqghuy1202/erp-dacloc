@@ -2,19 +2,20 @@ import { db } from "@/lib/db/client";
 import { fmtDate } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { farmsInScope, usersWithFarms } from "@/server/queries-admin";
-import { Badge, Card, CardBody, Empty, PageHeader } from "@/components/ui";
+import { Badge, Card, CardBody, CardHeader, Empty, PageHeader } from "@/components/ui";
 import { SearchTable } from "@/components/ui/search-rows";
 import { ROLE_LABEL } from "@/components/status";
-import { ActiveToggle, FarmsSheet, NewUserSheet } from "./forms";
-import { createUserAction, setActiveAction, setFarmsAction } from "./actions";
+import { isQuickLoginEnabled } from "@/server/settings";
+import { ActiveToggle, FarmsSheet, NewUserSheet, QuickLoginSwitch } from "./forms";
+import { createUserAction, setActiveAction, setFarmsAction, setQuickLoginAction } from "./actions";
 
 export const metadata = { title: "Người dùng & quyền" };
 export const dynamic = "force-dynamic";
 
 export default async function UsersPage() {
   const actor = await requireActor(["admin"]);
-  const { locale } = await getT();
-  const [users, farms] = await Promise.all([usersWithFarms(db), farmsInScope(db, actor)]);
+  const { locale, t } = await getT();
+  const [users, farms, quickLogin] = await Promise.all([usersWithFarms(db), farmsInScope(db, actor), isQuickLoginEnabled(db)]);
   const farmList = farms.map((f) => ({ id: f.id, name: f.name, code: f.code }));
   const farmCode = new Map(farms.map((f) => [f.id, f.code]));
   const roles = Object.entries(ROLE_LABEL) as [string, string][];
@@ -24,6 +25,12 @@ export default async function UsersPage() {
     <>
       <PageHeader title="Người dùng & quyền" crumb="Khai báo" meta={`${users.length} người · ${users.filter((u) => !u.active).length} đã khoá`} actions={add} />
       <Card>
+        <CardHeader title={t("quickLogin.section")} />
+        <CardBody>
+          <QuickLoginSwitch action={setQuickLoginAction} enabled={quickLogin} label={t("quickLogin.label")} description={t("quickLogin.desc")} errorText={t("quickLogin.error")} />
+        </CardBody>
+      </Card>
+      <Card className="mt-4">
         <CardBody>
           {users.length > 1 ? (
             <SearchTable search="Tìm mã NV, họ tên, vai trò" head={["Mã NV", "Họ tên", "Vai trò", "Trại", "Tạo ngày", "Trạng thái", ""]}>

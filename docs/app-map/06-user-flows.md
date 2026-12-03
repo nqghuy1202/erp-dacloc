@@ -2,11 +2,12 @@
 
 > Load khi: cần đường đi end-to-end qua màn.
 covers: src/app
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
 
+<!-- re-verified: 2026-12-03 06:35 - chỉ chỉnh vùng chạm công tắc và khoảng đệm hộp thoại đăng nhập nhanh; flow, route, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-11-13 16:20 - thêm thanh header văn phòng chỉ chạm UI shell; flow, route, nghiệp vụ, AC (kể cả AC-20 chuyển ngôn ngữ giữ số liệu) không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - chuyển UI sang Astryx chỉ chạm giao diện; S1 thêm nút đi tới trại chậm nhất, M1 thêm nút ghi việc kế tiếp (lối tắt tới màn đã có); flow, route, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-11-15 20:15 - giai đoạn 2 Astryx: thêm bước xác nhận (AlertDialog) trước chốt/huỷ phiếu xét nghiệm, huỷ lô, huỷ mẻ, thu hoạch, chốt phiếu nhập, từ chối yêu cầu — đúng design-spec 12 §3/§4; thứ tự màn, nghiệp vụ, AC không đổi -->
@@ -18,3 +19,9 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-01 19:00 - luồng mở lô ương thêm hai tình huống: bể đăng ký loài khác bị chặn kèm tên loài; bể thiếu mã số vẫn mở lô kèm cảnh báo -->
 <!-- re-verified: 2026-12-02 11:00 - luồng đăng nhập không đổi thứ tự màn; chỉ khác là mã NV gõ hoa hay thường đều vào được (ADR 0004); các luồng khác không đổi -->
 <!-- re-verified: 2026-12-02 12:00 - luồng xét nghiệm không đổi thứ tự màn; hàng đợi mẫu chỉ đổi cách hiển thị mẫu quá hạn (chip, không tô nền cả hàng) -->
+**Đăng nhập nhanh (ticket 02, ADR 0005)**: `/dang-nhap` → bấm "Đăng nhập nhanh" (chỉ khi công tắc bật) → hộp thoại danh sách tài khoản theo phòng ban → bấm một tài khoản (không phải quản trị) → hàng đó quay, các hàng khác khoá → vào trang chính của vai trò (`homeFor`). Lỗi (công tắc vừa tắt, tài khoản vừa bị khoá) → Banner trong hộp thoại, không đóng. Form tên đăng nhập + mật khẩu giữ nguyên. Test: `e2e/quick-login.spec.ts`, `tests/quick-login.test.ts`.
+
+<!-- re-verified: 2026-12-02 23:30 - luồng đăng nhập nhanh không đổi; chỉ sửa khoá React và bộ chọn e2e -->
+<!-- re-verified: 2026-12-02 23:10 - thêm luồng đăng nhập nhanh từ danh sách tài khoản; các flow khác không đổi -->
+<!-- re-verified: 2026-12-02 22:55 - công tắc đăng nhập nhanh chỉ thêm một thao tác lưu ngay ở màn Người dùng & quyền; chưa đổi flow người dùng nào (flow demo thuộc ticket sau) -->
+<!-- re-verified: 2026-12-03 00:10 - flow đăng nhập không đổi; lỗi nạp đăng nhập nhanh chỉ ẩn nút, mật khẩu vẫn vào được -->
