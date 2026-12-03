@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hệ thống ERP Đắc Lộc · Giới thiệu</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  :root { --xanh: #108040; --xanh-dam: #0b5c2e; --xanh-nhat: #e9f4ee; --chu: #17202a; --chu-2: #4a5663; --ke: #d5dbe1; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--chu); font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .trang { width: 210mm; height: 297mm; padding: 20mm 18mm 22mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #fff; }
+  .trang:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 3mm; color: var(--xanh-dam); letter-spacing: -0.2pt; }
+  h2 { font-size: 12.5pt; margin: 6mm 0 2mm; color: var(--chu); }
+  p { margin: 0 0 3mm; }
+  .nhan { font-size: 8.5pt; letter-spacing: 1.2pt; text-transform: uppercase; color: var(--xanh); font-weight: 700; margin-bottom: 2mm; }
+  .dan { font-size: 11.5pt; color: var(--chu-2); margin-bottom: 5mm; max-width: 160mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1.6mm; }
+  li strong, p strong { color: var(--chu); }
+  .chan { position: absolute; left: 18mm; right: 18mm; bottom: 9mm; display: flex; align-items: center; justify-content: space-between; border-top: 0.3mm solid var(--ke); padding-top: 2.5mm; font-size: 8pt; color: var(--chu-2); }
+  .chan .trai { display: flex; align-items: center; gap: 2mm; }
+  .chan img { height: 7mm; width: 7mm; }
+  figure { margin: 4mm 0 0; }
+  figure img { display: block; width: 100%; border: 0.3mm solid var(--ke); border-radius: 2mm; }
+  figcaption { font-size: 8.5pt; color: var(--chu-2); margin-top: 1.8mm; }
+  figcaption em { font-style: normal; color: #6b7682; }
+  .hai-cot { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 8mm; }
+  .hai-cot h2 { margin-top: 2mm; }
+  .o { border: 0.3mm solid var(--ke); border-radius: 2mm; padding: 4mm 4.5mm; }
+  .o h3 { margin: 0 0 1.5mm; font-size: 10.5pt; color: var(--xanh-dam); }
+  .o p { margin: 0; font-size: 9.5pt; color: var(--chu-2); }
+  .luoi-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+  .luoi-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3.5mm; }
+  .chuoi { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin: 4mm 0 2mm; }
+  .chuoi div { border: 0.3mm solid var(--xanh); border-radius: 2mm; padding: 3mm 2.5mm; text-align: center; font-size: 9pt; }
+  .chuoi b { display: block; color: var(--xanh-dam); font-size: 9.5pt; margin-bottom: 0.8mm; }
+  .chuoi span { color: var(--chu-2); font-size: 8.3pt; line-height: 1.35; display: block; }
+  .chan-chot { border-left: 1mm solid var(--xanh); background: var(--xanh-nhat); padding: 3.5mm 4.5mm; border-radius: 0 2mm 2mm 0; margin: 4mm 0; }
+  .chan-chot p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 2mm; }
+  th { text-align: left; font-size: 8.5pt; color: var(--chu-2); font-weight: 700; border-bottom: 0.4mm solid var(--chu); padding: 2mm 2mm 2mm 0; }
+  td { border-bottom: 0.3mm solid var(--ke); padding: 2.2mm 2mm 2.2mm 0; vertical-align: top; }
+  td:first-child { font-weight: 700; white-space: nowrap; padding-right: 5mm; }
+
+  /* Bìa */
+  .bia { padding: 0; display: flex; flex-direction: column; }
+  .bia .tren { background: var(--xanh-dam); color: #fff; padding: 24mm 20mm 20mm; flex: 0 0 168mm; display: flex; flex-direction: column; justify-content: flex-end; }
+  .bia .logo-dl { background: #fff; border-radius: 3mm; width: 26mm; height: 28mm; display: flex; align-items: center; justify-content: center; margin-bottom: auto; }
+  .bia .logo-dl img { width: 20mm; }
+  .bia .nhan { color: #bfe3cd; }
+  .bia h1 { color: #fff; font-size: 36pt; margin-bottom: 4mm; letter-spacing: -0.5pt; }
+  .bia .phu { font-size: 15pt; color: #e3f2e9; max-width: 150mm; line-height: 1.35; }
+  .bia .duoi { padding: 16mm 20mm 18mm; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .bia .nguoi { font-size: 11.5pt; }
+  .bia .nguoi span { display: block; color: var(--chu-2); font-size: 9pt; margin-bottom: 1mm; }
+  .bia .hang { display: flex; align-items: flex-end; justify-content: space-between; }
+  .bia .sdv { display: flex; align-items: center; gap: 4mm; font-size: 10pt; color: var(--chu-2); }
+  .bia .sdv img { width: 22mm; height: 22mm; }
+  .bia .sdv b { display: block; color: var(--chu); font-size: 13pt; }
+
+  .dt { display: grid; grid-template-columns: 62mm 1fr; gap: 9mm; align-items: start; margin-top: 4mm; }
+  .dt figure { margin: 0; }
+  .lien-he { margin-top: 14mm; display: flex; align-items: center; gap: 8mm; }
+  .lien-he img { width: 34mm; height: 34mm; }
+  .lien-he b { font-size: 16pt; display: block; color: var(--chu); }
+</style>
+</head>
+<body>
+
+<!-- 1. Bìa -->
+<section class="trang bia">
+  <div class="tren">
+    <div class="logo-dl"><img src="anh/logo-dacloc.png" alt="Logo Đắc Lộc"></div>
+    <div class="nhan">Tài liệu giới thiệu</div>
+    <h1>Hệ thống ERP Đắc Lộc</h1>
+    <div class="phu">Quản lý sản xuất giống thủy sản và kho vật tư</div>
+  </div>
+  <div class="duoi">
+    <div class="nguoi"><span>Người trình bày</span><strong>Nguyễn Quốc Gia Huy</strong>, SDVICO</div>
+    <div class="hang">
+      <div class="sdv"><img src="anh/logo-sdvico.png" alt="Logo SDVICO"><div><b>SDVICO</b>Công nghệ số cho ngành biển và thủy sản</div></div>
+      <div class="nguoi" style="text-align:right"><span>Ngày</span>03/12/2026</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Bài toán -->
+<section class="trang">
+  <div class="nhan">Bài toán</div>
+  <h1>Điều Đắc Lộc cần ở một hệ thống quản lý</h1>
+  <p class="dan">Khu sản xuất giống thủy sản công nghệ cao Đắc Lộc vận hành nhiều trại, nhiều bể và nhiều phòng ban cùng lúc. Hệ thống được dựng quanh những điều Đắc Lộc đã nêu trong các buổi làm việc.</p>
+
+  <div class="chan-chot">
+    <p><strong>An toàn dịch bệnh và an toàn sinh học là ưu tiên số một</strong>, đứng trước cả quản trị. Vì vậy ở mọi điểm quyết định, hệ thống chọn cách chặn khi chưa có bằng chứng an toàn, thay vì cho qua rồi kiểm sau.</p>
+  </div>
+
+  <div class="luoi-2" style="margin-top:6mm">
+    <div class="o"><h3>Biết "nhập vào cái gì, ra cái gì"</h3><p>Mỗi lô giống cần lần ngược được về đàn bố mẹ, mẻ đẻ, bể ương, vật tư đã dùng và kết quả xét nghiệm.</p></div>
+    <div class="o"><h3>Ghi chép hằng ngày tại bể</h3><p>Nhật ký cho ăn, chỉ số nước và các việc trong ngày cần được ghi ngay tại nơi làm, kể cả chỗ sóng yếu.</p></div>
+    <div class="o"><h3>Một quy trình chuẩn, dễ làm</h3><p>Các bước sản xuất đi theo cùng một trình tự ở mọi trại, để tổ chức vận hành theo hệ thống chứ không theo thói quen từng người.</p></div>
+    <div class="o"><h3>Rời khỏi sổ tay và bảng tính rời rạc</h3><p>Số liệu sản xuất, xét nghiệm và kho nằm chung một nơi, ai cần xem thì thấy cùng một con số.</p></div>
+    <div class="o"><h3>Lãnh đạo nhìn được toàn khu</h3><p>Tiến độ từng trại, cảnh báo đang mở và việc đang chậm cần hiện ra mà không phải chờ báo cáo gom tay.</p></div>
+    <div class="o"><h3>Mỗi người đúng phần việc của mình</h3><p>Công nhân, trưởng trại, phòng xét nghiệm, thủ kho và ban giám đốc mỗi bên thấy và làm đúng phần được giao.</p></div>
+  </div>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>2</span></div>
+</section>
+
+<!-- 3. Hệ thống làm được gì: toàn cảnh -->
+<section class="trang">
+  <div class="nhan">Hệ thống làm được gì</div>
+  <h1>Theo dõi lô giống từ tôm bố mẹ tới lúc xuất</h1>
+  <p class="dan">Hệ thống đi theo đúng chuỗi sản xuất giống. Mỗi mắt xích để lại dữ liệu cho mắt xích sau, và có điểm chặn ở những chỗ liên quan tới dịch bệnh.</p>
+
+  <div class="chuoi">
+    <div><b>Đàn bố mẹ</b><span>Tiếp nhận, cách ly, xét nghiệm đầu vào</span></div>
+    <div><b>Mẻ đẻ</b><span>Cho đẻ, ghi số Nauplius thu được</span></div>
+    <div><b>Lô ương</b><span>Mở lô, giao bể, theo từng giai đoạn</span></div>
+    <div><b>Xét nghiệm</b><span>Lấy mẫu, phiếu kết quả PCR</span></div>
+    <div><b>Thu hoạch</b><span>Lô thành phẩm có mã QR truy xuất</span></div>
+  </div>
+
+  <h2>Các nhóm chức năng</h2>
+  <div class="luoi-2">
+    <div class="o"><h3>Sản xuất giống</h3><p>Kế hoạch, trại và bể, đàn bố mẹ, mẻ đẻ, lô ương, nhật ký bể, sự cố, thu hoạch.</p></div>
+    <div class="o"><h3>Xét nghiệm</h3><p>Hàng đợi mẫu, phiếu kết quả, tự mở sự cố khi dương tính, điều kiện bắt buộc trước thu hoạch.</p></div>
+    <div class="o"><h3>Kho vật tư</h3><p>Tồn kho theo kho tổng và kho trại, phiếu nhập, yêu cầu cấp, kiểm kê, tự trừ kho theo nhật ký.</p></div>
+    <div class="o"><h3>Khai báo và hồ sơ cơ sở</h3><p>Danh mục dùng chung, cơ sở, giấy xác nhận cơ sở nuôi, mã số nhận diện của từng bể.</p></div>
+    <div class="o"><h3>Tổng quan và truy xuất</h3><p>Màn tổng quan cho ban giám đốc, cảnh báo, thông báo, tra mã lô và tem QR.</p></div>
+    <div class="o"><h3>Hai cách dùng</h3><p>Web cho văn phòng và ứng dụng hiện trường trên điện thoại, cùng một dữ liệu.</p></div>
+  </div>
+
+  <h2>Những điểm hệ thống chủ động chặn</h2>
+  <ul>
+    <li><strong>Đàn bố mẹ chưa có kết quả xét nghiệm</strong> thì không tạo được mẻ đẻ; kết quả dương tính thì đàn bị loại và trưởng trại nhận thông báo.</li>
+    <li><strong>Lô không có phiếu PCR âm tính còn hiệu lực</strong> thì không thu hoạch được.</li>
+    <li><strong>Vật tư bị gắn cờ cấm</strong> thì không nhập được vào kho.</li>
+    <li><strong>Mỗi bể chỉ có một lô đang ương</strong>, và số thả không vượt quá số Nauplius của mẻ.</li>
+  </ul>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>3</span></div>
+</section>
+
+<!-- 4. Sản xuất giống -->
+<section class="trang">
+  <div class="nhan">Hệ thống làm được gì · Sản xuất giống</div>
+  <h1>Mỗi lô có một hồ sơ đầy đủ</h1>
+  <p class="dan">Trưởng trại mở lô từ mẻ đẻ, giao bể, rồi theo dõi lô qua từng giai đoạn cho tới ngày thu.</p>
+  <div class="hai-cot">
+    <ul>
+      <li><strong>Kế hoạch sản xuất</strong> do trưởng trại lập, chỉ trở thành mốc so sánh sau khi ban giám đốc duyệt.</li>
+      <li><strong>Giai đoạn của lô</strong> hiện rõ: Nauplius, Zoea, Mysis, PL, thu hoạch, kèm ngày dự kiến thu.</li>
+      <li><strong>Việc hằng ngày</strong> tự sinh theo lịch của từng giai đoạn; việc đột xuất đến đúng công nhân của bể.</li>
+    </ul>
+    <ul>
+      <li><strong>Chỉ số nước ngoài ngưỡng</strong> tạo cảnh báo; cảnh báo quá 2 giờ chưa ai xác nhận thì báo lên ban giám đốc.</li>
+      <li><strong>Điều kiện thu hoạch</strong> hiện thành danh sách đạt hay chưa đạt ngay trên hồ sơ lô.</li>
+      <li><strong>Số thả, ước lượng, tỷ lệ sống và chi phí</strong> trên mỗi triệu PL hiện cùng một màn.</li>
+    </ul>
+  </div>
+  <figure>
+    <img src="anh/02-chi-tiet-lo.png" alt="Màn chi tiết lô ương">
+    <figcaption>Hồ sơ một lô ương: giai đoạn bên trái, điều kiện thu hoạch và các chỉ số bên phải. <em>Số liệu minh hoạ.</em></figcaption>
+  </figure>
+  <div class="chan-chot"><p>Khi thu hoạch, hệ thống tạo lô thành phẩm với <strong>mã QR duy nhất</strong>, tính tỷ lệ sống, và chuyển bể sang trạng thái chờ vệ sinh.</p></div>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>4</span></div>
+</section>
+
+<!-- 5. Xét nghiệm -->
+<section class="trang">
+  <div class="nhan">Hệ thống làm được gì · Xét nghiệm</div>
+  <h1>Kết quả xét nghiệm quyết định bước tiếp theo</h1>
+  <p class="dan">Phòng xét nghiệm làm việc trên một hàng đợi mẫu chung. Kết quả không chỉ để lưu mà trực tiếp mở hoặc chặn các bước sản xuất.</p>
+  <div class="hai-cot">
+    <ul>
+      <li><strong>Hàng đợi mẫu</strong> cho thấy mẫu nào đang chờ kết quả, của lô hay đàn nào, và mẫu nào đã quá hạn.</li>
+      <li><strong>Phiếu kết quả</strong> ghi theo từng chỉ tiêu bệnh và được chốt khi hoàn tất.</li>
+    </ul>
+    <ul>
+      <li><strong>PCR dương tính</strong> tự mở một sự cố cho lô để trưởng trại xử lý.</li>
+      <li><strong>Phiếu PCR âm tính quá số ngày quy định</strong> không còn được tính là điều kiện thu hoạch.</li>
+    </ul>
+  </div>
+  <figure>
+    <img src="anh/03-xet-nghiem.png" alt="Màn hàng đợi mẫu xét nghiệm">
+    <figcaption>Hàng đợi mẫu của phòng xét nghiệm, tìm theo mã phiếu, đối tượng hoặc phòng thí nghiệm. <em>Số liệu minh hoạ.</em></figcaption>
+  </figure>
+  <div class="chan-chot"><p>Đây là nơi ưu tiên an toàn sinh học thể hiện rõ nhất: <strong>thiếu bằng chứng an toàn thì hệ thống chặn</strong>, người dùng không thể bỏ qua bằng thao tác tay.</p></div>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>5</span></div>
+</section>
+
+<!-- 6. Kho -->
+<section class="trang">
+  <div class="nhan">Hệ thống làm được gì · Kho vật tư</div>
+  <h1>Tồn kho khớp với việc thực tế ở bể</h1>
+  <p class="dan">Kho tổng và kho của từng trại nằm chung một sổ. Mọi thay đổi tồn kho đều đi qua một giao dịch có người làm và thời điểm.</p>
+  <div class="hai-cot">
+    <ul>
+      <li><strong>Tồn kho</strong> theo từng kho, kèm mức tối thiểu và hạn dùng gần nhất; vật tư dưới mức được đánh dấu.</li>
+      <li><strong>Phiếu nhập</strong> do thủ kho lập và chốt; vật tư có cờ cấm bị từ chối ngay khi nhập.</li>
+      <li><strong>Yêu cầu cấp</strong> từ trại gửi về kho; khi cấp, hệ thống lấy lô có hạn dùng gần nhất trước.</li>
+    </ul>
+    <ul>
+      <li><strong>Tự trừ kho</strong> khi công nhân ghi nhật ký cho ăn, không cần nhập lại ở kho.</li>
+      <li><strong>Dùng vượt tồn</strong> vẫn ghi nhận được việc đã làm, đồng thời tạo cảnh báo âm kho để xử lý.</li>
+      <li><strong>Kiểm kê</strong> so số sổ với số thực; chênh lệch chỉ được điều chỉnh sau khi duyệt.</li>
+    </ul>
+  </div>
+  <figure>
+    <img src="anh/04-kho.png" alt="Màn tồn kho">
+    <figcaption>Tồn kho theo vật tư và kho, có mức tối thiểu, hạn gần nhất và trạng thái. <em>Số liệu minh hoạ.</em></figcaption>
+  </figure>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>6</span></div>
+</section>
+
+<!-- 7. Khai báo, cơ sở -->
+<section class="trang">
+  <div class="nhan">Hệ thống làm được gì · Khai báo và hồ sơ cơ sở</div>
+  <h1>Hồ sơ cơ sở nằm cùng dữ liệu sản xuất</h1>
+  <p class="dan">Phần khai báo là nền của cả hệ thống: trại, bể, loài nuôi, vật tư, ngưỡng chỉ số. Mỗi phòng ban khai phần mình phụ trách.</p>
+  <div class="hai-cot">
+    <ul>
+      <li><strong>Cơ sở</strong> lưu thông tin tổ chức và các trại thuộc cơ sở.</li>
+      <li><strong>Giấy xác nhận cơ sở nuôi</strong> nạp từ tệp, kèm danh sách bể; dòng sai được chỉ rõ lý do.</li>
+      <li><strong>Mã số nhận diện, diện tích và đối tượng nuôi đăng ký</strong> gắn vào từng bể theo giấy đang hiệu lực.</li>
+    </ul>
+    <ul>
+      <li><strong>Cấp giấy mới thay giấy cũ</strong> thì giấy cũ chuyển sang "đã bị thay thế", bể cập nhật theo giấy mới.</li>
+      <li><strong>Danh mục</strong> nạp hàng loạt từ tệp; dòng trùng mã bị loại và báo lại.</li>
+      <li><strong>Tổng quan khai báo</strong> chỉ ra mục nào còn thiếu để hệ thống chạy đủ.</li>
+    </ul>
+  </div>
+  <figure>
+    <img src="anh/05-co-so.png" alt="Màn khai báo cơ sở và giấy xác nhận">
+    <figcaption>Cơ sở, giấy xác nhận cơ sở nuôi và bảng bể theo trại. <em>Số giấy, mã số và địa chỉ bể là số liệu minh hoạ.</em></figcaption>
+  </figure>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>7</span></div>
+</section>
+
+<!-- 8. Tổng quan và truy xuất -->
+<section class="trang">
+  <div class="nhan">Hệ thống làm được gì · Tổng quan và truy xuất</div>
+  <h1>Ban giám đốc nhìn toàn khu trên một màn</h1>
+  <p class="dan">Màn tổng quan lấy số liệu thẳng từ những gì các trại đã ghi, không qua bước tổng hợp tay.</p>
+  <div class="hai-cot">
+    <ul>
+      <li><strong>Sản lượng PL thu hoạch trong tháng</strong> so với kế hoạch đã duyệt và mốc tới hôm nay.</li>
+      <li><strong>Tiến độ từng trại</strong>, trại chậm nhất xếp lên đầu để xem trước.</li>
+    </ul>
+    <ul>
+      <li><strong>Cảnh báo đang mở</strong>, kèm mức khẩn và thời gian đã trôi qua.</li>
+      <li><strong>Tra mã lô và quét QR</strong> để xem đủ chuỗi nguồn gốc của một lô thành phẩm, in được tem.</li>
+    </ul>
+  </div>
+  <figure>
+    <img src="anh/01-tong-quan.png" alt="Màn tổng quan khu sản xuất">
+    <figcaption>Tổng quan khu sản xuất: sản lượng so với kế hoạch, tiến độ theo trại và cảnh báo đang mở. <em>Số liệu minh hoạ.</em></figcaption>
+  </figure>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>8</span></div>
+</section>
+
+<!-- 9. Hai cách dùng -->
+<section class="trang">
+  <div class="nhan">Hai cách dùng</div>
+  <h1>Văn phòng dùng web, hiện trường dùng điện thoại</h1>
+  <p class="dan">Cùng một hệ thống, cùng một dữ liệu, hai giao diện hợp với hai nơi làm việc.</p>
+  <div class="dt">
+    <figure>
+      <img src="anh/06-hien-truong.png" alt="Ứng dụng hiện trường trên điện thoại">
+      <figcaption>Màn "Hôm nay" của công nhân trên điện thoại. <em>Số liệu minh hoạ.</em></figcaption>
+    </figure>
+    <div>
+      <h2 style="margin-top:0">Ứng dụng hiện trường</h2>
+      <ul>
+        <li><strong>Việc hôm nay</strong> xếp theo giờ, việc trễ được đánh dấu; một nút lớn dẫn tới việc kế tiếp.</li>
+        <li><strong>Ghi nhật ký tại bể</strong>: cho ăn, chỉ số nước và các việc được giao.</li>
+        <li><strong>Dùng được khi mất mạng.</strong> Dữ liệu lưu trên máy, tự gửi lên khi có mạng lại, giữ đúng thời điểm đã làm và không ghi trùng.</li>
+        <li><strong>Công nhân chỉ ghi được bể được giao</strong>, không ghi nhầm sang trại khác.</li>
+        <li><strong>Quét mã QR</strong> và xem cảnh báo ngay trên điện thoại.</li>
+        <li>Mở bằng trình duyệt và cài lên màn hình chính như một ứng dụng.</li>
+      </ul>
+      <h2>Web văn phòng</h2>
+      <ul>
+        <li>Dành cho trưởng trại, phòng xét nghiệm, thủ kho, các phòng chuyên môn và ban giám đốc.</li>
+        <li>Bảng có ô tìm, lọc; các thao tác quan trọng như chốt phiếu, huỷ lô, thu hoạch đều hỏi xác nhận trước.</li>
+        <li>Có chế độ sáng và tối, giao diện tiếng Việt và tiếng Anh; đổi ngôn ngữ không làm đổi số liệu.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>9</span></div>
+</section>
+
+<!-- 10. Vai trò -->
+<section class="trang">
+  <div class="nhan">Vai trò và phân quyền</div>
+  <h1>Mỗi vị trí thấy đúng phần việc của mình</h1>
+  <p class="dan">Sau khi đăng nhập, mỗi người được đưa thẳng tới màn làm việc của vai trò mình. Thanh điều hướng chỉ hiện những mục người đó được dùng.</p>
+  <table>
+    <thead><tr><th>Vai trò</th><th>Việc chính trên hệ thống</th></tr></thead>
+    <tbody>
+      <tr><td>Ban giám đốc</td><td>Xem tổng quan toàn khu, duyệt kế hoạch sản xuất, nhận cảnh báo leo thang, xem mọi trại.</td></tr>
+      <tr><td>Trưởng trại</td><td>Lập kế hoạch, quản lý đàn bố mẹ, mẻ đẻ, lô ương, xử lý sự cố, thu hoạch, gửi yêu cầu cấp vật tư.</td></tr>
+      <tr><td>Công nhân</td><td>Nhận việc trong ngày và ghi nhật ký tại các bể được giao, trên điện thoại.</td></tr>
+      <tr><td>Phòng xét nghiệm</td><td>Nhận mẫu, nhập và chốt phiếu kết quả.</td></tr>
+      <tr><td>Thủ kho</td><td>Lập phiếu nhập, cấp phát theo yêu cầu, kiểm kê.</td></tr>
+      <tr><td>R&amp;D, Kỹ thuật, An toàn sinh học</td><td>Khai báo phần danh mục thuộc chuyên môn của phòng mình.</td></tr>
+      <tr><td>Quản trị hệ thống</td><td>Tạo tài khoản, phân trại cho từng người, khai báo cơ sở và nạp giấy xác nhận.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Cách phân quyền hoạt động</h2>
+  <ul>
+    <li><strong>Theo trại.</strong> Người dùng chỉ đọc và ghi dữ liệu của trại được phân; ban giám đốc và quản trị thấy mọi trại.</li>
+    <li><strong>Theo phòng ban khi khai báo.</strong> Mỗi trang khai báo chỉ phòng được giao mới sửa được, các phòng khác chỉ xem.</li>
+    <li><strong>Tài khoản đặt tên theo chức vụ và phòng ban</strong>, nên nhìn tên là biết vị trí.</li>
+    <li><strong>Tài khoản khoá được ngay</strong> khi người dùng nghỉ hoặc chuyển việc; dữ liệu đã ghi vẫn giữ tên người ghi.</li>
+    <li><strong>Thao tác quan trọng có nhật ký</strong>: ai làm, lúc nào, trước và sau thay đổi ra sao.</li>
+  </ul>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>10</span></div>
+</section>
+
+<!-- 11. Liên hệ -->
+<section class="trang">
+  <div class="nhan">Liên hệ</div>
+  <h1>Cảm ơn Đắc Lộc đã dành thời gian</h1>
+  <p class="dan">Mọi câu hỏi về nội dung trong tài liệu này, xin trao đổi với người trình bày.</p>
+  <div class="lien-he">
+    <img src="anh/logo-sdvico.png" alt="Logo SDVICO">
+    <div>
+      <b>SDVICO</b>
+      <p style="margin:1mm 0 4mm;color:var(--chu-2)">Công nghệ số cho ngành biển và thủy sản · sdvico.vn</p>
+      <p style="margin:0"><span style="color:var(--chu-2);font-size:9pt;display:block">Người trình bày</span><strong>Nguyễn Quốc Gia Huy</strong></p>
+    </div>
+  </div>
+  <div class="chan"><div class="trai"><img src="anh/logo-sdvico.png" alt=""><span>SDVICO · Hệ thống ERP Đắc Lộc</span></div><span>11</span></div>
+</section>
+
+</body>
+</html>
