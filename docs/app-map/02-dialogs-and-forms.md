@@ -61,3 +61,4 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 <!-- re-verified: 2026-12-10 - ghi chú ticket 05: M2 chọn thức ăn bằng danh sách có dấu tích, lượng bằng nút tròn cộng trừ; luật lưu và hàng chờ không đổi, không thêm hộp thoại, Sheet -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi cách trình bày và ẩn Xác nhận khi ngoại tuyến; hành vi nghiệp vụ, hộp thoại và luồng không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->
+<!-- re-verified: 2026-12-10 - ticket 07: không form hay hộp thoại thêm/bớt; ô nhập mã M5 chỉ đổi giao diện -->

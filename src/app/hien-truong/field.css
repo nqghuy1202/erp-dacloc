@@ -224,6 +224,9 @@ svg.hf-i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wid
 .hf-sk-row { height: 60px; border-radius: 0; }
 .hf-sk-row + .hf-sk-row { margin-top: 1px; }
 .hf-banner.hf-spaced { margin-top: 12px; }
+/* Màn Quét: nhãn ô nhập và lỗi dưới ô (biểu tượng + chữ) */
+.hf-lbl { display: block; font-size: 15px; font-weight: 600; color: var(--hf-label2); padding: 0 8px 8px; }
+.hf-field-err { display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; font-size: 15px; font-weight: 600; color: var(--hf-red); }
 
 @media (prefers-reduced-motion: reduce) { .hf-skel, .hf-spin { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .hf-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--hf-cell); } }

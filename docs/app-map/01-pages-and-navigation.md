@@ -29,7 +29,7 @@ ttl_days: 90
 | /hien-truong | M1 Hôm nay | worker, farm_lead |
 | /hien-truong/be, /hien-truong/be/[tankId] | M3 Bể của tôi (danh sách hai nhóm Đang ương / Không có lô), M2 Ghi nhật ký | worker, farm_lead |
 | /hien-truong/canh-bao | M4 Cảnh báo (nhóm cảnh báo, nhãn Khẩn/Theo dõi, nút theo vai trò qua `lib/field/alerts.ts`; ngoại tuyến ẩn Xác nhận) | worker, farm_lead |
-| /hien-truong/quet | M5 Quét | worker, farm_lead |
+| /hien-truong/quet | M5 Quét (6 trạng thái: chờ, đang mở camera, đang quét, bị từ chối quyền, máy chưa hỗ trợ — không khung ngắm, nút Mở là nút chính —, mã lạ) | worker, farm_lead |
 | /hien-truong/toi | Tôi (ngôn ngữ, giao diện, đăng xuất) | worker, farm_lead |
 
 Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (thu gọn thành rail ở chân, nhớ lựa chọn; mobile vào ngăn menu "Mở điều hướng" của `AppShell`); bottom tabs hiện trường 5 mục (thanh tab nổi dạng kính `FieldTabs`; ô đang chọn tính bởi `activeTab` ở `src/lib/field/tabs.ts`: Hôm nay chỉ khi đường dẫn đúng bằng `/hien-truong`, bốn tab còn lại theo tiền tố; số chưa đọc chỉ ở ô Cảnh báo khi > 0). Khung hiện trường (`hien-truong/layout.tsx`) nạp `field.css` (ADR 0006), không thêm/bớt route; `hien-truong/error.tsx` là màn lỗi hiện trường riêng (nút Thử lại cao 48, nói ngoại tuyến + số dòng chờ khi mất mạng); dải `OfflineBanner` gắn vào từng màn ở các ticket sau. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).

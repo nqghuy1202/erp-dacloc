@@ -1,7 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Camera, Flashlight } from "lucide-react";
+import { Camera, CircleAlert, Flashlight } from "lucide-react";
+import { FieldBanner } from "@/components/field/ui";
+import { resolveHref, scanView, type ScanState } from "@/lib/field/scan";
 
 type Detector = { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 
@@ -9,20 +11,28 @@ type Detector = { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }
 export function Scanner({ resolveUrl }: { resolveUrl: string }) {
   const router = useRouter();
   const video = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<"idle" | "starting" | "on" | "denied" | "unsupported">("idle");
+  const [state, setState] = useState<ScanState>("idle");
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [torch, setTorch] = useState(false);
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false);
   const stream = useRef<MediaStream | null>(null);
 
   async function go(raw: string) {
     const v = raw.trim();
-    if (!v) return;
+    if (!v || busy.current) return;
     const m = v.match(/\/truy-xuat\/([\w-]+)/);
     if (m) return router.push(`/truy-xuat/${m[1]}`);
-    const r = await fetch(`${resolveUrl}?code=${encodeURIComponent(v)}`);
-    const j = (await r.json()) as { href?: string };
-    if (j.href) router.push(j.href); else setErr("Mã không thuộc hệ thống");
+    const url = resolveHref(resolveUrl, v)!;
+    busy.current = true; setPending(true); setErr("");
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error("http");
+      const j = (await r.json()) as { href?: string };
+      if (j.href) router.push(j.href); else setErr("Mã không thuộc hệ thống");
+    } catch { setErr("Không tra được mã, kiểm tra mạng rồi bấm Mở lại"); }
+    finally { busy.current = false; setPending(false); }
   }
 
   async function start() {
@@ -49,26 +59,27 @@ export function Scanner({ resolveUrl }: { resolveUrl: string }) {
     try { await track?.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }); setTorch(!torch); } catch { /* máy không hỗ trợ */ }
   }
 
+  const view = scanView(state);
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <div className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-[14px] bg-surface-2">
-        <video ref={video} playsInline muted className={state === "on" ? "h-full w-full object-cover" : "hidden"} />
-        {state !== "on" ? (
-          <button type="button" onClick={start} className="flex min-h-14 items-center gap-2 rounded-[14px] bg-accent px-6 text-base font-bold text-accent-fg">
-            <Camera />{state === "starting" ? "Đang mở camera" : "Quét"}
-          </button>
-        ) : (
-          <button type="button" onClick={toggleTorch} aria-pressed={torch} aria-label="Bật đèn" className="absolute bottom-3 right-3 grid h-12 w-12 place-items-center rounded-full bg-surface"><Flashlight /></button>
-        )}
-      </div>
-      {state === "denied" ? <p role="alert" className="rounded-xl bg-warn-soft p-3 text-sm text-warn-ink">Không có quyền camera · nhập mã bên dưới</p> : null}
-      {state === "unsupported" ? <p className="rounded-xl bg-surface-2 p-3 text-sm text-fg-2">Máy chưa hỗ trợ quét · nhập mã bên dưới</p> : null}
-      <form onSubmit={(e) => { e.preventDefault(); setErr(""); void go(code); }} className="flex flex-col gap-2">
-        <label htmlFor="code" className="text-sm font-semibold text-fg-2">Mã bể hoặc mã lô</label>
-        <input id="code" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" className="min-h-14 rounded-xl border border-line bg-surface px-3 font-mono text-lg uppercase" />
-        {err ? <p role="alert" className="text-sm font-semibold text-bad">{err}</p> : null}
-        <button type="submit" className="min-h-12 rounded-xl border border-line bg-surface font-semibold">Mở</button>
+    <>
+      {view.banner === "denied" ? <FieldBanner tone="warn" title="Không có quyền camera">Nhập mã bên dưới, hoặc cho phép camera trong cài đặt rồi bấm Quét lại.</FieldBanner> : null}
+      {view.banner === "unsupported" ? <FieldBanner tone="warn" title="Máy chưa hỗ trợ quét">Nhập mã bên dưới.</FieldBanner> : null}
+      {view.finder ? (
+        <div className={`hf-finder${state === "on" ? " hf-live" : ""}${view.banner ? "" : " hf-mt"}`}>
+          <video ref={video} playsInline muted className={state === "on" ? "absolute inset-0 h-full w-full object-cover" : "hidden"} />
+          {state === "on" ? <span className="hf-frame" aria-hidden /> : null}
+          {view.scanButton ? <button type="button" onClick={start} className="hf-btn hf-shadow"><Camera size={22} aria-hidden />Quét</button> : null}
+          {view.waiting ? <div className="hf-wait" role="status"><span className="hf-spin" aria-hidden />Đang mở camera</div> : null}
+          {view.hint ? <span className="hf-msg">Đưa mã QR vào khung</span> : null}
+          {view.torch ? <button type="button" onClick={toggleTorch} aria-pressed={torch} aria-label="Bật đèn" className="hf-torch hf-glass"><Flashlight size={22} aria-hidden /></button> : null}
+        </div>
+      ) : null}
+      <form onSubmit={(e) => { e.preventDefault(); void go(code); }} className="hf-pad hf-mt" noValidate>
+        <label htmlFor="code" className="hf-lbl">Mã bể hoặc mã lô</label>
+        <input id="code" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" aria-invalid={err ? true : undefined} aria-describedby={err ? "code-err" : undefined} className="hf-input hf-left" />
+        {err ? <p id="code-err" role="alert" className="hf-field-err"><CircleAlert size={18} aria-hidden />{err}</p> : null}
+        <button type="submit" disabled={pending} className={`hf-btn hf-mt${view.primary === "open" ? "" : " hf-gray hf-h48"}`}>{pending ? <span className="hf-spin" aria-hidden /> : null}Mở</button>
       </form>
-    </div>
+    </>
   );
 }
