@@ -13,4 +13,5 @@
 | outbox.ts | IndexedDB outbox cho nhật ký offline, flush tới /api/logs/sync |
 | field/tabs.ts | `activeTab(path)` — khóa tab hiện trường đang chọn (Hôm nay chỉ khi đúng gốc, còn lại theo tiền tố); `TAB_HREFS` — hàm thuần, có unit test |
 | field/offline.ts | `offlineBannerText(builtAt, now, pending)`, `offlineErrorText(pending)` — câu chữ dải/màn lỗi ngoại tuyến theo giờ Việt Nam (UTC+7), thời điểm hiện tại là đầu vào — hàm thuần, có unit test |
+| field/late.ts | `lateLabel(lateMinutes, taskDone)` — nhãn "Trễ 1 giờ 1 phút" / "Trễ 2 giờ" của việc ở M1; null khi đã xong, chưa tới giờ, trễ ≤ 60 phút hoặc không phải số — hàm thuần, có unit test |
 | field/sync.ts | `syncLabel`, `syncOk` — nhãn viên đồng bộ từ trạng thái hàng chờ của `outbox.subscribe` — hàm thuần, có unit test |

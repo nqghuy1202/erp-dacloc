@@ -703,6 +703,7 @@ ttl_days: 90
 
 **Last Updated**: 2026-11-13
 
+<!-- re-verified: 2026-12-10 - màn Hôm nay chỉ đổi hiển thị (nhãn Trễ ghi giờ và phút, ngưỡng 60 phút giữ nguyên); quy tắc nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - chỉ chỉnh vùng chạm và khoảng đệm giao diện đăng nhập nhanh; server, quy tắc nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-11-13 18:10 - v5 thêm NV16, NV0f, AC-38..52 theo trả lời của user; chưa có code, AC-1..24 không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - chỉ đổi giao diện (ADR 0003): không đổi server, server action, quy tắc nghiệp vụ hay AC; S6 tìm/sắp xếp phía trình duyệt không đổi dữ liệu trả về -->

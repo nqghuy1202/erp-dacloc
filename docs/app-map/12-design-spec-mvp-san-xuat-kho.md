@@ -1,7 +1,7 @@
 # 12 — Design-spec: MVP Sản xuất giống + Kho (Đắc Lộc)
 > Load khi: task chạm UI của sản xuất (trại/bể/lô/nhật ký), xét nghiệm, kho, tổng quan BGĐ, truy xuất QR, cài đặt danh mục.
 covers: src/app/(office), src/app/hien-truong, src/components, src/app/globals.css, themes/dacloc
-last_verified: 2026-12-03
+last_verified: 2026-12-10
 ttl_days: 90
 
 > Oracle GIAO DIỆN. Oracle HÀNH VI là [11-ba-spec-mvp-san-xuat-kho.md](11-ba-spec-mvp-san-xuat-kho.md) — mọi màn dưới đây phục vụ một nghiệp vụ NV0–NV13 và phải làm được các AC tương ứng. Tham chiếu hình: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md) §4.
@@ -113,7 +113,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 - **S17 Kế hoạch**: bảng lô dự kiến theo tháng (bể, ngày thả, số thả, ngày thu, số thu dự kiến), tổng cố định đầu bảng, trạng thái kế hoạch (Nháp · Chờ duyệt · Đã duyệt · Trả lại); sao chép tháng trước.
 - **Bảng nghiệp vụ** (S4, S6, S8, S10–S13, S15, S16): hàng 48px, cột số căn phải tabular-nums, ≤ 7 cột desktop, lọc + tìm ở đầu, hành động phụ trong menu ⋯ cuối dòng, phân trang 50 dòng.
 - **Form nhập** (phiếu nhập, phiếu kết quả, tiếp nhận đàn): Sheet bên phải trên desktop (giữ ngữ cảnh bảng), toàn màn trên mobile. Form > 8 trường hoặc nhiều dòng chi tiết (phiếu nhập, kiểm kê) → trang riêng.
-- **M1 Hôm nay**: đầu màn số lớn "Còn 4/12 việc" + thanh tiến độ ngày; nhóm Bây giờ (gồm việc trễ, nhãn "Trễ 25 phút" / "Trễ 13 giờ"; trễ báo bằng nhãn, không tô viền đỏ cả thẻ) · Sau đó · Đã xong (thu gọn); việc đột xuất có nhãn "Trưởng trại giao".
+- **M1 Hôm nay**: đầu màn số lớn "Còn 4/12 việc" + thanh tiến độ ngày; nhóm Bây giờ (gồm việc trễ, nhãn Trễ chỉ hiện khi trễ quá 60 phút, ghi giờ và phút: "Trễ 1 giờ 1 phút", "Trễ 2 giờ 11 phút", tròn giờ thì "Trễ 2 giờ"; việc đã xong hoặc chưa tới giờ không có nhãn; hàm `lateLabel` ở `src/lib/field/late.ts`, không dùng `fmtSpan` vì hàm đó làm tròn giờ; trễ báo bằng nhãn có biểu tượng, không tô cả dòng) · Sau đó · Đã xong (thu gọn kèm số đếm; dòng đã xong dùng chữ phụ và dấu tích, không làm mờ); việc đột xuất có nhãn "Trưởng trại giao"; mỗi dòng mở đầu bằng biển mã bể; nút "Ghi việc kế tiếp · mã bể" nằm trên thanh tab, mất khi hết việc; chưa được giao bể: "Chưa được giao bể" + hướng dẫn liên hệ trưởng trại, không có nút chính; dải ngoại tuyến kèm số dòng chờ.
 - **M2 Ghi nhật ký**: chọn loại bằng segmented 3 lựa chọn (Cho ăn · Nước · Hao hụt); trường số dùng bàn phím số, bước +/− cỡ 48dp; vật tư cho ăn gợi ý theo lần trước của bể; nút Lưu cố định đáy màn, rộng toàn phần, 56dp. Sau lưu tự chuyển bể kế tiếp.
 
 ## 3. Component (shadcn)
