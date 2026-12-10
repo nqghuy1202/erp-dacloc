@@ -703,6 +703,7 @@ ttl_days: 90
 
 **Last Updated**: 2026-11-13
 
+<!-- re-verified: 2026-12-10 23:00 - trang đăng nhập thêm bản điện thoại, chỉ đổi hiển thị; hành vi đăng nhập, đăng nhập nhanh, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-10 - màn Hôm nay chỉ đổi hiển thị (nhãn Trễ ghi giờ và phút, ngưỡng 60 phút giữ nguyên); quy tắc nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - chỉ chỉnh vùng chạm và khoảng đệm giao diện đăng nhập nhanh; server, quy tắc nghiệp vụ, AC không đổi -->

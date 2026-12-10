@@ -16,6 +16,35 @@ test("đăng nhập nhanh: mở hộp thoại, bấm tài khoản không phải 
   await expect(page.getByRole("heading", { name: "Tổng quan khu sản xuất" })).toBeVisible();
 });
 
+test.describe("điện thoại 375", () => {
+  test.use({ viewport: { width: 375, height: 800 } });
+
+  test("đăng nhập nhanh bằng tấm trượt: gom nhóm, Esc đóng, chạm tài khoản tới trang chính của vai", async ({ page }) => {
+    await page.goto("/dang-nhap");
+    // bản điện thoại: có hình vẽ, nhóm hai ô nhập; bản màn rộng bị ẩn
+    await expect(page.getByRole("img", { name: /tôm giống/ })).toBeVisible();
+    await expect(page.locator("#m-empCode")).toBeVisible();
+    await expect(page.locator("#empCode")).toBeHidden();
+    await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();
+    const sheet = page.getByRole("dialog", { name: "Đăng nhập nhanh" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("heading").first()).toBeVisible();
+    await expect(sheet.getByText("Quản trị hệ thống")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();
+    await sheet.getByRole("button", { name: /Nguyễn Văn An/ }).click();
+    await expect(page).not.toHaveURL(/dang-nhap/, { timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Tổng quan khu sản xuất" })).toBeVisible();
+  });
+});
+
+test("màn rộng 1280 không có hình vẽ của bản điện thoại", async ({ page }) => {
+  await page.goto("/dang-nhap");
+  await expect(page.getByRole("img", { name: /tôm giống/ })).toHaveCount(0);
+  await expect(page.locator("#empCode")).toBeVisible();
+});
+
 test("quản trị tắt công tắc thì trang đăng nhập không còn nút đăng nhập nhanh", async ({ page, browser }) => {
   await login(page, "AD01");
   await page.goto("/cai-dat/nguoi-dung");

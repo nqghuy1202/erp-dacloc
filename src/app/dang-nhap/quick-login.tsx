@@ -8,21 +8,11 @@ import { Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
+import { groupByDepartment, type QuickAccount } from "@/lib/field/accounts";
 import { quickLogin } from "../actions";
 
-export type QuickAccount = { id: number; empCode: string; name: string; position: string; department: string };
+export type { QuickAccount };
 type Labels = { open: string; title: string; hint: string; empty: string; other: string; signingIn: string };
-
-/** Nhóm các hàng LIỀN NHAU cùng phòng ban (server đã xếp thứ tự nhóm); phòng ban trống = nhóm "Khác". */
-function groupByDepartment(accounts: QuickAccount[]) {
-  const groups: { department: string; items: QuickAccount[] }[] = [];
-  for (const a of accounts) {
-    const last = groups[groups.length - 1];
-    if (last && last.department === a.department) last.items.push(a);
-    else groups.push({ department: a.department, items: [a] });
-  }
-  return groups;
-}
 
 /** Nút phụ + hộp thoại đăng nhập nhanh. Mỗi hàng gửi form (userId) tới `quickLogin`; thành công thì server chuyển trang, lỗi hiện trong hộp thoại và hộp thoại không đóng. */
 export function QuickLogin({ accounts, labels }: { accounts: QuickAccount[]; labels: Labels }) {

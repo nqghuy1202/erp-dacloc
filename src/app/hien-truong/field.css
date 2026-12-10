@@ -198,6 +198,10 @@ svg.hf-i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wid
 :root[data-theme="dark"] .hf-sheet .hf-group { background: var(--hf-cell2); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .hf-sheet .hf-group { background: var(--hf-cell2); } }
 .hf-sheet .hf-cap:first-of-type { padding-top: 12px; }
+/* Phần thân cuộn của tấm trượt (đầu 69px = nắm kéo + thanh tiêu đề đứng yên) và hiệu ứng trượt từ đáy */
+.hf-sheet-scroll { overflow-y: auto; overscroll-behavior: contain; height: calc(100% - 69px); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.hf-sheet.hf-slide { animation: hf-rise .28s ease-out; }
+@keyframes hf-rise { from { transform: translateY(100%); } }
 
 /* Đăng nhập: hình minh họa ngành giống thủy sản (lớp nội dung, không có chữ đè lên) */
 .hf-hero { display: block; width: 100%; height: 250px; margin-top: -62px; }
@@ -228,6 +232,6 @@ svg.hf-i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wid
 .hf-lbl { display: block; font-size: 15px; font-weight: 600; color: var(--hf-label2); padding: 0 8px 8px; }
 .hf-field-err { display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; font-size: 15px; font-weight: 600; color: var(--hf-red); }
 
-@media (prefers-reduced-motion: reduce) { .hf-skel, .hf-spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hf-skel, .hf-spin, .hf-sheet.hf-slide { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .hf-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--hf-cell); } }
 }

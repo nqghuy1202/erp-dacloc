@@ -1,7 +1,7 @@
 # src/components
 
 > Load khi: thêm/sửa UI dùng chung. Hệ thiết kế: Astryx, theme `dacloc` ([ADR 0003](../../docs/decisions/0003-design-system-astryx.md), design-spec 12 §5). Tra component: `npx astryx search "<cần gì>"`, `npx astryx component <Tên>`.
-> Luật: văn phòng dùng component Astryx; PWA hiện trường + đăng nhập KHÔNG import `@astryxdesign/core` (chỉ `field/*`, `ui/form.tsx`, `ui/progress.tsx`, `ui/cn.ts`, `theme-mode.tsx`, `roles.ts`) — đo bundle bằng `npm run build` trước khi đổi.
+> Luật: văn phòng dùng component Astryx; PWA hiện trường KHÔNG import `@astryxdesign/core` (chỉ `field/*`, `ui/form.tsx`, `ui/progress.tsx`, `ui/cn.ts`, `theme-mode.tsx`, `roles.ts`) — đo bundle bằng `npm run build` trước khi đổi. Trang đăng nhập có hai bản trong cùng trang: bản điện thoại (< 768px, `app/dang-nhap/mobile.tsx` + `hero.tsx`) dùng lớp nhẹ `hf-*` và `field/*`, KHÔNG nhập Astryx; bản màn rộng (từ 768px, `form.tsx`, `quick-login.tsx`) giữ Astryx. Máy chủ dựng cả hai, CSS (`md:hidden` / `hidden md:flex`) chọn bản hiển thị.
 
 | File | Việc |
 |---|---|

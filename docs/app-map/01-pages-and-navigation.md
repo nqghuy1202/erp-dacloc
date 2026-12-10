@@ -7,7 +7,7 @@ ttl_days: 90
 
 | Route | Màn (design-spec 12) | Vai trò |
 |---|---|---|
-| /dang-nhap | Đăng nhập (form tên đăng nhập + mật khẩu; khi công tắc đăng nhập nhanh bật có thêm nút phụ "Đăng nhập nhanh" mở hộp thoại danh sách tài khoản — ADR 0005; đã đăng nhập → trang chính vai trò) | công khai |
+| /dang-nhap | Đăng nhập (form tên đăng nhập + mật khẩu; khi công tắc đăng nhập nhanh bật có thêm nút phụ "Đăng nhập nhanh" mở hộp thoại danh sách tài khoản — ADR 0005; đã đăng nhập → trang chính vai trò; dưới 768px là bố cục điện thoại: hình tôm giống ở đầu màn, hai ô trong một nhóm, nút phụ mở tấm trượt từ đáy — máy chủ dựng cả hai bản, CSS chọn; từ 768px giữ bản Astryx) | công khai |
 | / | S1 Tổng quan | director, farm_lead, admin |
 | /san-xuat/ke-hoach | S17 Kế hoạch | farm_lead, director |
 | /san-xuat/trai, /san-xuat/trai/[farmId] | S2 Trại | farm_lead, director, lab |
@@ -35,6 +35,7 @@ ttl_days: 90
 Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (thu gọn thành rail ở chân, nhớ lựa chọn; mobile vào ngăn menu "Mở điều hướng" của `AppShell`); bottom tabs hiện trường 5 mục (thanh tab nổi dạng kính `FieldTabs`; ô đang chọn tính bởi `activeTab` ở `src/lib/field/tabs.ts`: Hôm nay chỉ khi đường dẫn đúng bằng `/hien-truong`, bốn tab còn lại theo tiền tố; số chưa đọc chỉ ở ô Cảnh báo khi > 0). Khung hiện trường (`hien-truong/layout.tsx`) nạp `field.css` (ADR 0006), không thêm/bớt route; `hien-truong/error.tsx` là màn lỗi hiện trường riêng (nút Thử lại cao 48, nói ngoại tuyến + số dòng chờ khi mất mạng); dải `OfflineBanner` gắn vào từng màn ở các ticket sau. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
 
 <!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; route, vai trò, mục tab không đổi -->
+<!-- re-verified: 2026-12-10 23:00 - /dang-nhap thêm bản điện thoại dưới 768px (hình tôm giống, nhóm ô, tấm trượt Đăng nhập nhanh); không thêm route, vai trò không đổi -->
 <!-- re-verified: 2026-12-10 - màn Hôm nay (/hien-truong) đổi nội dung: nhóm danh sách, biển mã bể, nhãn Trễ giờ và phút, dải ngoại tuyến; route, vai trò, mục tab không đổi -->
 <!-- re-verified: 2026-12-10 - khung hiện trường đổi dáng (thanh tab nổi, thanh đầu, màn chờ tải khung xương); route, vai trò, mục tab không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - sửa hiển thị nhỏ ở công tắc và hộp thoại đăng nhập nhanh (vùng chạm, khoảng đệm); route, điều hướng, vai trò không đổi -->

@@ -224,6 +224,7 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 - v7 (2026-12-10): M5 Quét có sáu trạng thái (chờ, đang mở camera, đang quét, bị từ chối quyền, máy chưa hỗ trợ, mã lạ); máy chưa hỗ trợ KHÔNG vẽ khung ngắm và không có nút Quét, chỉ còn dải báo, ô nhập mã và nút Mở là nút chính; bị từ chối vẫn giữ khung ngắm + nút Quét để quét lại; lỗi "Mã không thuộc hệ thống" và lỗi mạng hiện dưới ô nhập có biểu tượng và chữ; Mở không gửi lặp khi đang tra. Phần hiển thị: `src/lib/field/scan.ts`.
 
 **Last Updated**: 2026-11-15
+<!-- re-verified: 2026-12-10 23:00 - trang đăng nhập thêm bản điện thoại theo mockup đã duyệt (lớp nhẹ hf-*, token --hf-*, nút 56/44/48, tấm trượt); văn phòng và token Astryx không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - công tắc đăng nhập nhanh có vùng chạm 44px trên cảm ứng, hộp thoại thêm khoảng đệm trên bằng token; đúng quy tắc touch target, không đổi layout/token/component -->
 <!-- re-verified: 2026-12-01 18:30 - E5-02 bể: chỉ đổi danh sách cột trong ImportForm sẵn có và thêm hàm hiển thị số đo bể (chưa có màn hiện thể tích); không đổi layout/token/component -->
 <!-- re-verified: 2026-12-01 16:40 - E5-02 chỉ thêm một option Select và đổi nhãn qua từ điển, không đổi layout/token/component -->
