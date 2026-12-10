@@ -26,7 +26,7 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 | Khai báo cơ sở · Sửa cơ sở (mã, tên tổ chức, mã số DN, địa chỉ, điện thoại, email; chỉ admin; Sheet dùng chung cho tạo và sửa, xong thấy ngay dòng trong bảng) | /khai-bao/co-so | createSite · updateSite | AC-37 |
 | Nạp giấy từ tệp (Sheet; chọn cơ sở, số giấy, lần cấp, ngày cấp, cơ quan cấp, tệp CSV `farmName,tankName,identCode,areaM2[,address]`, link tải `/mau-nap-giay.csv`; chỉ admin; Sheet giữ mở để hiện "N dòng đã lưu, M dòng lỗi" + bảng dòng lỗi với lý do bằng lời vi/en; trang phía sau cập nhật ngay) | /khai-bao/co-so | importCertificateAction → parseCertificateCsv · importCertificate | AC-53, AC-54, AC-57, AC-58 |
 | Thêm người dùng (mã NV lưu chữ thường theo quy ước `chức vụ_phòng ban_stt`, gợi ý `tp_rnd_01`, ADR 0004) · Sửa trại · Khoá | S16 | createUser · setUserFarms · setUserActive | — |
-| Ghi nhật ký (offline) | M2 | outbox → /api/logs/sync | AC-6..9 |
+| Ghi nhật ký (offline) | M2 (thức ăn chọn trong danh sách có dấu tích; lượng bằng nút tròn cộng trừ; luật lưu ở `lib/field/log.ts`) | outbox → /api/logs/sync | AC-6..9 |
 | Xác nhận cảnh báo | M4, /thong-bao | ackAlert | AC-10 |
 
 <!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; form, hộp thoại không đổi -->
@@ -58,3 +58,4 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 <!-- re-verified: 2026-12-10 - ticket 02 thêm dải ngoại tuyến và viết lại màn lỗi hiện trường; không thêm hộp thoại, form, Sheet -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dùng FieldEmpty mở rộng (body, action, role); không thêm hộp thoại, form, Sheet -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 là danh sách hai nhóm, không thêm hộp thoại, form, Sheet -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 05: M2 chọn thức ăn bằng danh sách có dấu tích, lượng bằng nút tròn cộng trừ; luật lưu và hàng chờ không đổi, không thêm hộp thoại, Sheet -->

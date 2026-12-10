@@ -31,3 +31,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-10 - ticket 02 chỉ thêm dải ngoại tuyến và màn lỗi hiện trường; flow, route, vai trò không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng; flow, route, vai trò không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 đổi bố cục, flow, route, vai trò không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 05: M2 đổi bố cục, flow ghi rồi sang bể kế tiếp, route, vai trò không đổi -->

@@ -54,3 +54,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-03 00:10 - route và điều hướng không đổi, /dang-nhap vẫn công khai, chỉ đổi cách nạp trạng thái đăng nhập nhanh -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng; route và điều hướng không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 thành danh sách hai nhóm; route và điều hướng không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 05: route và điều hướng không đổi; hai màn bị chặn có nút Về Bể của tôi -->
