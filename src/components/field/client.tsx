@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { Check } from "lucide-react";
 import { cn } from "@/components/ui/cn";
+import { THEME_CHOICES, themeValue, type ThemeChoice } from "@/lib/field/theme";
 import { FIELD_BTN, type FieldBtnVariant } from "./ui";
 
 // Điều khiển nhẹ cho PWA hiện trường (không import component Astryx — xem field/ui.tsx).
@@ -20,23 +22,23 @@ export function FieldSubmit({ children, variant = "primary", className }: { chil
  *  không kéo theo chunk Theme/i18n của Astryx (đo: /hien-truong/toi +64% khi import). */
 export const THEME_EVENT = "dacloc:theme";
 
-/** Nhóm chọn sáng/tối ở màn Tôi. */
-export function FieldThemeToggle({ labels }: { labels: [string, string] }) {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const set = document.documentElement.dataset.theme;
-    setDark(set ? set === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
-  }, []);
-  const pick = (t: "light" | "dark") => { setDark(t === "dark"); window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: t })); };
+/** Danh sách ba lựa chọn giao diện (Theo máy, Sáng, Tối) ở màn Tôi, dòng đang chọn có dấu tích.
+ *  `initial` là giá trị cookie `theme` do server đọc; bấm lại dòng đang chọn thì không làm gì. */
+export function FieldThemeToggle({ labels, initial }: { labels: Record<ThemeChoice | "group", string>; initial: ThemeChoice }) {
+  const [choice, setChoice] = useState<ThemeChoice>(initial);
+  const pick = (c: ThemeChoice) => {
+    if (c === choice) return;
+    setChoice(c);
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: themeValue(c) }));
+  };
   return (
-    <div className="inline-flex gap-1 rounded-ctl bg-surface-2 p-1 text-[13px]" role="group" aria-label="Giao diện">
-      {(["light", "dark"] as const).map((t, i) => {
-        const on = (t === "dark") === dark;
-        return (
-          <button key={t} type="button" aria-pressed={on} onClick={() => pick(t)}
-            className={cn("min-h-11 rounded-ctl px-4 font-medium", on ? "bg-surface text-fg shadow-sm" : "text-fg-2")}>{labels[i]}</button>
-        );
-      })}
+    <div className="hf-group" role="group" aria-label={labels.group}>
+      {THEME_CHOICES.map((c) => (
+        <button key={c} type="button" aria-pressed={c === choice} onClick={() => pick(c)} className="hf-cell">
+          <span className="hf-grow hf-t17r">{labels[c]}</span>
+          {c === choice ? <Check className="hf-check" aria-hidden /> : null}
+        </button>
+      ))}
     </div>
   );
 }

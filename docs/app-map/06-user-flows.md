@@ -37,3 +37,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-10 - ticket 07: luồng quét mã (M5 → M2/S14) không đổi; chỉ đổi hiển thị trạng thái -->
 <!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
 <!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 22:00 - ticket 08 ghi chú: màn Tôi đổi dạng danh sách và thêm lựa chọn giao diện Theo máy; biểu mẫu, luồng và hành vi nghiệp vụ không đổi (đổi ngôn ngữ, đăng xuất giữ nguyên) -->

@@ -19,7 +19,7 @@ export function Providers({ initialMode, locale, children }: { initialMode: Them
   }, []);
   // Nút sáng/tối của PWA hiện trường phát sự kiện thay vì dùng ngữ cảnh (giữ bundle hiện trường nhẹ — field/client.tsx)
   useEffect(() => {
-    const on = (e: Event) => { const m = (e as CustomEvent).detail; if (m === "light" || m === "dark") setMode(m); };
+    const on = (e: Event) => { const m = (e as CustomEvent).detail; if (m === "light" || m === "dark" || m === "system") setMode(m); };
     window.addEventListener("dacloc:theme", on);
     return () => window.removeEventListener("dacloc:theme", on);
   }, [setMode]);

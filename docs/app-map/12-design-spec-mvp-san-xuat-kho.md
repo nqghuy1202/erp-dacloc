@@ -100,6 +100,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | M3 | Bể của tôi (mobile) | product | tab `Bể` | Danh sách hai nhóm (không còn lưới): "Đang ương" (bể có lô, xếp theo mã; biển mã, giai đoạn, pH và nhiệt độ lần đo gần nhất hoặc "Chưa đo nước", nhãn đỏ có biểu tượng và chữ khi có cảnh báo, mũi tên) và "Không có lô" (trống/chờ vệ sinh, xếp theo mã, không mũi tên, không bấm) | Mở ghi nhật ký | Ghi nhật ký | NV4 |
 | M4 | Cảnh báo (mobile) | product | tab, thông báo đẩy | Xem và xác nhận cảnh báo (một nhóm, mỗi cảnh báo một dòng: nhãn Khẩn đỏ / Theo dõi cam kèm biểu tượng, thời gian, tiêu đề, chi tiết, không viền đỏ cả thẻ; công nhân có "Đo lại" khi gắn bể, trưởng trại có "Mở lô" khi gắn lô và "Xác nhận" nhuộm nhẹ khi đang mở; khi ngoại tuyến hiện dải ngoại tuyến kèm "Xác nhận cần có mạng" và nút Xác nhận ẩn, có mạng lại hiện lại; luật nút ở `lib/field/alerts.ts`) | Mở S7/S3 tương ứng | Xác nhận | NV7 · AC-9, AC-10 |
 | M5 | Quét (mobile) | product | tab `Quét` | Quét QR bể (→ M2) hoặc QR lô (→ S14) | Màn đích | Quét | NV4, NV13 |
+| M6 | Tôi (mobile) | product | tab `Tôi` | Kiểu trang Cài đặt: đầu màn là tên, vai trò, mã nhân viên; trưởng trại có nhóm "Trại của tôi" (Lưới bể & lô, Yêu cầu vật tư) kèm chú thích mở ở giao diện văn phòng; Ngôn ngữ là danh sách có dấu tích; Giao diện có ba lựa chọn Theo máy, Sáng, Tối (mặc định Theo máy khi chưa chọn; Theo máy xóa cookie `theme`; ánh xạ ở `lib/field/theme.ts`); nút Đăng xuất chữ đỏ nằm riêng ở cuối | Văn phòng (dòng Trại của tôi) | Đổi ngôn ngữ / giao diện / Đăng xuất | NV0 |
 
 ## 2. Layout & mật độ (từng màn chính)
 - **S1 Tổng quan** (trả lời: đạt kế hoạch chưa, trại nào chậm):
@@ -241,3 +242,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - ticket 07: M5 Quét sáu trạng thái, máy chưa hỗ trợ không khung ngắm (v7) -->
 <!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
 <!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 - màn Tôi (M6) dùng FieldGroup/FieldRow sẵn có; lựa chọn giao diện ba giá trị, không thêm token hay thành phần Astryx -->
