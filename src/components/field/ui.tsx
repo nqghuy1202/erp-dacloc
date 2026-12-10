@@ -12,11 +12,14 @@ export function FieldBadge({ tone = "neu", children }: { tone?: FieldTone; child
   return <span className={cn("hf-chip", TONE[tone])}>{children}</span>;
 }
 
-export function FieldEmpty({ title, icon }: { title: string; icon?: ReactNode }) {
+/** Màn trống/lỗi: biểu tượng + tiêu đề; `body` (các `<span>` hướng dẫn) và `action` (nút, vd `hf-btn hf-h48`) là tuỳ chọn; `role="alert"` cho màn lỗi. */
+export function FieldEmpty({ title, icon, body, action, role }: { title: string; icon?: ReactNode; body?: ReactNode; action?: ReactNode; role?: "alert" | "status" }) {
   return (
-    <div className="hf-empty">
+    <div className="hf-empty" role={role}>
       {icon}
       <b>{title}</b>
+      {body}
+      {action}
     </div>
   );
 }

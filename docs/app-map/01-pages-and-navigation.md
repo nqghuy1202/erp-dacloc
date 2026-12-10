@@ -50,3 +50,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-02 12:00 - không thêm route, không đổi điều hướng; /xet-nghiem chỉ bỏ nền đỏ cả hàng của mẫu quá hạn -->
 <!-- re-verified: 2026-12-02 22:55 - đối chiếu tickets 01 đăng nhập nhanh: không thêm route, không đổi điều hướng; /cai-dat/nguoi-dung vẫn chỉ admin (chỉ thêm mục công tắc trong trang) -->
 <!-- re-verified: 2026-12-03 00:10 - route và điều hướng không đổi, /dang-nhap vẫn công khai, chỉ đổi cách nạp trạng thái đăng nhập nhanh -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng; route và điều hướng không đổi -->

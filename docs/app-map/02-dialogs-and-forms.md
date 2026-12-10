@@ -54,3 +54,4 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 <!-- re-verified: 2026-12-02 23:10 - thêm hộp thoại Đăng nhập nhanh (Astryx Dialog + List) ở /dang-nhap; form đăng nhập thường, Sheet/ActionForm/ConfirmSubmit không đổi -->
 <!-- re-verified: 2026-12-10 - ticket 01 lô giao diện hiện trường chỉ đổi dáng khung (thanh tab, thanh đầu, màn chờ tải); hộp thoại, form, Sheet, xác nhận không đổi -->
 <!-- re-verified: 2026-12-10 - ticket 02 thêm dải ngoại tuyến và viết lại màn lỗi hiện trường; không thêm hộp thoại, form, Sheet -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dùng FieldEmpty mở rộng (body, action, role); không thêm hộp thoại, form, Sheet -->

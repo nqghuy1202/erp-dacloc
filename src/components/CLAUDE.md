@@ -22,7 +22,7 @@
 | shell/nav.ts | Danh mục điều hướng văn phòng theo vai trò |
 | shell/frame.tsx | Shell: Astryx AppShell + TopNav (logo, chuông/sáng-tối/tài khoản) + SideNav (thu gọn thành rail, nhớ ở localStorage; mobile ngăn menu tự động) |
 | shell/account-menu.tsx · bell.tsx · initials.ts | Popover tài khoản (tên/vai trò/ngôn ngữ/đăng xuất), chuông số cảnh báo, chữ cái đầu |
-| field/ui.tsx · client.tsx | Bản nhẹ cho PWA theo lớp `hf-*` của `app/hien-truong/field.css` (ADR 0006): FieldBadge, FieldEmpty, FieldLinkButton (56dp), `FIELD_BTN` (primary, tinted nhuộm nhẹ, gray/secondary xám, danger), FieldPlate (biển mã bể), FieldGroup + FieldRow (nhóm danh sách), FieldBanner (dải báo err/warn/ok) · FieldSubmit, FieldThemeToggle |
+| field/ui.tsx · client.tsx | Bản nhẹ cho PWA theo lớp `hf-*` của `app/hien-truong/field.css` (ADR 0006): FieldBadge, FieldEmpty (title, icon, `body`, `action`, `role` tuỳ chọn), FieldLinkButton (56dp), `FIELD_BTN` (primary, tinted nhuộm nhẹ, gray/secondary xám, danger), FieldPlate (biển mã bể), FieldGroup + FieldRow (nhóm danh sách), FieldBanner (dải báo err/warn/ok) · FieldSubmit, FieldThemeToggle |
 | field/offline-banner.tsx | `OfflineBanner({ builtAt, showPending })` — dải "Đang ngoại tuyến" dùng `FieldBanner`, nghe `outbox.subscribe`, chỉ hiện khi mất mạng, không gửi yêu cầu; câu chữ ở `lib/field/offline.ts` |
 | field/tabs.tsx · top.tsx · sync-badge.tsx | Thanh tab nổi dạng kính 5 ô (ô chọn tính ở `lib/field/tabs.ts`), thanh đầu `FieldTop` (mặc định tiêu đề lớn 34; `variant="back"` + `backHref`/`backLabel` = nút quay lại + tiêu đề giữa; `left` giữ tương thích), viên đồng bộ dạng kính (nhãn ở `lib/field/sync.ts`) |
 | charts/weekly.tsx | Biểu đồ sản lượng tuần (SVG, màu theo biến Astryx) |
