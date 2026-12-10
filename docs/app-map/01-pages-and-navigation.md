@@ -60,3 +60,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
 <!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->
 <!-- re-verified: 2026-12-10 - màn Tôi đổi nội dung: nhóm danh sách, giao diện ba lựa chọn Theo máy/Sáng/Tối; route, vai trò, mục tab không đổi -->
+<!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->

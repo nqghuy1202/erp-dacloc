@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Check } from "lucide-react";
 import { cn } from "@/components/ui/cn";
-import { THEME_CHOICES, themeValue, type ThemeChoice } from "@/lib/field/theme";
+import { THEME_CHOICES, nextChoice, themeValue, type ThemeChoice } from "@/lib/field/theme";
 import { FIELD_BTN, type FieldBtnVariant } from "./ui";
 
 // Điều khiển nhẹ cho PWA hiện trường (không import component Astryx — xem field/ui.tsx).
@@ -27,9 +27,10 @@ export const THEME_EVENT = "dacloc:theme";
 export function FieldThemeToggle({ labels, initial }: { labels: Record<ThemeChoice | "group", string>; initial: ThemeChoice }) {
   const [choice, setChoice] = useState<ThemeChoice>(initial);
   const pick = (c: ThemeChoice) => {
-    if (c === choice) return;
-    setChoice(c);
-    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: themeValue(c) }));
+    const next = nextChoice(choice, c);
+    if (!next) return;
+    setChoice(next);
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: themeValue(next) }));
   };
   return (
     <div className="hf-group" role="group" aria-label={labels.group}>

@@ -11,3 +11,13 @@ export function themeChoice(stored: string | null | undefined): ThemeChoice {
 export function themeValue(choice: ThemeChoice): ThemeChoice {
   return choice;
 }
+
+/** Bấm một lựa chọn: trả lựa chọn mới, hoặc null khi trùng lựa chọn đang chọn (gửi lặp, không đổi gì). */
+export function nextChoice(current: ThemeChoice, picked: ThemeChoice): ThemeChoice | null {
+  return picked === current ? null : picked;
+}
+
+/** Nơi nghe sự kiện `dacloc:theme`: nhận "light", "dark", "system"; còn lại (lạ, thiếu, không phải chuỗi) trả null để bỏ qua. */
+export function parseThemeEvent(detail: unknown): ThemeChoice | null {
+  return detail === "light" || detail === "dark" || detail === "system" ? detail : null;
+}
