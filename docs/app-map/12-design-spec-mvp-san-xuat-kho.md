@@ -231,4 +231,5 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-02 11:00 - không đổi bố cục/component/token; ô mã NV ở đăng nhập và thêm người dùng chỉ đổi thuộc tính nhập liệu (autoCapitalize none, bỏ chữ hoa cưỡng bức, placeholder gợi ý) -->
 <!-- re-verified: 2026-12-02 12:00 - S8 Hàng đợi mẫu: bỏ nền đỏ cả hàng cho mẫu quá hạn, chỉ giữ chip trạng thái/hạn (ma trận trạng thái S8 sửa ở dòng S8); các màn khác không đổi -->
 <!-- re-verified: 2026-12-02 22:55 - S16 Người dùng & quyền thêm một mục công tắc (Switch lưu ngay) phía trên bảng; ma trận trạng thái đủ (đang lưu, lỗi, thành công); không đổi màn khác -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; mô tả M1 không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng (body, action, role), nội dung và nút Thử lại cao 48 không đổi -->

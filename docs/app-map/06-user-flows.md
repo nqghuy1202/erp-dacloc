@@ -7,6 +7,7 @@ ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
 
+<!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; luồng không đổi -->
 <!-- re-verified: 2026-12-10 - màn Hôm nay đổi bố cục và cách ghi nhãn Trễ; luồng M1 → M2 và nút Ghi việc kế tiếp không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - chỉ chỉnh vùng chạm công tắc và khoảng đệm hộp thoại đăng nhập nhanh; flow, route, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-11-13 16:20 - thêm thanh header văn phòng chỉ chạm UI shell; flow, route, nghiệp vụ, AC (kể cả AC-20 chuyển ngôn ngữ giữ số liệu) không đổi -->

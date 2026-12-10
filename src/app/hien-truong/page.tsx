@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight, Check, ChevronRight, ClipboardList, Clock } from "lucide-react";
 import { db } from "@/lib/db/client";
 import { lateLabel } from "@/lib/field/late";
