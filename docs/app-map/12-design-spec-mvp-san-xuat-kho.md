@@ -239,3 +239,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - M4 Cảnh báo dùng FieldGroup/FieldRow/FieldBadge/FieldBanner và lớp hf-* sẵn có, không thêm component/token; nút Xác nhận ẩn khi ngoại tuyến -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->
 <!-- re-verified: 2026-12-10 - ticket 07: M5 Quét sáu trạng thái, máy chưa hỗ trợ không khung ngắm (v7) -->
+<!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->

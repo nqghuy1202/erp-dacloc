@@ -36,3 +36,32 @@ export function resolveHref(base: string, raw: string): string | null {
   const v = raw.trim();
   return v ? `${base}?code=${encodeURIComponent(v)}` : null;
 }
+
+export type LookupResult =
+  | { kind: "empty" }
+  | { kind: "busy" }
+  | { kind: "href"; href: string }
+  | { kind: "unknown" }
+  | { kind: "error" };
+
+export type LookupFetch = (url: string, init: { signal: AbortSignal }) => Promise<{ ok: boolean; json: () => Promise<unknown> }>;
+
+/** Luồng tra mã: mã trống → empty (không gọi mạng); đang có lần tra chạy (`lock.busy`) → busy (không gọi lần hai);
+ *  có `href` → href; không có → unknown ("Mã không thuộc hệ thống"); lỗi mạng, HTTP lỗi hoặc quá 10 giây → error.
+ *  `lock` do nơi gọi giữ để chặn gửi lặp; luôn được nhả khi xong, kể cả khi lỗi. */
+export async function lookupCode(fetchFn: LookupFetch, base: string, raw: string, lock: { busy: boolean }): Promise<LookupResult> {
+  const url = resolveHref(base, raw);
+  if (!url) return { kind: "empty" };
+  if (lock.busy) return { kind: "busy" };
+  lock.busy = true;
+  try {
+    const r = await fetchFn(url, { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return { kind: "error" };
+    const j = (await r.json()) as { href?: string };
+    return j.href ? { kind: "href", href: j.href } : { kind: "unknown" };
+  } catch {
+    return { kind: "error" };
+  } finally {
+    lock.busy = false;
+  }
+}

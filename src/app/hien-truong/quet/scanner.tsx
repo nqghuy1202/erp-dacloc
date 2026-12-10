@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Camera, CircleAlert, Flashlight } from "lucide-react";
 import { FieldBanner } from "@/components/field/ui";
-import { resolveHref, scanView, type ScanState } from "@/lib/field/scan";
+import { lookupCode, scanView, type ScanState } from "@/lib/field/scan";
 
 type Detector = { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 
@@ -16,23 +16,20 @@ export function Scanner({ resolveUrl }: { resolveUrl: string }) {
   const [err, setErr] = useState("");
   const [torch, setTorch] = useState(false);
   const [pending, setPending] = useState(false);
-  const busy = useRef(false);
+  const lock = useRef({ busy: false });
   const stream = useRef<MediaStream | null>(null);
 
   async function go(raw: string) {
     const v = raw.trim();
-    if (!v || busy.current) return;
+    if (!v || lock.current.busy) return;
     const m = v.match(/\/truy-xuat\/([\w-]+)/);
     if (m) return router.push(`/truy-xuat/${m[1]}`);
-    const url = resolveHref(resolveUrl, v)!;
-    busy.current = true; setPending(true); setErr("");
-    try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
-      if (!r.ok) throw new Error("http");
-      const j = (await r.json()) as { href?: string };
-      if (j.href) router.push(j.href); else setErr("Mã không thuộc hệ thống");
-    } catch { setErr("Không tra được mã, kiểm tra mạng rồi bấm Mở lại"); }
-    finally { busy.current = false; setPending(false); }
+    setErr(""); setPending(true);
+    const res = await lookupCode(fetch, resolveUrl, v, lock.current);
+    setPending(false);
+    if (res.kind === "href") router.push(res.href);
+    else if (res.kind === "unknown") setErr("Mã không thuộc hệ thống");
+    else if (res.kind === "error") setErr("Không tra được mã, kiểm tra mạng rồi bấm Mở lại");
   }
 
   async function start() {
