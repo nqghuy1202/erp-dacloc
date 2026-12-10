@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import type { ReactNode } from "react";
+import { Ban, Grid2x2 } from "lucide-react";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { logs, lots, materials, stages, tankWorkers, tanks, users, waterThresholds } from "@/lib/db/schema";
@@ -7,6 +8,7 @@ import { requireActor } from "@/lib/session";
 import { assertCanLogTank } from "@/server/access";
 import { AppError } from "@/server/errors";
 import { FieldTop } from "@/components/field/top";
+import { FIELD_BTN, FieldEmpty, FieldPlate } from "@/components/field/ui";
 import { LogForm } from "./log-form";
 
 export const dynamic = "force-dynamic";
@@ -16,17 +18,19 @@ export default async function LogPage({ params, searchParams }: { params: Promis
   const { tankId: raw } = await params;
   const sp = await searchParams;
   const tankId = Number(raw);
-  const back = <Link href="/hien-truong" aria-label="Quay lại" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line"><ChevronLeft /></Link>;
+  const top = (title: ReactNode, sub?: string) => <FieldTop variant="back" backHref="/hien-truong" backLabel="Hôm nay" title={title} sub={sub} />;
+  const toTanks = <Link href="/hien-truong/be" className={`${FIELD_BTN.gray} hf-h48`}>Về Bể của tôi</Link>;
   try {
     if (!Number.isInteger(tankId)) throw new AppError("not_found");
     await assertCanLogTank(db, actor, tankId);
   } catch (e) {
     const msg = e instanceof AppError && e.code === "forbidden" ? "Bể này không được giao cho bạn" : "Không tìm thấy bể";
-    return (<><FieldTop title="Ghi nhật ký" left={back} /><p role="alert" className="m-4 rounded-xl bg-bad-soft p-4 font-medium text-bad-ink">{msg}</p></>);
+    const body = e instanceof AppError && e.code === "forbidden" ? "Chỉ ghi được nhật ký cho bể trong danh sách Bể của tôi." : "Bể này không có trong hệ thống.";
+    return (<>{top("Ghi nhật ký")}<FieldEmpty role="alert" title={msg} icon={<Ban aria-hidden />} body={<span>{body}</span>} action={toTanks} /></>);
   }
   const [tank] = await db.select().from(tanks).where(eq(tanks.id, tankId));
   const [row] = await db.select({ l: lots, st: stages }).from(lots).innerJoin(stages, eq(stages.id, lots.stageId)).where(and(eq(lots.tankId, tankId), eq(lots.status, "rearing")));
-  if (!row) return (<><FieldTop title={tank.code} left={back} /><p className="m-4 rounded-xl bg-surface-2 p-4 text-fg-2">Bể không có lô đang ương</p></>);
+  if (!row) return (<>{top(<FieldPlate large>{tank.code}</FieldPlate>)}<FieldEmpty title="Bể không có lô đang ương" icon={<Grid2x2 aria-hidden />} body={<span>Chỉ ghi nhật ký được khi bể có lô.</span>} action={toTanks} /></>);
   const thr = await db.select().from(waterThresholds).where(eq(waterThresholds.stageId, row.st.id));
   const mats = await db.select({ id: materials.id, name: materials.name, unit: materials.unit, group: materials.group }).from(materials)
     .where(and(eq(materials.banned, false), inArray(materials.group, ["feed", "probiotic", "chemical"])));
@@ -42,7 +46,7 @@ export default async function LogPage({ params, searchParams }: { params: Promis
   void sql;
   return (
     <>
-      <FieldTop left={back} title={<span className="font-mono">{tank.code}</span>} sub={`${row.st.name} · ngày ${ageDays} · ≈${(row.l.estimatedQty / 1e6).toFixed(2).replace(".", ",")} tr con`} />
+      {top(<FieldPlate large>{tank.code}</FieldPlate>, `${row.st.name} · ngày ${ageDays} · ≈${(row.l.estimatedQty / 1e6).toFixed(2).replace(".", ",")} tr con`)}
       <LogForm
         tankId={tankId} taskId={sp.task ? Number(sp.task) : undefined} initialKind={sp.loai === "nuoc" ? "water" : sp.loai === "hh" ? "loss" : "feed"}
         materials={mats} thresholds={Object.fromEntries(thr.map((t) => [t.param, [t.min, t.max]]))}

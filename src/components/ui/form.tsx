@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { CheckCircle2, XCircle } from "lucide-react";
 
 // Phần form/toast KHÔNG phụ thuộc Astryx — dùng chung văn phòng + PWA hiện trường (giữ bundle hiện trường nhẹ, design-spec 12 §Platform).
@@ -37,10 +38,22 @@ export function toast(text: string, tone: "ok" | "bad" = "ok") { push?.({ id: Da
 
 export function Toaster() {
   const [items, setItems] = useState<T[]>([]);
+  const field = (usePathname() ?? "").startsWith("/hien-truong"); // hiện trường: thông báo nổi kiểu kính (hf-toast), văn phòng giữ kiểu cũ
   useEffect(() => {
     push = (t) => { setItems((x) => [...x, t]); setTimeout(() => setItems((x) => x.filter((i) => i.id !== t.id)), 3500); };
     return () => { push = null; };
   }, []);
+  if (field) {
+    return (
+      <div aria-live="polite">
+        {items.map((i) => (
+          <div key={i.id} role={i.tone === "bad" ? "alert" : "status"} className={`hf-toast hf-glass${i.tone === "bad" ? " hf-bad" : ""}`}>
+            {i.tone === "ok" ? <CheckCircle2 aria-hidden /> : <XCircle aria-hidden />}<span>{i.text}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:pr-6">
       {items.map((i) => (

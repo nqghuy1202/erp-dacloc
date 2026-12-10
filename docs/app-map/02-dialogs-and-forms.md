@@ -2,7 +2,7 @@
 
 > Load khi: thêm/sửa form, Sheet, xác nhận.
 covers: src/components/ui/client.tsx, src/app
-last_verified: 2026-12-03
+last_verified: 2026-12-10
 ttl_days: 90
 
 Menu tài khoản (header, `shell/account-menu.tsx`): popover không modal, chứa form đổi ngôn ngữ (`setLocale`) và đăng xuất (`logout`); đóng bằng Esc, bấm ngoài, rời focus. Ngăn menu mobile do Astryx `AppShell` dựng (dialog modal, bẫy focus, Esc đóng, trả focus về nút).
@@ -26,9 +26,11 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 | Khai báo cơ sở · Sửa cơ sở (mã, tên tổ chức, mã số DN, địa chỉ, điện thoại, email; chỉ admin; Sheet dùng chung cho tạo và sửa, xong thấy ngay dòng trong bảng) | /khai-bao/co-so | createSite · updateSite | AC-37 |
 | Nạp giấy từ tệp (Sheet; chọn cơ sở, số giấy, lần cấp, ngày cấp, cơ quan cấp, tệp CSV `farmName,tankName,identCode,areaM2[,address]`, link tải `/mau-nap-giay.csv`; chỉ admin; Sheet giữ mở để hiện "N dòng đã lưu, M dòng lỗi" + bảng dòng lỗi với lý do bằng lời vi/en; trang phía sau cập nhật ngay) | /khai-bao/co-so | importCertificateAction → parseCertificateCsv · importCertificate | AC-53, AC-54, AC-57, AC-58 |
 | Thêm người dùng (mã NV lưu chữ thường theo quy ước `chức vụ_phòng ban_stt`, gợi ý `tp_rnd_01`, ADR 0004) · Sửa trại · Khoá | S16 | createUser · setUserFarms · setUserActive | — |
-| Ghi nhật ký (offline) | M2 | outbox → /api/logs/sync | AC-6..9 |
+| Ghi nhật ký (offline) | M2 (thức ăn chọn trong danh sách có dấu tích; lượng bằng nút tròn cộng trừ; luật lưu ở `lib/field/log.ts`) | outbox → /api/logs/sync | AC-6..9 |
 | Xác nhận cảnh báo | M4, /thong-bao | ackAlert | AC-10 |
 
+<!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; form, hộp thoại không đổi -->
+<!-- re-verified: 2026-12-10 - màn Hôm nay hiện trường đổi bố cục, chỉ đọc; không có form hay hộp thoại thêm/bớt -->
 <!-- re-verified: 2026-11-13 15:55 - đổi theme Đắc Lộc chỉ chạm màu/logo/icon; route, điều hướng, form, flow, nghiệp vụ không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - form/Sheet chỉ đổi nút sang Astryx và tách ActionForm ra ui/form.tsx; trường, hành vi lỗi/toast, xác nhận không đổi -->
 <!-- re-verified: 2026-12-01 16:40 - form Thêm trại có thêm lựa chọn Trại nuôi thương phẩm (grow_out), createFarm validate enum mới; import không đổi -->
@@ -40,6 +42,8 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 
 **Công tắc "Cho phép đăng nhập nhanh"** (`/cai-dat/nguoi-dung`, `QuickLoginSwitch` trong `forms.tsx`): mục riêng trên bảng người dùng, Astryx `Switch` với `changeAction` (lưu ngay, vòng quay trong lúc lưu). Thành công: toast "Đã bật/tắt đăng nhập nhanh" và trạng thái mới; lỗi: công tắc về trạng thái cũ, thông báo lỗi dưới công tắc + toast. Vùng chạm trên màn cảm ứng 44×44px (đặt sẵn phần nới lớp bấm vô hình của Astryx qua biến `--astryx-hit-inset-*` ở phần tử bọc; hình công tắc không đổi). Service `setQuickLoginEnabled`, action `setQuickLoginAction`; nhãn song ngữ khoá `quickLogin.*` trong `src/lib/i18n.ts`. Chỉ admin thấy (xem 05).
 
+**Tấm "Đăng nhập nhanh" trên điện thoại** (`/dang-nhap` dưới 768px, `dang-nhap/mobile.tsx`, lớp nhẹ `hf-*`, không Astryx): nút phụ cao 48 chỉ khi công tắc bật; bấm mở tấm trượt từ đáy (`role="dialog"`, `aria-modal`, tiêu đề + nút Đóng đứng yên, thân cuộn), tài khoản gom nhóm phòng ban qua `groupByDepartment` (`lib/field/accounts.ts`, "Khác" cho phòng ban trống), chạm một dòng là gửi `quickLogin` (dòng là nút gửi `userId`). Đang gửi: dòng vừa chạm có vòng quay, dòng khác khóa, không đóng được; lỗi: dải báo trong tấm, tấm giữ mở; danh sách rỗng: câu "Chưa có tài khoản…"; đóng bằng nút, Esc, chạm nền và trả tiêu điểm về nút phụ. Biểu mẫu mật khẩu bản điện thoại (`MobileLoginForm`): nhóm hai ô, nút Hiện mật khẩu 44, nút Đăng nhập 56 có vòng quay khi gửi, lỗi chữ trên nhóm ô, sai thì giữ mã NV và xóa mật khẩu; dùng chung action `login`. Test: `tests/field-accounts.test.ts`, `e2e/quick-login.spec.ts`.
+
 **Hộp thoại "Đăng nhập nhanh"** (`/dang-nhap`, `dang-nhap/quick-login.tsx`, ticket 02, ADR 0005): nút phụ cao ≥ 48px dưới thẻ form, chỉ có khi công tắc bật (page chỉ gọi `quickLoginPageState`, ticket 04). Bấm mở Astryx `Dialog` (tiêu đề + nút đóng đứng yên, chỉ phần thân cuộn, tối đa 85% chiều cao, nền/Esc/nút đóng đóng được) liệt kê `listQuickLoginAccounts` (phần thân có khoảng đệm trên để tiêu đề nhóm đầu không dính dòng mô tả): `List` theo phòng ban (tiêu đề nhóm = tên phòng ban, "Khác" cho tên không theo quy ước), mỗi `ListItem` dòng chính họ tên, dòng phụ "chức vụ · tên đăng nhập", không bọc thẻ từng tài khoản. Mỗi hàng điền `userId` rồi gửi form tới `quickLogin` (action → `quickLoginUser` → `setSessionCookie` → chuyển tới trang chính vai trò). Trạng thái: công tắc tắt = không có nút · lỗi khi nạp (bảng cài đặt chưa có, truy vấn lỗi) = như công tắc tắt: không có nút, không thông báo cho khách, lỗi ghi log máy chủ, form mật khẩu vẫn hiện · danh sách rỗng = hộp thoại ghi "Chưa có tài khoản để đăng nhập nhanh" · đang gửi = hàng bấm hiện vòng quay, các hàng khác vô hiệu, không đóng được · lỗi = Banner trong hộp thoại, hộp thoại giữ mở · chế độ tối theo token · bàn phím: Tab qua nút và hàng, Enter chọn, Esc đóng, vòng focus của Astryx giữ nguyên. Nhãn song ngữ khoá `quickLogin.*` trong `src/lib/i18n.ts`. Form tên đăng nhập + mật khẩu không đổi. Test: `tests/quick-login.test.ts`, `tests/quick-login-page-state.test.ts`, `e2e/quick-login.spec.ts`.
 
 ## Assumptions (ticket 02)
@@ -49,6 +53,22 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 
 <!-- re-verified: 2026-12-03 - sửa hiển thị nhỏ sau lượt kiểm trình duyệt (ticket 03): vùng chạm công tắc 44px trên cảm ứng, khoảng đệm trên nhóm đầu của hộp thoại; hành vi không đổi -->
 <!-- re-verified: 2026-12-02 22:50 - thêm công tắc lưu ngay ở màn Người dùng & quyền; cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->
+<!-- re-verified: 2026-12-10 23:30 - nút đóng tấm trượt (đăng nhập nhanh, điện thoại) có vùng chạm 44px, hình 36px không đổi; hành vi không đổi -->
+<!-- re-verified: 2026-12-10 23:00 - thêm bản điện thoại của đăng nhập và tấm Đăng nhập nhanh (mục dưới hộp thoại); Sheet/ActionForm/ConfirmSubmit không đổi -->
 <!-- re-verified: 2026-12-03 00:10 - trang đăng nhập gọi quickLoginPageState, lỗi nạp = không nút; form khác không đổi -->
 <!-- re-verified: 2026-12-02 23:30 - hộp thoại đăng nhập nhanh chỉ sửa khoá React theo chỉ số nhóm (một phòng ban có thể hai nhóm); hành vi và trạng thái không đổi -->
 <!-- re-verified: 2026-12-02 23:10 - thêm hộp thoại Đăng nhập nhanh (Astryx Dialog + List) ở /dang-nhap; form đăng nhập thường, Sheet/ActionForm/ConfirmSubmit không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 01 lô giao diện hiện trường chỉ đổi dáng khung (thanh tab, thanh đầu, màn chờ tải); hộp thoại, form, Sheet, xác nhận không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 02 thêm dải ngoại tuyến và viết lại màn lỗi hiện trường; không thêm hộp thoại, form, Sheet -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dùng FieldEmpty mở rộng (body, action, role); không thêm hộp thoại, form, Sheet -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 là danh sách hai nhóm, không thêm hộp thoại, form, Sheet -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 05: M2 chọn thức ăn bằng danh sách có dấu tích, lượng bằng nút tròn cộng trừ; luật lưu và hàng chờ không đổi, không thêm hộp thoại, Sheet -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi cách trình bày và ẩn Xác nhận khi ngoại tuyến; hành vi nghiệp vụ, hộp thoại và luồng không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->
+<!-- re-verified: 2026-12-10 - ticket 07: không form hay hộp thoại thêm/bớt; ô nhập mã M5 chỉ đổi giao diện -->
+<!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 22:00 - ticket 08 ghi chú: màn Tôi đổi dạng danh sách và thêm lựa chọn giao diện Theo máy; biểu mẫu, luồng và hành vi nghiệp vụ không đổi (đổi ngôn ngữ, đăng xuất giữ nguyên) -->
+<!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
+<!-- re-verified: 2026-12-10 23:50 - ticket 10: trang đăng nhập thêm banner phiên hết hạn (không phải biểu mẫu/hộp thoại mới); các biểu mẫu và hộp thoại không đổi -->
+<!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->

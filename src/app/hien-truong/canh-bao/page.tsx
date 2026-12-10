@@ -1,12 +1,15 @@
 import Link from "next/link";
+import { BellOff, CircleAlert, Eye } from "lucide-react";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { notifications } from "@/lib/db/schema";
 import { alertText, fmtAgo } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { openAlerts } from "@/server/queries";
+import { alertActions, severityLabel } from "@/lib/field/alerts";
 import { FieldTop } from "@/components/field/top";
-import { cn } from "@/components/ui/cn";
+import { OfflineBanner } from "@/components/field/offline-banner";
+import { FIELD_BTN, FieldBadge, FieldEmpty, FieldGroup, FieldRow } from "@/components/field/ui";
 import { AckButton } from "./ack-button";
 
 export const dynamic = "force-dynamic";
@@ -19,24 +22,39 @@ export default async function FieldAlertsPage() {
   return (
     <>
       <FieldTop title="Cảnh báo" sub={`${rows.length} đang mở`} />
-      <ul className="flex flex-col gap-3 p-4">
-        {!rows.length ? <li className="py-16 text-center text-fg-2">Không có cảnh báo</li> : null}
-        {rows.map(({ a, farmName }) => (
-          <li key={a.id} className={cn("flex flex-col gap-2 rounded-[14px] border bg-surface p-4", a.severity === "bad" ? "border-2 border-bad" : "border-line")}>
-            <div className="flex items-start gap-2">
-              <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", a.severity === "bad" ? "bg-bad-soft text-bad-ink" : "bg-warn-soft text-warn-ink")}>{a.severity === "bad" ? "Khẩn" : "Theo dõi"}</span>
-              <span className="ml-auto text-xs text-fg-2">{fmtAgo(locale, a.createdAt)}</span>
-            </div>
-            <div className="font-semibold">{alertText(a.title)}</div>
-            <div className="text-[13px] text-fg-2">{farmName ?? "Toàn khu"} · {a.detail}{a.status === "ack" ? " · đã xác nhận" : ""}</div>
-            <div className="flex gap-2">
-              {a.tankId && actor.role === "worker" ? <Link href={`/hien-truong/be/${a.tankId}?loai=nuoc`} className="flex min-h-12 flex-1 items-center justify-center rounded-ctl border border-line font-medium">Đo lại</Link> : null}
-              {a.lotId && actor.role === "farm_lead" ? <Link href={`/san-xuat/lo/${a.lotId}`} className="flex min-h-12 flex-1 items-center justify-center rounded-ctl border border-line font-medium">Mở lô</Link> : null}
-              {actor.role === "farm_lead" && a.status === "open" ? <div className="flex-1"><AckButton id={a.id} /></div> : null}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <OfflineBanner builtAt={new Date().toISOString()} note={actor.role === "farm_lead" ? "Xác nhận cần có mạng" : undefined} />
+      {!rows.length ? (
+        <FieldEmpty title="Không có cảnh báo" icon={<BellOff aria-hidden />} role="status" body={<span>Khi bể có chỉ số ngoài ngưỡng, cảnh báo sẽ hiện ở đây.</span>} />
+      ) : (
+        <FieldGroup>
+          {rows.map(({ a, farmName }) => {
+            // Nút Xác nhận tự ẩn khi mất mạng ở AckButton; ở đây chỉ quyết định theo vai trò, gắn bể/lô và trạng thái.
+            const acts = alertActions({ role: actor.role as "worker" | "farm_lead", hasTank: !!a.tankId, hasLot: !!a.lotId, status: a.status, online: true });
+            const urgent = a.severity === "bad";
+            return (
+              <FieldRow key={a.id}>
+                <span className="hf-grow flex flex-col gap-2">
+                  <span className="flex items-center gap-2">
+                    <FieldBadge tone={urgent ? "bad" : "warn"}>
+                      {urgent ? <CircleAlert size={13} aria-hidden /> : <Eye size={13} aria-hidden />}{severityLabel(a.severity)}
+                    </FieldBadge>
+                    <span className="hf-t15 ml-auto">{fmtAgo(locale, a.createdAt)}</span>
+                  </span>
+                  <span className="hf-t17">{alertText(a.title)}</span>
+                  <span className="hf-t15">{farmName ?? "Toàn khu"} · {a.detail}{a.status === "ack" ? " · đã xác nhận" : ""}</span>
+                  {acts.length ? (
+                    <span className="flex gap-2">
+                      {acts.includes("remeasure") ? <Link href={`/hien-truong/be/${a.tankId}?loai=nuoc`} className={`${FIELD_BTN.tinted} hf-h48 flex-1`}>Đo lại</Link> : null}
+                      {acts.includes("openLot") ? <Link href={`/san-xuat/lo/${a.lotId}`} className={`${FIELD_BTN.gray} hf-h48 flex-1`}>Mở lô</Link> : null}
+                      {acts.includes("ack") ? <span className="flex-1"><AckButton id={a.id} /></span> : null}
+                    </span>
+                  ) : null}
+                </span>
+              </FieldRow>
+            );
+          })}
+        </FieldGroup>
+      )}
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 > Load khi: task chạm hành vi / nghiệp vụ / flow / acceptance của sản xuất giống (bố mẹ → PL), nhật ký bể, xét nghiệm, lô thành phẩm, truy xuất QR, kho vật tư.
 covers: src/server, src/app/(office), src/app/hien-truong, src/app/api
-last_verified: 2026-12-03
+last_verified: 2026-12-10
 ttl_days: 90
 
 > **Mục đích**: oracle HÀNH VI cho MVP — USER nào làm nghiệp vụ gì, flow vào/ra sao, đúng-sai đo bằng AC nào. KHÔNG mô tả giao diện (việc của design-spec). Nguồn bối cảnh: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md).
@@ -703,6 +703,10 @@ ttl_days: 90
 
 **Last Updated**: 2026-11-13
 
+<!-- re-verified: 2026-12-10 23:30 - chỉ nới vùng chạm nút đóng tấm trượt; nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 23:00 - trang đăng nhập thêm bản điện thoại, chỉ đổi hiển thị; hành vi đăng nhập, đăng nhập nhanh, nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - màn Hôm nay chỉ đổi hiển thị (nhãn Trễ ghi giờ và phút, ngưỡng 60 phút giữ nguyên); quy tắc nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - chỉ chỉnh vùng chạm và khoảng đệm giao diện đăng nhập nhanh; server, quy tắc nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-11-13 18:10 - v5 thêm NV16, NV0f, AC-38..52 theo trả lời của user; chưa có code, AC-1..24 không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - chỉ đổi giao diện (ADR 0003): không đổi server, server action, quy tắc nghiệp vụ hay AC; S6 tìm/sắp xếp phía trình duyệt không đổi dữ liệu trả về -->
@@ -726,3 +730,16 @@ ttl_days: 90
 <!-- re-verified: 2026-12-02 23:10 - ticket 02 đăng nhập nhanh chỉ thêm đường vào ở trang đăng nhập (auth.ts, actions.ts, account-labels.ts; ADR 0005); không đổi nghiệp vụ sản xuất/kho, AC-1..58. Giả định: có đường đăng nhập không mật khẩu cho tài khoản không phải quản trị khi công tắc bật (mặc định bật vì dữ liệu hiện là mẫu); phải tắt công tắc trước khi nhập dữ liệu thật -->
 
 <!-- re-verified: 2026-12-03 00:10 - không đổi hành vi nghiệp vụ sản xuất/kho; chỉ trang đăng nhập chịu lỗi cơ sở dữ liệu -->
+<!-- re-verified: 2026-12-10 - ticket 01 lô giao diện hiện trường chỉ đổi dáng khung và tách hàm thuần; nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 02 chỉ thêm câu chữ ngoại tuyến và màn lỗi hiện trường; hàng chờ, nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 02: chỉ đổi cách dựng màn lỗi hiện trường (FieldEmpty mở rộng); nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 04: chỉ đổi cách trình bày M3 (hai nhóm); nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 05: chỉ đổi cách trình bày M2 (thức ăn chọn trong danh sách); luật kiểm, nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi cách trình bày và ẩn Xác nhận khi ngoại tuyến; hành vi nghiệp vụ, hộp thoại và luồng không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->
+<!-- re-verified: 2026-12-10 - ticket 07: nghiệp vụ, AC không đổi; chỉ đổi hiển thị trạng thái màn Quét -->
+<!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 22:00 - ticket 08 ghi chú: màn Tôi đổi dạng danh sách và thêm lựa chọn giao diện Theo máy; biểu mẫu, luồng và hành vi nghiệp vụ không đổi (đổi ngôn ngữ, đăng xuất giữ nguyên) -->
+<!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
+<!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->

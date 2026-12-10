@@ -2,11 +2,16 @@
 
 > Load khi: cần đường đi end-to-end qua màn.
 covers: src/app
-last_verified: 2026-12-03
+last_verified: 2026-12-10
 ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
 
+<!-- re-verified: 2026-12-10 23:50 - thêm luồng hết phiên: trang cần đăng nhập → /dang-nhap?phien=het-han → banner; đăng xuất không có cờ; các luồng khác không đổi -->
+<!-- re-verified: 2026-12-10 23:30 - chỉ nới vùng chạm nút đóng tấm trượt; luồng không đổi -->
+<!-- re-verified: 2026-12-10 23:00 - /dang-nhap thêm bản điện thoại (cùng hai action đăng nhập, cùng luồng đăng nhập và đăng nhập nhanh); thứ tự màn không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; luồng không đổi -->
+<!-- re-verified: 2026-12-10 - màn Hôm nay đổi bố cục và cách ghi nhãn Trễ; luồng M1 → M2 và nút Ghi việc kế tiếp không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - chỉ chỉnh vùng chạm công tắc và khoảng đệm hộp thoại đăng nhập nhanh; flow, route, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-11-13 16:20 - thêm thanh header văn phòng chỉ chạm UI shell; flow, route, nghiệp vụ, AC (kể cả AC-20 chuyển ngôn ngữ giữ số liệu) không đổi -->
 <!-- re-verified: 2026-11-15 20:00 - chuyển UI sang Astryx chỉ chạm giao diện; S1 thêm nút đi tới trại chậm nhất, M1 thêm nút ghi việc kế tiếp (lối tắt tới màn đã có); flow, route, nghiệp vụ, AC không đổi -->
@@ -25,3 +30,16 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-02 23:10 - thêm luồng đăng nhập nhanh từ danh sách tài khoản; các flow khác không đổi -->
 <!-- re-verified: 2026-12-02 22:55 - công tắc đăng nhập nhanh chỉ thêm một thao tác lưu ngay ở màn Người dùng & quyền; chưa đổi flow người dùng nào (flow demo thuộc ticket sau) -->
 <!-- re-verified: 2026-12-03 00:10 - flow đăng nhập không đổi; lỗi nạp đăng nhập nhanh chỉ ẩn nút, mật khẩu vẫn vào được -->
+<!-- re-verified: 2026-12-10 - ticket 01 lô giao diện hiện trường chỉ đổi dáng khung; flow, route, vai trò không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 02 chỉ thêm dải ngoại tuyến và màn lỗi hiện trường; flow, route, vai trò không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng; flow, route, vai trò không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 đổi bố cục, flow, route, vai trò không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 05: M2 đổi bố cục, flow ghi rồi sang bể kế tiếp, route, vai trò không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi cách trình bày và ẩn Xác nhận khi ngoại tuyến; hành vi nghiệp vụ, hộp thoại và luồng không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->
+<!-- re-verified: 2026-12-10 - ticket 07: luồng quét mã (M5 → M2/S14) không đổi; chỉ đổi hiển thị trạng thái -->
+<!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 22:00 - ticket 08 ghi chú: màn Tôi đổi dạng danh sách và thêm lựa chọn giao diện Theo máy; biểu mẫu, luồng và hành vi nghiệp vụ không đổi (đổi ngôn ngữ, đăng xuất giữ nguyên) -->
+<!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
+<!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->

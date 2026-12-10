@@ -6,6 +6,7 @@ import { db } from "@/lib/db/client";
 import { loadActor } from "@/server/access";
 import { SESSION_COOKIE, readSession } from "@/server/auth";
 import type { Actor, Role } from "@/server/types";
+import { LOGIN_PATH, unauthRedirectPath } from "./field/expired";
 import { type Locale, translator } from "./i18n";
 
 export const getActor = cache(async (): Promise<Actor | null> => {
@@ -14,10 +15,14 @@ export const getActor = cache(async (): Promise<Actor | null> => {
   return uid ? loadActor(db, uid) : null;
 });
 
-/** Trang cần đăng nhập; sai vai trò → về trang chính theo vai trò (ma trận trạng thái "sai quyền") */
+/** Trang cần đăng nhập; sai vai trò → về trang chính theo vai trò (ma trận trạng thái "sai quyền").
+ *  Không có người dùng: có dấu phiên (hết hạn/hỏng/tài khoản không còn dùng được) → /dang-nhap kèm cờ hết hạn; không có dấu phiên → /dang-nhap trần. */
 export async function requireActor(roles?: Role[]): Promise<Actor> {
   const a = await getActor();
-  if (!a) redirect("/dang-nhap");
+  if (!a) {
+    const hasToken = !!(await cookies()).get(SESSION_COOKIE)?.value;
+    redirect(unauthRedirectPath(hasToken, false) ?? LOGIN_PATH);
+  }
   if (roles && !roles.includes(a.role) && a.role !== "admin") redirect(homeFor(a));
   return a;
 }

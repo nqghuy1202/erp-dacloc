@@ -1,7 +1,7 @@
 # 12 — Design-spec: MVP Sản xuất giống + Kho (Đắc Lộc)
 > Load khi: task chạm UI của sản xuất (trại/bể/lô/nhật ký), xét nghiệm, kho, tổng quan BGĐ, truy xuất QR, cài đặt danh mục.
 covers: src/app/(office), src/app/hien-truong, src/components, src/app/globals.css, themes/dacloc
-last_verified: 2026-12-03
+last_verified: 2026-12-10
 ttl_days: 90
 
 > Oracle GIAO DIỆN. Oracle HÀNH VI là [11-ba-spec-mvp-san-xuat-kho.md](11-ba-spec-mvp-san-xuat-kho.md) — mọi màn dưới đây phục vụ một nghiệp vụ NV0–NV13 và phải làm được các AC tương ứng. Tham chiếu hình: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md) §4.
@@ -44,7 +44,7 @@ ttl_days: 90
 - **Tablet/mobile** (< breakpoint của AppShell): sidebar chuyển vào ngăn menu do `AppShell` dựng (nút "Mở điều hướng" trên thanh trên, bẫy focus, Esc đóng); bảng giữ tối đa 6 cột, cột còn lại vào trang chi tiết.
 
 ## 1b. Thanh header văn phòng (`TopNav` trong `src/components/shell/frame.tsx`)
-Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)`; thay chân sidebar cũ và thanh logo riêng của mobile. Màn hiện trường `/hien-truong` giữ `FieldTop`, không dùng thanh này.
+Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)`; thay chân sidebar cũ và thanh logo riêng của mobile. Màn hiện trường `/hien-truong` dùng `FieldTop` riêng (tiêu đề lớn 34, hoặc nút quay lại + tiêu đề giữa; viên đồng bộ dạng kính ở góc phải), không dùng thanh này; thanh tab dưới là `FieldTabs` nổi dạng kính (ADR 0006).
 
 | Vị trí | Phần tử | Việc | Ghi chú |
 |---|---|---|---|
@@ -97,9 +97,10 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S18 | Tổng quan khai báo | read | sidebar Khai báo; trang chính của U7–U9 | Mục nào còn thiếu, ai soạn trang nào | Mở trang khai báo của mình | — (chưa có trang soạn; nút "Mở" tới route cũ cho admin) | NV0 · AC-37 |
 | M1 | Hôm nay (mobile) | product | mở app U1/U2 | Việc nào phải làm ngay, còn bao nhiêu việc | Chạm 1 việc để ghi | Ghi việc kế tiếp | NV4 |
 | M2 | Ghi nhật ký bể (mobile) | product | M1, M3, quét QR bể | Ghi cho ăn / nước / hao hụt nhanh | Bể kế tiếp trong danh sách | Lưu | NV4 · AC-6, AC-8, AC-9 |
-| M3 | Bể của tôi (mobile) | product | tab `Bể` | Xem nhanh từng bể: giai đoạn, nước gần nhất, cảnh báo | Mở ghi nhật ký | Ghi nhật ký | NV4 |
-| M4 | Cảnh báo (mobile) | product | tab, thông báo đẩy | Xem và xác nhận cảnh báo | Mở S7/S3 tương ứng | Xác nhận | NV7 · AC-9, AC-10 |
+| M3 | Bể của tôi (mobile) | product | tab `Bể` | Danh sách hai nhóm (không còn lưới): "Đang ương" (bể có lô, xếp theo mã; biển mã, giai đoạn, pH và nhiệt độ lần đo gần nhất hoặc "Chưa đo nước", nhãn đỏ có biểu tượng và chữ khi có cảnh báo, mũi tên) và "Không có lô" (trống/chờ vệ sinh, xếp theo mã, không mũi tên, không bấm) | Mở ghi nhật ký | Ghi nhật ký | NV4 |
+| M4 | Cảnh báo (mobile) | product | tab, thông báo đẩy | Xem và xác nhận cảnh báo (một nhóm, mỗi cảnh báo một dòng: nhãn Khẩn đỏ / Theo dõi cam kèm biểu tượng, thời gian, tiêu đề, chi tiết, không viền đỏ cả thẻ; công nhân có "Đo lại" khi gắn bể, trưởng trại có "Mở lô" khi gắn lô và "Xác nhận" nhuộm nhẹ khi đang mở; khi ngoại tuyến hiện dải ngoại tuyến kèm "Xác nhận cần có mạng" và nút Xác nhận ẩn, có mạng lại hiện lại; luật nút ở `lib/field/alerts.ts`) | Mở S7/S3 tương ứng | Xác nhận | NV7 · AC-9, AC-10 |
 | M5 | Quét (mobile) | product | tab `Quét` | Quét QR bể (→ M2) hoặc QR lô (→ S14) | Màn đích | Quét | NV4, NV13 |
+| M6 | Tôi (mobile) | product | tab `Tôi` | Kiểu trang Cài đặt: đầu màn là tên, vai trò, mã nhân viên; trưởng trại có nhóm "Trại của tôi" (Lưới bể & lô, Yêu cầu vật tư) kèm chú thích mở ở giao diện văn phòng; Ngôn ngữ là danh sách có dấu tích; Giao diện có ba lựa chọn Theo máy, Sáng, Tối (mặc định Theo máy khi chưa chọn; Theo máy xóa cookie `theme`; ánh xạ ở `lib/field/theme.ts`); nút Đăng xuất chữ đỏ nằm riêng ở cuối | Văn phòng (dòng Trại của tôi) | Đổi ngôn ngữ / giao diện / Đăng xuất | NV0 |
 
 ## 2. Layout & mật độ (từng màn chính)
 - **S1 Tổng quan** (trả lời: đạt kế hoạch chưa, trại nào chậm):
@@ -113,8 +114,8 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 - **S17 Kế hoạch**: bảng lô dự kiến theo tháng (bể, ngày thả, số thả, ngày thu, số thu dự kiến), tổng cố định đầu bảng, trạng thái kế hoạch (Nháp · Chờ duyệt · Đã duyệt · Trả lại); sao chép tháng trước.
 - **Bảng nghiệp vụ** (S4, S6, S8, S10–S13, S15, S16): hàng 48px, cột số căn phải tabular-nums, ≤ 7 cột desktop, lọc + tìm ở đầu, hành động phụ trong menu ⋯ cuối dòng, phân trang 50 dòng.
 - **Form nhập** (phiếu nhập, phiếu kết quả, tiếp nhận đàn): Sheet bên phải trên desktop (giữ ngữ cảnh bảng), toàn màn trên mobile. Form > 8 trường hoặc nhiều dòng chi tiết (phiếu nhập, kiểm kê) → trang riêng.
-- **M1 Hôm nay**: đầu màn số lớn "Còn 4/12 việc" + thanh tiến độ ngày; nhóm Bây giờ (gồm việc trễ, nhãn "Trễ 25 phút" / "Trễ 13 giờ"; trễ báo bằng nhãn, không tô viền đỏ cả thẻ) · Sau đó · Đã xong (thu gọn); việc đột xuất có nhãn "Trưởng trại giao".
-- **M2 Ghi nhật ký**: chọn loại bằng segmented 3 lựa chọn (Cho ăn · Nước · Hao hụt); trường số dùng bàn phím số, bước +/− cỡ 48dp; vật tư cho ăn gợi ý theo lần trước của bể; nút Lưu cố định đáy màn, rộng toàn phần, 56dp. Sau lưu tự chuyển bể kế tiếp.
+- **M1 Hôm nay**: đầu màn số lớn "Còn 4/12 việc" + thanh tiến độ ngày; nhóm Bây giờ (gồm việc trễ, nhãn Trễ chỉ hiện khi trễ quá 60 phút, ghi giờ và phút: "Trễ 1 giờ 1 phút", "Trễ 2 giờ 11 phút", tròn giờ thì "Trễ 2 giờ"; việc đã xong hoặc chưa tới giờ không có nhãn; hàm `lateLabel` ở `src/lib/field/late.ts`, không dùng `fmtSpan` vì hàm đó làm tròn giờ; trễ báo bằng nhãn có biểu tượng, không tô cả dòng) · Sau đó · Đã xong (thu gọn kèm số đếm; dòng đã xong dùng chữ phụ và dấu tích, không làm mờ); việc đột xuất có nhãn "Trưởng trại giao"; mỗi dòng mở đầu bằng biển mã bể; nút "Ghi việc kế tiếp · mã bể" nằm trên thanh tab, mất khi hết việc; chưa được giao bể: "Chưa được giao bể" + hướng dẫn liên hệ trưởng trại, không có nút chính; dải ngoại tuyến kèm số dòng chờ.
+- **M2 Ghi nhật ký**: thanh đầu có nút quay lại và biển mã bể làm tiêu đề, dòng giai đoạn · ngày tuổi · số con ước lượng bên dưới; chọn loại bằng phân đoạn 3 lựa chọn cao 48 (Cho ăn · Nước · Hao hụt). Cho ăn: thức ăn chọn trong danh sách có dấu tích (không còn viên bấm), thức ăn lần trước chọn sẵn; lượng chỉnh bằng hai nút tròn cộng trừ 56 (bước 0,1) và ô số 56 chữ 22, dòng "Lần trước …". Nước: bốn ô chỉ số, mỗi ô có nhãn và ngưỡng của giai đoạn; ô ngoài ngưỡng có viền đỏ, biểu tượng và chữ "Ngoài ngưỡng a–b" mà vẫn lưu được; ô phi lý ghi "Giá trị phi lý" và chặn lưu. Hao hụt: một ô phần trăm, quy ngay ra số con. Nút "Lưu · sang <mã bể kế tiếp>" cao 56 nằm trên thanh tab (`hf-cta`), đang lưu thì khóa và có vòng quay; thông báo nổi kiểu kính sau khi lưu. Hai màn bị chặn (bể không được giao, bể không có lô đang ương) có câu giải thích và nút "Về Bể của tôi". Các phép tính của biểu mẫu là hàm thuần ở `src/lib/field/log.ts`. Sau lưu tự chuyển bể kế tiếp, giữ loại ghi.
 
 ## 3. Component (shadcn)
 | Nhu cầu | Component | Ghi chú |
@@ -170,10 +171,10 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S15 Danh mục | Chỉ U6 | Checklist thiết lập lần đầu | Skeleton | Import lỗi định dạng: "File không đúng mẫu" + tải file mẫu | 5.000 dòng import: tiến trình % |
 | S16 Người dùng | Chỉ U6 | "Mới có bạn" + Thêm người dùng | Skeleton | Thử lại | Tên dài cắt + đủ ở chi tiết |
 | S18 Tổng quan khai báo | Người soạn + BGĐ; vai trò khác về trang chính | Mọi mục "Thiếu" (đếm 0), không ẩn dòng | Skeleton chung (office) | ErrorState chung | 21 dòng / 4 nhóm; bảng cuộn ngang ở 375px |
-| M1 Hôm nay | Phiên hết hạn: giữ dữ liệu chờ đồng bộ, yêu cầu đăng nhập lại | "Chưa được giao bể" + liên hệ trưởng trại | Skeleton danh sách | Offline: dùng dữ liệu đã lưu, nhãn "Ngoại tuyến" | 30 bể/người: nhóm theo giờ |
-| M2 Ghi nhật ký | Bể không được giao → chặn trước khi nhập (AC-8) | — | — | Lưu thất bại → vào hàng chờ đồng bộ, không mất dữ liệu | Giá trị phi lý (pH 14, âm) chặn tại trường |
-| M3 Bể của tôi | như M1 | như M1 | Skeleton | Offline: dữ liệu lần đồng bộ cuối + giờ | — |
-| M4 Cảnh báo | như M1 | "Không có cảnh báo" | Skeleton | Offline: danh sách cũ + giờ | 50 cảnh báo: nhóm theo bể |
+| M1 Hôm nay | Phiên hết hạn: giữ dữ liệu chờ đồng bộ, yêu cầu đăng nhập lại | "Chưa được giao bể" + liên hệ trưởng trại | Skeleton danh sách | Offline: dùng dữ liệu đã lưu, dải "Đang ngoại tuyến, lần đồng bộ lúc HH:mm" (thêm "ngày dd/MM" khi khác ngày giờ VN; chưa từng tải được: chỉ "Đang ngoại tuyến"; có dòng chờ: thêm "N dòng chờ sẽ tự gửi khi có mạng"). Lỗi tải: màn lỗi hiện trường riêng (tiêu đề "Không tải được dữ liệu", nút Thử lại cao 48, mã lỗi; ngoại tuyến thì nói số dòng đã ghi vẫn được giữ) | 30 bể/người: nhóm theo giờ |
+| M2 Ghi nhật ký | Bể không được giao → chặn trước khi nhập (AC-8): câu "Bể này không được giao cho bạn" + nút "Về Bể của tôi", không có biểu mẫu | Bể không có lô đang ương: câu giải thích + nút "Về Bể của tôi" | — | Lưu thất bại → vào hàng chờ đồng bộ, không mất dữ liệu | Giá trị phi lý (pH 14, âm) chặn tại trường |
+| M3 Bể của tôi | như M1 | "Chưa được giao bể" + liên hệ trưởng trại (cả hai nhóm rỗng); nhóm rỗng không hiện đề mục | Skeleton | Offline: dải "Đang ngoại tuyến" + dữ liệu lần đồng bộ cuối + giờ | Lần đo thiếu pH hoặc nhiệt độ: chỉ số thiếu ghi "—"; bể không lô có cảnh báo vẫn ở "Không có lô" kèm nhãn |
+| M4 Cảnh báo | như M1 | "Không có cảnh báo" kèm một câu giải thích | Skeleton | Offline: danh sách cũ + giờ | 50 cảnh báo: nhóm theo bể |
 | M5 Quét | Quyền camera bị từ chối → nhập mã tay | — | Đang mở camera | QR lạ: "Mã không thuộc hệ thống" | Ánh sáng yếu: bật đèn flash |
 
 ## 5. Visual tokens
@@ -192,7 +193,8 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 ## Ngoại lệ đã duyệt
 | Luật | Làm khác | Lý do |
 |---|---|---|
-| Body UI 14px [DEF] | Vùng `(field)` mobile: body 16px, số nhập 20px, nút chính 56dp | AUDIENCE: công nhân đứng ngoài trời, nắng, tay ướt/đeo găng |
+| Body UI 14px [DEF] | Vùng `(field)` mobile: body 17px, số nhập 22px, nút chính 56dp (nút phụ 48dp) | AUDIENCE: công nhân đứng ngoài trời, nắng, tay ướt/đeo găng ([ADR 0006](../decisions/0006-giao-dien-hien-truong-apple-hig.md)) |
+| Khung hiện trường [DEF] | Hai lớp theo Apple HIG: lớp nội dung nền xám nhóm (`--hf-bg`) + lớp chức năng dạng kính (thanh tab nổi 5 ô, nút quay lại, viên đồng bộ, thông báo nổi, tấm trượt); biển mã bể dạng viên; màu nhấn xanh Đắc Lộc; bảng kiểu riêng `src/app/hien-truong/field.css` (lớp `hf-*`, biến `--hf-*`), có nhánh giảm trong suốt và giảm chuyển động | Mockup đã duyệt (`.scratch/mobile-apple-design/mockups`); ADR 0006 |
 | Màn product không trang trí [DEF] | Màn đăng nhập có dải sóng thương hiệu (2 lớp màu phẳng, không ảnh, không animation) | AUDIENCE: nhân sự Đắc Lộc nhận ra ngay hệ thống nội bộ của công ty, đồng nhất với website thuysandacloc.vn; chỉ áp cho màn đăng nhập |
 | Desktop dày hơn mobile [DEF] | Bảng văn phòng hàng 48px (không 40); bảng `DataTable` dùng mật độ `balanced` của Astryx | AUDIENCE: nhân sự trại ít quen phần mềm, ưu tiên dễ đọc hơn mật độ |
 
@@ -218,8 +220,13 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 - v4 (2026-11-13): thêm thanh header văn phòng §1b (nút menu, chuông, sáng/tối, tài khoản); chân sidebar chỉ giữ ô tra mã.
 - v5 (2026-11-15): chuyển sang design system Astryx (ADR 0003) — giai đoạn 1: nền Tailwind 4 + theme `dacloc`, khung AppShell/SideNav/TopNav (thu gọn thành rail, ngăn menu mobile), component dùng chung bọc Astryx; màn mẫu: S1 thêm primary "Xem trại chậm nhất · <trại>" (đúng Screen map), S6 bảng tìm không dấu + sắp xếp, M1 thêm nút cố định "Ghi việc kế tiếp · <bể>" 56dp ở vùng ngón cái (đúng Screen map). PWA hiện trường + đăng nhập dùng bản nhẹ theo token (JS −1…+2%). Sáng/tối lưu cookie `theme`. Ảnh: `_screens/astryx/`.
 - v5.1 (2026-11-15): giai đoạn 2 — ô nhập dùng chung sang Astryx (TextInput/Selector/TextArea), Sheet → Astryx Drawer, hành động không đảo được hỏi qua AlertDialog (`ConfirmSubmit`, mô tả hậu quả bằng số), ô tìm cho 10 bảng danh sách (`SearchTable`), trang lỗi dùng `ErrorState` chung. Không đổi hành vi nghiệp vụ.
+- v6 (2026-12-10): nền khung hiện trường theo Apple HIG (ADR 0006; lô mobile-apple-design, ticket 01) — chữ thân 16 → 17, số nhập 20 → 22; khung hai lớp (nền xám nhóm + kính), thanh tab nổi 5 ô, thanh đầu có biến thể tiêu đề lớn và nút quay lại, viên đồng bộ dạng kính, màn chờ tải là khung xương, thêm biển mã bể, nhóm danh sách, dải báo, nút nhuộm nhẹ và nút xám. Nội dung từng màn M1–M5 đổi ở các ticket sau của lô.
+- v7 (2026-12-10): M5 Quét có sáu trạng thái (chờ, đang mở camera, đang quét, bị từ chối quyền, máy chưa hỗ trợ, mã lạ); máy chưa hỗ trợ KHÔNG vẽ khung ngắm và không có nút Quét, chỉ còn dải báo, ô nhập mã và nút Mở là nút chính; bị từ chối vẫn giữ khung ngắm + nút Quét để quét lại; lỗi "Mã không thuộc hệ thống" và lỗi mạng hiện dưới ô nhập có biểu tượng và chữ; Mở không gửi lặp khi đang tra. Phần hiển thị: `src/lib/field/scan.ts`.
 
 **Last Updated**: 2026-11-15
+<!-- re-verified: 2026-12-10 23:50 - ma trận "chưa login": trang đăng nhập thêm banner phiên hết hạn (Banner Astryx bản rộng, FieldBanner bản điện thoại) khi địa chỉ mang cờ `phien=het-han`; không đổi layout/token -->
+<!-- re-verified: 2026-12-10 23:30 - nút đóng tấm trượt nới vùng chạm lên 44px (đúng quy tắc touch target), hình 36px không đổi -->
+<!-- re-verified: 2026-12-10 23:00 - trang đăng nhập thêm bản điện thoại theo mockup đã duyệt (lớp nhẹ hf-*, token --hf-*, nút 56/44/48, tấm trượt); văn phòng và token Astryx không đổi -->
 <!-- re-verified: 2026-12-03 06:35 - công tắc đăng nhập nhanh có vùng chạm 44px trên cảm ứng, hộp thoại thêm khoảng đệm trên bằng token; đúng quy tắc touch target, không đổi layout/token/component -->
 <!-- re-verified: 2026-12-01 18:30 - E5-02 bể: chỉ đổi danh sách cột trong ImportForm sẵn có và thêm hàm hiển thị số đo bể (chưa có màn hiện thể tích); không đổi layout/token/component -->
 <!-- re-verified: 2026-12-01 16:40 - E5-02 chỉ thêm một option Select và đổi nhãn qua từ điển, không đổi layout/token/component -->
@@ -229,3 +236,15 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-02 11:00 - không đổi bố cục/component/token; ô mã NV ở đăng nhập và thêm người dùng chỉ đổi thuộc tính nhập liệu (autoCapitalize none, bỏ chữ hoa cưỡng bức, placeholder gợi ý) -->
 <!-- re-verified: 2026-12-02 12:00 - S8 Hàng đợi mẫu: bỏ nền đỏ cả hàng cho mẫu quá hạn, chỉ giữ chip trạng thái/hạn (ma trận trạng thái S8 sửa ở dòng S8); các màn khác không đổi -->
 <!-- re-verified: 2026-12-02 22:55 - S16 Người dùng & quyền thêm một mục công tắc (Switch lưu ngay) phía trên bảng; ma trận trạng thái đủ (đang lưu, lỗi, thành công); không đổi màn khác -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; mô tả M1 không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng (body, action, role), nội dung và nút Thử lại cao 48 không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 04: M3 Bể của tôi từ lưới thành danh sách hai nhóm dùng FieldGroup/FieldRow/FieldPlate/FieldBadge sẵn có, đúng GD-1..5; không thêm token/component -->
+<!-- re-verified: 2026-12-10 - ticket 05: M2 Ghi nhật ký dựng lại bằng hf-seg/hf-group/hf-stepper/hf-wcard/hf-cta/hf-toast có sẵn, đúng GD-1..5; số nhập 22, nút 56, phân đoạn 48 -->
+<!-- re-verified: 2026-12-10 - M4 Cảnh báo dùng FieldGroup/FieldRow/FieldBadge/FieldBanner và lớp hf-* sẵn có, không thêm component/token; nút Xác nhận ẩn khi ngoại tuyến -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->
+<!-- re-verified: 2026-12-10 - ticket 07: M5 Quét sáu trạng thái, máy chưa hỗ trợ không khung ngắm (v7) -->
+<!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 - màn Tôi (M6) dùng FieldGroup/FieldRow sẵn có; lựa chọn giao diện ba giá trị, không thêm token hay thành phần Astryx -->
+<!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
+<!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
