@@ -7,7 +7,7 @@
 | db/schema.ts | Toàn bộ bảng Drizzle (+ `RLS_TABLES`) — đổi schema → `npm run db:generate` |
 | db/client.ts | Kết nối postgres-js tới Supabase (server-only, `prepare:false` cho pooler) |
 | db/types.ts | Kiểu `DB` chung cho postgres-js / PGlite |
-| session.ts | getActor, requireActor(roles) → redirect, homeFor, getT/getLocale, getThemeMode (cookie `theme`) |
+| session.ts | getActor, requireActor(roles) → redirect (không người dùng: có dấu phiên → /dang-nhap kèm cờ hết hạn, không dấu → /dang-nhap trần), homeFor, getT/getLocale, getThemeMode (cookie `theme`) |
 | action.ts | `run()` bọc server action → ActionState; map mã lỗi → tiếng Việt |
 | i18n.ts | Từ điển vi/en + định dạng số/ngày theo locale; `fmtTankSize` hiện số đo bể (m³ hoặc m²) |
 | outbox.ts | IndexedDB outbox cho nhật ký offline, flush tới /api/logs/sync |
@@ -20,4 +20,5 @@
 | field/log.ts | `parseNum`, `showNum`, `waterState` (empty/invalid/out/ok theo `WATER_LIMITS` + ngưỡng giai đoạn), `checkFeed`/`checkWater`/`checkLoss` (luật lưu M2, trả `{ok,value}` hoặc `{ok:false,message}`), `stepQty` (bước 0,1, không dưới 0), `lossCount` — hàm thuần của biểu mẫu Ghi nhật ký, có unit test |
 | field/sync.ts | `syncLabel`, `syncOk` — nhãn viên đồng bộ từ trạng thái hàng chờ của `outbox.subscribe` — hàm thuần, có unit test |
 | field/accounts.ts | `groupByDepartment(accounts)` — gom tài khoản đăng nhập nhanh theo các hàng LIỀN NHAU cùng phòng ban, giữ thứ tự máy chủ đã xếp; phòng ban trống là nhóm riêng tên trống (giao diện ghi "Khác"); kiểu `QuickAccount`; dùng chung cho hộp thoại màn rộng và tấm trượt điện thoại của trang đăng nhập — hàm thuần, có unit test |
+| field/expired.ts | `unauthRedirectPath(hasSessionToken, hasUser)` (có dấu phiên mà không có người dùng → `/dang-nhap?phien=het-han`; không dấu → `/dang-nhap`; có người dùng → null), `showExpiredBanner(param)` (chỉ đúng `het-han`), `expiredBannerText(pending)` (câu đầu, kèm "n dòng chờ đồng bộ vẫn được giữ." khi n nguyên dương) — hàm thuần, có unit test |
 | field/theme.ts | `themeChoice(stored)` — lựa chọn đang chọn từ cookie `theme` (chỉ light/dark được nhận, còn lại là `system`); `themeValue(choice)` — giá trị phát đi; `nextChoice(current, picked)` — null khi bấm lại lựa chọn đang chọn; `parseThemeEvent(detail)` — nơi nghe `dacloc:theme` nhận light/dark/system, còn lại null; `THEME_CHOICES` thứ tự Theo máy, Sáng, Tối — hàm thuần, có unit test |

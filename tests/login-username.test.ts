@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { users } from "@/lib/db/schema";
-import { hashPassword, normalizeEmpCode, verifyLogin } from "@/server/auth";
+import { loadActor } from "@/server/access";
+import { hashPassword, normalizeEmpCode, readSession, signSession, verifyLogin } from "@/server/auth";
 import { createUser } from "@/server/catalog";
 import type { Actor } from "@/server/types";
 import { makeDb } from "./helpers";
@@ -61,5 +62,18 @@ describe("ADR 0004 tên đăng nhập chữ thường, đăng nhập không phâ
     const { db } = await world();
     expect((await verifyLogin(db, "ad01", PW))?.empCode).toBe("AD01");
     expect((await verifyLogin(db, "AD01", PW))?.empCode).toBe("AD01");
+  });
+  it("đọc dấu phiên: chuỗi rác hoặc thiếu trả không có; dấu ký cho người dùng hợp lệ trả đúng mã; người dùng bị khoá thì không nạp được (cơ sở của cờ hết hạn)", async () => {
+    process.env.AUTH_SECRET ??= "test-secret-test-secret-test-secret-123";
+    const { db, admin } = await world();
+    expect(await readSession("rac.rac.rac")).toBeNull();
+    expect(await readSession("")).toBeNull();
+    expect(await readSession(undefined)).toBeNull();
+    const token = await signSession(admin.id);
+    expect(await readSession(token)).toBe(admin.id);
+    expect((await loadActor(db, admin.id))?.id).toBe(admin.id);
+    expect(await loadActor(db, admin.id + 999)).toBeNull();
+    await db.update(users).set({ active: false });
+    expect(await loadActor(db, admin.id)).toBeNull();
   });
 });
