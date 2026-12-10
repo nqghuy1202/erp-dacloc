@@ -170,7 +170,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S15 Danh mục | Chỉ U6 | Checklist thiết lập lần đầu | Skeleton | Import lỗi định dạng: "File không đúng mẫu" + tải file mẫu | 5.000 dòng import: tiến trình % |
 | S16 Người dùng | Chỉ U6 | "Mới có bạn" + Thêm người dùng | Skeleton | Thử lại | Tên dài cắt + đủ ở chi tiết |
 | S18 Tổng quan khai báo | Người soạn + BGĐ; vai trò khác về trang chính | Mọi mục "Thiếu" (đếm 0), không ẩn dòng | Skeleton chung (office) | ErrorState chung | 21 dòng / 4 nhóm; bảng cuộn ngang ở 375px |
-| M1 Hôm nay | Phiên hết hạn: giữ dữ liệu chờ đồng bộ, yêu cầu đăng nhập lại | "Chưa được giao bể" + liên hệ trưởng trại | Skeleton danh sách | Offline: dùng dữ liệu đã lưu, nhãn "Ngoại tuyến" | 30 bể/người: nhóm theo giờ |
+| M1 Hôm nay | Phiên hết hạn: giữ dữ liệu chờ đồng bộ, yêu cầu đăng nhập lại | "Chưa được giao bể" + liên hệ trưởng trại | Skeleton danh sách | Offline: dùng dữ liệu đã lưu, dải "Đang ngoại tuyến, lần đồng bộ lúc HH:mm" (thêm "ngày dd/MM" khi khác ngày giờ VN; chưa từng tải được: chỉ "Đang ngoại tuyến"; có dòng chờ: thêm "N dòng chờ sẽ tự gửi khi có mạng"). Lỗi tải: màn lỗi hiện trường riêng (tiêu đề "Không tải được dữ liệu", nút Thử lại cao 48, mã lỗi; ngoại tuyến thì nói số dòng đã ghi vẫn được giữ) | 30 bể/người: nhóm theo giờ |
 | M2 Ghi nhật ký | Bể không được giao → chặn trước khi nhập (AC-8) | — | — | Lưu thất bại → vào hàng chờ đồng bộ, không mất dữ liệu | Giá trị phi lý (pH 14, âm) chặn tại trường |
 | M3 Bể của tôi | như M1 | như M1 | Skeleton | Offline: dữ liệu lần đồng bộ cuối + giờ | — |
 | M4 Cảnh báo | như M1 | "Không có cảnh báo" | Skeleton | Offline: danh sách cũ + giờ | 50 cảnh báo: nhóm theo bể |

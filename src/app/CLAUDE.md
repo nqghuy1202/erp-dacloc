@@ -20,5 +20,5 @@ Quy ước: page là Server Component (`export const dynamic = "force-dynamic"`)
 | (office)/khai-bao | S18 Tổng quan khai báo (E5-01) |
 | (office)/khai-bao/co-so | Khai báo Cơ sở (E5-02): bảng + Sheet khai/sửa, chỉ admin sửa; mỗi cơ sở có bảng giấy xác nhận + bảng bể theo trại (giấy hiệu lực); Sheet "Nạp giấy từ tệp" (CSV, chỉ admin) hiện số dòng đã lưu + dòng lỗi bằng lời |
 | (office)/cai-dat/{danh-muc,nguoi-dung} | S15, S16 (S16 có mục công tắc "Cho phép đăng nhập nhanh" phía trên bảng, chỉ admin) |
-| hien-truong/ | M1 Hôm nay, be/ M3, be/[tankId] M2, canh-bao M4, quet M5, toi; `layout.tsx` nạp `field.css` (bảng kiểu hiện trường, lớp `hf-*`, biến `--hf-*`, ADR 0006) và dựng khung `hf-root` + thanh tab nổi; `loading.tsx` = khung xương |
+| hien-truong/ | M1 Hôm nay, be/ M3, be/[tankId] M2, canh-bao M4, quet M5, toi; `layout.tsx` nạp `field.css` (bảng kiểu hiện trường, lớp `hf-*`, biến `--hf-*`, ADR 0006) và dựng khung `hf-root` + thanh tab nổi; `loading.tsx` = khung xương; `error.tsx` = màn lỗi hiện trường riêng (hf-empty, nút Thử lại 48, mã lỗi; ngoại tuyến nêu số dòng chờ) |
 | api/ | logs/sync, cron/daily, resolve, qr/[token] — xem app-map 04 |

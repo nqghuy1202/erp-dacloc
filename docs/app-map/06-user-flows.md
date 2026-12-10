@@ -26,3 +26,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-02 22:55 - công tắc đăng nhập nhanh chỉ thêm một thao tác lưu ngay ở màn Người dùng & quyền; chưa đổi flow người dùng nào (flow demo thuộc ticket sau) -->
 <!-- re-verified: 2026-12-03 00:10 - flow đăng nhập không đổi; lỗi nạp đăng nhập nhanh chỉ ẩn nút, mật khẩu vẫn vào được -->
 <!-- re-verified: 2026-12-10 - ticket 01 lô giao diện hiện trường chỉ đổi dáng khung; flow, route, vai trò không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 02 chỉ thêm dải ngoại tuyến và màn lỗi hiện trường; flow, route, vai trò không đổi -->
