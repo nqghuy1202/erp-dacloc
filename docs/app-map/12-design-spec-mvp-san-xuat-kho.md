@@ -97,7 +97,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S18 | Tổng quan khai báo | read | sidebar Khai báo; trang chính của U7–U9 | Mục nào còn thiếu, ai soạn trang nào | Mở trang khai báo của mình | — (chưa có trang soạn; nút "Mở" tới route cũ cho admin) | NV0 · AC-37 |
 | M1 | Hôm nay (mobile) | product | mở app U1/U2 | Việc nào phải làm ngay, còn bao nhiêu việc | Chạm 1 việc để ghi | Ghi việc kế tiếp | NV4 |
 | M2 | Ghi nhật ký bể (mobile) | product | M1, M3, quét QR bể | Ghi cho ăn / nước / hao hụt nhanh | Bể kế tiếp trong danh sách | Lưu | NV4 · AC-6, AC-8, AC-9 |
-| M3 | Bể của tôi (mobile) | product | tab `Bể` | Xem nhanh từng bể: giai đoạn, nước gần nhất, cảnh báo | Mở ghi nhật ký | Ghi nhật ký | NV4 |
+| M3 | Bể của tôi (mobile) | product | tab `Bể` | Danh sách hai nhóm (không còn lưới): "Đang ương" (bể có lô, xếp theo mã; biển mã, giai đoạn, pH và nhiệt độ lần đo gần nhất hoặc "Chưa đo nước", nhãn đỏ có biểu tượng và chữ khi có cảnh báo, mũi tên) và "Không có lô" (trống/chờ vệ sinh, xếp theo mã, không mũi tên, không bấm) | Mở ghi nhật ký | Ghi nhật ký | NV4 |
 | M4 | Cảnh báo (mobile) | product | tab, thông báo đẩy | Xem và xác nhận cảnh báo | Mở S7/S3 tương ứng | Xác nhận | NV7 · AC-9, AC-10 |
 | M5 | Quét (mobile) | product | tab `Quét` | Quét QR bể (→ M2) hoặc QR lô (→ S14) | Màn đích | Quét | NV4, NV13 |
 
@@ -172,7 +172,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S18 Tổng quan khai báo | Người soạn + BGĐ; vai trò khác về trang chính | Mọi mục "Thiếu" (đếm 0), không ẩn dòng | Skeleton chung (office) | ErrorState chung | 21 dòng / 4 nhóm; bảng cuộn ngang ở 375px |
 | M1 Hôm nay | Phiên hết hạn: giữ dữ liệu chờ đồng bộ, yêu cầu đăng nhập lại | "Chưa được giao bể" + liên hệ trưởng trại | Skeleton danh sách | Offline: dùng dữ liệu đã lưu, dải "Đang ngoại tuyến, lần đồng bộ lúc HH:mm" (thêm "ngày dd/MM" khi khác ngày giờ VN; chưa từng tải được: chỉ "Đang ngoại tuyến"; có dòng chờ: thêm "N dòng chờ sẽ tự gửi khi có mạng"). Lỗi tải: màn lỗi hiện trường riêng (tiêu đề "Không tải được dữ liệu", nút Thử lại cao 48, mã lỗi; ngoại tuyến thì nói số dòng đã ghi vẫn được giữ) | 30 bể/người: nhóm theo giờ |
 | M2 Ghi nhật ký | Bể không được giao → chặn trước khi nhập (AC-8) | — | — | Lưu thất bại → vào hàng chờ đồng bộ, không mất dữ liệu | Giá trị phi lý (pH 14, âm) chặn tại trường |
-| M3 Bể của tôi | như M1 | như M1 | Skeleton | Offline: dữ liệu lần đồng bộ cuối + giờ | — |
+| M3 Bể của tôi | như M1 | "Chưa được giao bể" + liên hệ trưởng trại (cả hai nhóm rỗng); nhóm rỗng không hiện đề mục | Skeleton | Offline: dải "Đang ngoại tuyến" + dữ liệu lần đồng bộ cuối + giờ | Lần đo thiếu pH hoặc nhiệt độ: chỉ số thiếu ghi "—"; bể không lô có cảnh báo vẫn ở "Không có lô" kèm nhãn |
 | M4 Cảnh báo | như M1 | "Không có cảnh báo" | Skeleton | Offline: danh sách cũ + giờ | 50 cảnh báo: nhóm theo bể |
 | M5 Quét | Quyền camera bị từ chối → nhập mã tay | — | Đang mở camera | QR lạ: "Mã không thuộc hệ thống" | Ánh sáng yếu: bật đèn flash |
 
@@ -233,3 +233,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-02 22:55 - S16 Người dùng & quyền thêm một mục công tắc (Switch lưu ngay) phía trên bảng; ma trận trạng thái đủ (đang lưu, lỗi, thành công); không đổi màn khác -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; mô tả M1 không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng (body, action, role), nội dung và nút Thử lại cao 48 không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 04: M3 Bể của tôi từ lưới thành danh sách hai nhóm dùng FieldGroup/FieldRow/FieldPlate/FieldBadge sẵn có, đúng GD-1..5; không thêm token/component -->

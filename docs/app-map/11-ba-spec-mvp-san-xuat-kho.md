@@ -731,3 +731,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 - ticket 01 lô giao diện hiện trường chỉ đổi dáng khung và tách hàm thuần; nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-10 - ticket 02 chỉ thêm câu chữ ngoại tuyến và màn lỗi hiện trường; hàng chờ, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 02: chỉ đổi cách dựng màn lỗi hiện trường (FieldEmpty mở rộng); nghiệp vụ, AC không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 04: chỉ đổi cách trình bày M3 (hai nhóm); nghiệp vụ, AC không đổi -->
