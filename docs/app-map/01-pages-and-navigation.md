@@ -28,7 +28,7 @@ ttl_days: 90
 | /cai-dat/nguoi-dung | S16 Người dùng & quyền | admin |
 | /hien-truong | M1 Hôm nay | worker, farm_lead |
 | /hien-truong/be, /hien-truong/be/[tankId] | M3 Bể của tôi (danh sách hai nhóm Đang ương / Không có lô), M2 Ghi nhật ký | worker, farm_lead |
-| /hien-truong/canh-bao | M4 Cảnh báo | worker, farm_lead |
+| /hien-truong/canh-bao | M4 Cảnh báo (nhóm cảnh báo, nhãn Khẩn/Theo dõi, nút theo vai trò qua `lib/field/alerts.ts`; ngoại tuyến ẩn Xác nhận) | worker, farm_lead |
 | /hien-truong/quet | M5 Quét | worker, farm_lead |
 | /hien-truong/toi | Tôi (ngôn ngữ, giao diện, đăng xuất) | worker, farm_lead |
 
@@ -55,3 +55,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 - ghi chú ticket 02: màn lỗi hiện trường dựng bằng FieldEmpty mở rộng; route và điều hướng không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 thành danh sách hai nhóm; route và điều hướng không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 05: route và điều hướng không đổi; hai màn bị chặn có nút Về Bể của tôi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi nội dung màn; route và điều hướng không đổi -->
