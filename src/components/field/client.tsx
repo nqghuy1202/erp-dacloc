@@ -2,15 +2,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { cn } from "@/components/ui/cn";
-import { FIELD_BTN } from "./ui";
+import { FIELD_BTN, type FieldBtnVariant } from "./ui";
 
 // Điều khiển nhẹ cho PWA hiện trường (không import component Astryx — xem field/ui.tsx).
 
-export function FieldSubmit({ children, variant = "primary", className }: { children: ReactNode; variant?: "primary" | "secondary" | "danger"; className?: string }) {
+export function FieldSubmit({ children, variant = "primary", className }: { children: ReactNode; variant?: FieldBtnVariant; className?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className={cn(FIELD_BTN[variant], "disabled:opacity-60", className)}>
-      {pending ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden /> : null}
+    <button type="submit" disabled={pending} aria-busy={pending} className={cn(FIELD_BTN[variant], className)}>
+      {pending ? <span className="hf-spin" aria-hidden /> : null}
       {children}
     </button>
   );

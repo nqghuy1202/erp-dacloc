@@ -44,7 +44,7 @@ ttl_days: 90
 - **Tablet/mobile** (< breakpoint của AppShell): sidebar chuyển vào ngăn menu do `AppShell` dựng (nút "Mở điều hướng" trên thanh trên, bẫy focus, Esc đóng); bảng giữ tối đa 6 cột, cột còn lại vào trang chi tiết.
 
 ## 1b. Thanh header văn phòng (`TopNav` trong `src/components/shell/frame.tsx`)
-Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)`; thay chân sidebar cũ và thanh logo riêng của mobile. Màn hiện trường `/hien-truong` giữ `FieldTop`, không dùng thanh này.
+Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)`; thay chân sidebar cũ và thanh logo riêng của mobile. Màn hiện trường `/hien-truong` dùng `FieldTop` riêng (tiêu đề lớn 34, hoặc nút quay lại + tiêu đề giữa; viên đồng bộ dạng kính ở góc phải), không dùng thanh này; thanh tab dưới là `FieldTabs` nổi dạng kính (ADR 0006).
 
 | Vị trí | Phần tử | Việc | Ghi chú |
 |---|---|---|---|
@@ -192,7 +192,8 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 ## Ngoại lệ đã duyệt
 | Luật | Làm khác | Lý do |
 |---|---|---|
-| Body UI 14px [DEF] | Vùng `(field)` mobile: body 16px, số nhập 20px, nút chính 56dp | AUDIENCE: công nhân đứng ngoài trời, nắng, tay ướt/đeo găng |
+| Body UI 14px [DEF] | Vùng `(field)` mobile: body 17px, số nhập 22px, nút chính 56dp (nút phụ 48dp) | AUDIENCE: công nhân đứng ngoài trời, nắng, tay ướt/đeo găng ([ADR 0006](../decisions/0006-giao-dien-hien-truong-apple-hig.md)) |
+| Khung hiện trường [DEF] | Hai lớp theo Apple HIG: lớp nội dung nền xám nhóm (`--hf-bg`) + lớp chức năng dạng kính (thanh tab nổi 5 ô, nút quay lại, viên đồng bộ, thông báo nổi, tấm trượt); biển mã bể dạng viên; màu nhấn xanh Đắc Lộc; bảng kiểu riêng `src/app/hien-truong/field.css` (lớp `hf-*`, biến `--hf-*`), có nhánh giảm trong suốt và giảm chuyển động | Mockup đã duyệt (`.scratch/mobile-apple-design/mockups`); ADR 0006 |
 | Màn product không trang trí [DEF] | Màn đăng nhập có dải sóng thương hiệu (2 lớp màu phẳng, không ảnh, không animation) | AUDIENCE: nhân sự Đắc Lộc nhận ra ngay hệ thống nội bộ của công ty, đồng nhất với website thuysandacloc.vn; chỉ áp cho màn đăng nhập |
 | Desktop dày hơn mobile [DEF] | Bảng văn phòng hàng 48px (không 40); bảng `DataTable` dùng mật độ `balanced` của Astryx | AUDIENCE: nhân sự trại ít quen phần mềm, ưu tiên dễ đọc hơn mật độ |
 
@@ -218,6 +219,7 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 - v4 (2026-11-13): thêm thanh header văn phòng §1b (nút menu, chuông, sáng/tối, tài khoản); chân sidebar chỉ giữ ô tra mã.
 - v5 (2026-11-15): chuyển sang design system Astryx (ADR 0003) — giai đoạn 1: nền Tailwind 4 + theme `dacloc`, khung AppShell/SideNav/TopNav (thu gọn thành rail, ngăn menu mobile), component dùng chung bọc Astryx; màn mẫu: S1 thêm primary "Xem trại chậm nhất · <trại>" (đúng Screen map), S6 bảng tìm không dấu + sắp xếp, M1 thêm nút cố định "Ghi việc kế tiếp · <bể>" 56dp ở vùng ngón cái (đúng Screen map). PWA hiện trường + đăng nhập dùng bản nhẹ theo token (JS −1…+2%). Sáng/tối lưu cookie `theme`. Ảnh: `_screens/astryx/`.
 - v5.1 (2026-11-15): giai đoạn 2 — ô nhập dùng chung sang Astryx (TextInput/Selector/TextArea), Sheet → Astryx Drawer, hành động không đảo được hỏi qua AlertDialog (`ConfirmSubmit`, mô tả hậu quả bằng số), ô tìm cho 10 bảng danh sách (`SearchTable`), trang lỗi dùng `ErrorState` chung. Không đổi hành vi nghiệp vụ.
+- v6 (2026-12-10): nền khung hiện trường theo Apple HIG (ADR 0006; lô mobile-apple-design, ticket 01) — chữ thân 16 → 17, số nhập 20 → 22; khung hai lớp (nền xám nhóm + kính), thanh tab nổi 5 ô, thanh đầu có biến thể tiêu đề lớn và nút quay lại, viên đồng bộ dạng kính, màn chờ tải là khung xương, thêm biển mã bể, nhóm danh sách, dải báo, nút nhuộm nhẹ và nút xám. Nội dung từng màn M1–M5 đổi ở các ticket sau của lô.
 
 **Last Updated**: 2026-11-15
 <!-- re-verified: 2026-12-03 06:35 - công tắc đăng nhập nhanh có vùng chạm 44px trên cảm ứng, hộp thoại thêm khoảng đệm trên bằng token; đúng quy tắc touch target, không đổi layout/token/component -->

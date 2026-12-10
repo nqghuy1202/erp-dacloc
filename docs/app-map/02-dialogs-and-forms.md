@@ -2,7 +2,7 @@
 
 > Load khi: thêm/sửa form, Sheet, xác nhận.
 covers: src/components/ui/client.tsx, src/app
-last_verified: 2026-12-03
+last_verified: 2026-12-10
 ttl_days: 90
 
 Menu tài khoản (header, `shell/account-menu.tsx`): popover không modal, chứa form đổi ngôn ngữ (`setLocale`) và đăng xuất (`logout`); đóng bằng Esc, bấm ngoài, rời focus. Ngăn menu mobile do Astryx `AppShell` dựng (dialog modal, bẫy focus, Esc đóng, trả focus về nút).
@@ -52,3 +52,4 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 <!-- re-verified: 2026-12-03 00:10 - trang đăng nhập gọi quickLoginPageState, lỗi nạp = không nút; form khác không đổi -->
 <!-- re-verified: 2026-12-02 23:30 - hộp thoại đăng nhập nhanh chỉ sửa khoá React theo chỉ số nhóm (một phòng ban có thể hai nhóm); hành vi và trạng thái không đổi -->
 <!-- re-verified: 2026-12-02 23:10 - thêm hộp thoại Đăng nhập nhanh (Astryx Dialog + List) ở /dang-nhap; form đăng nhập thường, Sheet/ActionForm/ConfirmSubmit không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 01 lô giao diện hiện trường chỉ đổi dáng khung (thanh tab, thanh đầu, màn chờ tải); hộp thoại, form, Sheet, xác nhận không đổi -->
