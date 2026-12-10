@@ -236,3 +236,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - ticket 04: M3 Bể của tôi từ lưới thành danh sách hai nhóm dùng FieldGroup/FieldRow/FieldPlate/FieldBadge sẵn có, đúng GD-1..5; không thêm token/component -->
 <!-- re-verified: 2026-12-10 - ticket 05: M2 Ghi nhật ký dựng lại bằng hf-seg/hf-group/hf-stepper/hf-wcard/hf-cta/hf-toast có sẵn, đúng GD-1..5; số nhập 22, nút 56, phân đoạn 48 -->
 <!-- re-verified: 2026-12-10 - M4 Cảnh báo dùng FieldGroup/FieldRow/FieldBadge/FieldBanner và lớp hf-* sẵn có, không thêm component/token; nút Xác nhận ẩn khi ngoại tuyến -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->

@@ -734,3 +734,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 - ghi chú ticket 04: chỉ đổi cách trình bày M3 (hai nhóm); nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 05: chỉ đổi cách trình bày M2 (thức ăn chọn trong danh sách); luật kiểm, nghiệp vụ, AC không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi cách trình bày và ẩn Xác nhận khi ngoại tuyến; hành vi nghiệp vụ, hộp thoại và luồng không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->

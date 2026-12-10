@@ -14,6 +14,9 @@ export type AlertActionInput = {
   online: boolean;
 };
 
+/** Luật mạng của nút Xác nhận: chỉ hiện khi biết chắc máy có mạng (chưa biết = ẩn). */
+export const ackVisible = (online: boolean | null): boolean => online === true;
+
 /** Nút theo thứ tự hiển thị: công nhân chỉ có "Đo lại" (gắn bể); trưởng trại có "Mở lô" (gắn lô) và "Xác nhận" (đang mở và có mạng). */
 export function alertActions({ role, hasTank, hasLot, status, online }: AlertActionInput): AlertAction[] {
   const out: AlertAction[] = [];
@@ -22,7 +25,7 @@ export function alertActions({ role, hasTank, hasLot, status, online }: AlertAct
     return out;
   }
   if (hasLot) out.push("openLot");
-  if (status === "open" && online) out.push("ack");
+  if (status === "open" && ackVisible(online)) out.push("ack");
   return out;
 }
 

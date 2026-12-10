@@ -33,3 +33,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 đổi bố cục, flow, route, vai trò không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 05: M2 đổi bố cục, flow ghi rồi sang bể kế tiếp, route, vai trò không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi cách trình bày và ẩn Xác nhận khi ngoại tuyến; hành vi nghiệp vụ, hộp thoại và luồng không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->

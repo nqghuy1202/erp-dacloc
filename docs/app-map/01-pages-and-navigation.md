@@ -56,3 +56,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 - ghi chú ticket 04: M3 thành danh sách hai nhóm; route và điều hướng không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 05: route và điều hướng không đổi; hai màn bị chặn có nút Về Bể của tôi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 06: M4 Cảnh báo đổi nội dung màn; route và điều hướng không đổi -->
+<!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->

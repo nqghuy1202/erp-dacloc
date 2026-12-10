@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertActions, severityLabel, type AlertActionInput } from "@/lib/field/alerts";
+import { ackVisible, alertActions, severityLabel, type AlertActionInput } from "@/lib/field/alerts";
 
 const base: AlertActionInput = { role: "worker", hasTank: true, hasLot: false, status: "open", online: true };
 const run = (over: Partial<AlertActionInput>) => alertActions({ ...base, ...over });
@@ -26,6 +26,14 @@ describe("alertActions — nút của một cảnh báo ở M4", () => {
   });
   it("công nhân không bao giờ có Xác nhận hay Mở lô", () => {
     expect(run({ hasLot: true })).toEqual(["remeasure"]);
+  });
+});
+
+describe("ackVisible — luật mạng của nút Xác nhận", () => {
+  it("chỉ hiện khi chắc chắn có mạng", () => {
+    expect(ackVisible(true)).toBe(true);
+    expect(ackVisible(false)).toBe(false);
+    expect(ackVisible(null)).toBe(false);
   });
 });
 
