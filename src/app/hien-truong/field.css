@@ -194,7 +194,9 @@ svg.hf-i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wid
 .hf-sheet .hf-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--hf-fill2); margin: 8px auto 0; }
 .hf-sheet-head { display: flex; align-items: center; height: 56px; padding: 0 16px; }
 .hf-sheet-head b { flex: 1; text-align: center; font-size: 17px; padding-left: 44px; }
-.hf-sheet-head .hf-gbtn { background: var(--hf-fill2); width: 36px; height: 36px; font-size: 18px; margin: 4px; }
+.hf-sheet-head .hf-gbtn { position: relative; background: var(--hf-fill2); width: 36px; height: 36px; font-size: 18px; margin: 4px; }
+/* Vùng chạm 44x44 quanh nút đóng 36x36, không đổi hình hiển thị */
+.hf-sheet-head .hf-gbtn::before { content: ""; position: absolute; inset: -4px; }
 :root[data-theme="dark"] .hf-sheet .hf-group { background: var(--hf-cell2); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) .hf-sheet .hf-group { background: var(--hf-cell2); } }
 .hf-sheet .hf-cap:first-of-type { padding-top: 12px; }

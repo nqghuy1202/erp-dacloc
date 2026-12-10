@@ -53,6 +53,7 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 
 <!-- re-verified: 2026-12-03 - sửa hiển thị nhỏ sau lượt kiểm trình duyệt (ticket 03): vùng chạm công tắc 44px trên cảm ứng, khoảng đệm trên nhóm đầu của hộp thoại; hành vi không đổi -->
 <!-- re-verified: 2026-12-02 22:50 - thêm công tắc lưu ngay ở màn Người dùng & quyền; cơ chế Sheet/ActionForm/ConfirmSubmit không đổi -->
+<!-- re-verified: 2026-12-10 23:30 - nút đóng tấm trượt (đăng nhập nhanh, điện thoại) có vùng chạm 44px, hình 36px không đổi; hành vi không đổi -->
 <!-- re-verified: 2026-12-10 23:00 - thêm bản điện thoại của đăng nhập và tấm Đăng nhập nhanh (mục dưới hộp thoại); Sheet/ActionForm/ConfirmSubmit không đổi -->
 <!-- re-verified: 2026-12-03 00:10 - trang đăng nhập gọi quickLoginPageState, lỗi nạp = không nút; form khác không đổi -->
 <!-- re-verified: 2026-12-02 23:30 - hộp thoại đăng nhập nhanh chỉ sửa khoá React theo chỉ số nhóm (một phòng ban có thể hai nhóm); hành vi và trạng thái không đổi -->

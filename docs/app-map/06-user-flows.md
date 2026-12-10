@@ -7,6 +7,7 @@ ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
 
+<!-- re-verified: 2026-12-10 23:30 - chỉ nới vùng chạm nút đóng tấm trượt; luồng không đổi -->
 <!-- re-verified: 2026-12-10 23:00 - /dang-nhap thêm bản điện thoại (cùng hai action đăng nhập, cùng luồng đăng nhập và đăng nhập nhanh); thứ tự màn không đổi -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; luồng không đổi -->
 <!-- re-verified: 2026-12-10 - màn Hôm nay đổi bố cục và cách ghi nhãn Trễ; luồng M1 → M2 và nút Ghi việc kế tiếp không đổi -->
