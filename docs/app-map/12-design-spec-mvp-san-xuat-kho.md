@@ -240,3 +240,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - ghi chú ticket 06: chỉ gom luật mạng của nút Xác nhận thành ackVisible, nút ẩn tới khi biết trạng thái mạng; không đổi route, luồng, hộp thoại hay bố cục -->
 <!-- re-verified: 2026-12-10 - ticket 07: M5 Quét sáu trạng thái, máy chưa hỗ trợ không khung ngắm (v7) -->
 <!-- re-verified: 2026-12-10 - ticket 07 sửa lại: tách luồng tra mã M5 ra lib/field/scan.ts (lookupCode); hành vi, form, luồng, route không đổi -->
+<!-- re-verified: 2026-12-10 - ticket 07 ghi chú: sau khi quét được mã, bộ quét về trạng thái chờ (không còn video đứng hình); hành vi, form, luồng, route không đổi -->

@@ -43,7 +43,7 @@ export function Scanner({ resolveUrl }: { resolveUrl: string }) {
       const det = new BD({ formats: ["qr_code"] });
       const tick = async () => {
         if (!video.current || !stream.current) return;
-        try { const r = await det.detect(video.current); if (r[0]) { stop(); return go(r[0].rawValue); } } catch { /* khung lỗi, thử tiếp */ }
+        try { const r = await det.detect(video.current); if (r[0]) { stop(); setState("idle"); setTorch(false); return go(r[0].rawValue); } } catch { /* khung lỗi, thử tiếp */ }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
