@@ -16,19 +16,19 @@ export default async function MePage() {
       <FieldTop title={actor.name} sub={`${ROLE_LABEL[actor.role]} · ${actor.empCode}`} />
       {actor.role === "farm_lead" ? (
         <>
-          <FieldGroup caption="Trại của tôi">
+          <FieldGroup caption={t("me.myFarm")}>
             <FieldRow href="/san-xuat/trai">
               <Monitor size={20} aria-hidden />
-              <span className="hf-grow hf-t17r">Lưới bể & lô</span>
+              <span className="hf-grow hf-t17r">{t("me.tankGrid")}</span>
               <ChevronRight className="hf-chev" aria-hidden />
             </FieldRow>
             <FieldRow href="/kho/yeu-cau">
               <Monitor size={20} aria-hidden />
-              <span className="hf-grow hf-t17r">Yêu cầu vật tư</span>
+              <span className="hf-grow hf-t17r">{t("me.supplyRequests")}</span>
               <ChevronRight className="hf-chev" aria-hidden />
             </FieldRow>
           </FieldGroup>
-          <div className="hf-foot">Hai mục này mở ở giao diện văn phòng.</div>
+          <div className="hf-foot">{t("me.officeNote")}</div>
         </>
       ) : null}
       <FieldGroup caption={t("common.language")}>

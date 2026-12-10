@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { translator, type MsgKey } from "@/lib/i18n";
 import { themeChoice, themeValue, nextChoice, parseThemeEvent, THEME_CHOICES } from "@/lib/field/theme";
 
-describe("nextChoice — bấm lại lựa chọn đang chọn không đổi gì", () => {
+describe("chuỗi nhóm Trại của tôi ở màn Tôi qua từ điển", () => {
+  const keys = ["me.myFarm", "me.tankGrid", "me.supplyRequests", "me.officeNote"] as const satisfies readonly MsgKey[];
+  it("bản vi giữ câu chữ cũ", () => {
+    const t = translator("vi");
+    expect(keys.map((k) => t(k))).toEqual(["Trại của tôi", "Lưới bể & lô", "Yêu cầu vật tư", "Hai mục này mở ở giao diện văn phòng."]);
+  });
+  it("bản en có bản dịch riêng, khác bản vi", () => {
+    const vi = translator("vi");
+    const en = translator("en");
+    for (const k of keys) expect(en(k)).not.toBe(vi(k));
+  });
+});
+
+describe("nextChoice —bấm lại lựa chọn đang chọn không đổi gì", () => {
   it("trùng lựa chọn đang chọn trả null (không đổi)", () => {
     expect(nextChoice("system", "system")).toBeNull();
     expect(nextChoice("light", "light")).toBeNull();
