@@ -11,7 +11,7 @@
 | ui/client.tsx | Submit, ConfirmSubmit (AlertDialog), Sheet (hộp thoại 640px, nút gửi tự vào hàng dính đáy; điện thoại phủ kín màn), ThemeIconButton, ErrorState (Astryx) + re-export ActionForm/toast/Toaster |
 | ui/fields.tsx | Field, Input, Select, Textarea trên Astryx (TextInput/Selector/TextArea), giữ API native; import trực tiếp, KHÔNG qua index |
 | ui/options.ts | readOptions: `<option>/<optgroup>` → options của Selector (hàm thuần, có unit test) |
-| ui/form.tsx · validity.ts | ActionForm (useActionState + toast + báo lỗi dưới từng ô), Toaster/toast — không phụ thuộc Astryx; dưới `/hien-truong` thông báo nổi dùng lớp kính `hf-toast` · fieldMessage (lời báo lỗi, hàm thuần) |
+| ui/form.tsx · validity.ts | ActionForm (useActionState), Toaster/toast ở góc trên bên phải cho cả thành công và lỗi; `useErrorToast` (lỗi máy chủ), `useInvalidToast` (ô thiếu/sai) dùng được cho form không qua ActionForm; lỗi của form trong hộp thoại gắn vào chính hộp thoại đó (truyền `from`) — không phụ thuộc Astryx; dưới `/hien-truong` thông báo nổi dùng lớp kính `hf-toast` · fieldMessage (lời báo lỗi, hàm thuần) |
 | ui/search.ts · text.ts | fold/matchRows/searchText (tìm không dấu), sortValue/compareCells (sắp xếp ô theo ngày, số kiểu Việt) · textOf (nhãn chữ từ children) · buttonParts (icon đầu children → prop `icon` của Astryx Button; mọi wrapper nút dùng, KHÔNG truyền icon vào children Astryx) — hàm thuần, có unit test |
 | ui/search-rows.tsx | SearchTable cho mọi danh sách: `cols` (tên cột, vai trò trên điện thoại), `filters`, `server` (tìm/phân trang ở máy chủ), con là các `<tr>` — import trực tiếp |
 | ui/grid-keys.ts | gridKeys: Enter xuống dòng, Esc trả giá trị cũ cho lưới nhập `<table className="bang luoi">` |

@@ -172,7 +172,9 @@ svg.hf-i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wid
 .hf-summary .hf-cap2 { font-size: 13px; color: var(--hf-label2); margin-top: 6px; }
 .hf-toast { position: fixed; z-index: 28; left: 50%; transform: translateX(-50%); bottom: calc(172px + env(safe-area-inset-bottom)); padding: 0 16px; height: 44px; border-radius: 22px; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--hf-label); }
 .hf-toast svg { font-size: 18px; color: var(--hf-tint-text); }
-.hf-toast.hf-bad svg { color: var(--hf-red); }
+/* Lỗi: góc trên bên phải, dài thì xuống dòng */
+.hf-toast.hf-bad { left: auto; right: 16px; bottom: auto; top: calc(12px + env(safe-area-inset-top)); z-index: 40; transform: none; max-width: min(360px, calc(100vw - 32px)); height: auto; min-height: 48px; padding-block: 10px; white-space: normal; background: var(--hf-cell); }
+.hf-toast.hf-bad svg { flex: none; color: var(--hf-red); }
 .hf-avatar { width: 56px; height: 56px; border-radius: 28px; background: var(--hf-tint-soft); color: var(--hf-tint-text); display: grid; place-items: center; font-size: 20px; font-weight: 700; flex: none; }
 .hf-cicon { width: 30px; height: 30px; border-radius: 15px; background: var(--hf-fill2); display: grid; place-items: center; font-size: 17px; flex: none; }
 
@@ -222,7 +224,6 @@ svg.hf-i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-wid
 .hf-banner.hf-spaced { margin-top: 12px; }
 /* Màn Quét: nhãn ô nhập và lỗi dưới ô (biểu tượng + chữ) */
 .hf-lbl { display: block; font-size: 15px; font-weight: 600; color: var(--hf-label2); padding: 0 8px 8px; }
-.hf-field-err { display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; font-size: 15px; font-weight: 600; color: var(--hf-red); }
 
 @media (prefers-reduced-motion: reduce) { .hf-skel, .hf-spin, .hf-sheet.hf-slide { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .hf-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--hf-cell); } }

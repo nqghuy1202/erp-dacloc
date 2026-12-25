@@ -185,7 +185,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 - **Logo**: logo Đắc Lộc tải từ thuysandacloc.vn → `public/brand/logo-dacloc.png` (115×125, component `BrandLogo`). Chạy 04 §2: màu chủ đạo xanh lá rừng `#108040` (S ≈ 78%, L ≈ 28%) thuộc case (a) → **accent = `#108040`**, chữ trắng đo 5,02:1 ✓, trên nền trang 4,80:1 ✓. Logo chỉ đặt trên nền trung tính (sidebar xám than, nền sáng của tem) hoặc dải sóng đăng nhập; không đổi màu logo. Icon app/favicon vẽ lại hình thoi + sóng bằng SVG (`public/icon.svg` → `icon-192/512.png`) vì ảnh gốc quá nhỏ.
 - **Neutral**: slate. Nền trang slate-50, thẻ trắng, viền slate-200, chữ phụ slate-500, chữ chính slate-900. **Sidebar = xám than `#36404B`** như thanh menu website (chữ slate-300 7,1:1; mục đang chọn nền accent chữ trắng 5,02:1). Dark: nền slate-950, thẻ slate-900, viền slate-800, chữ slate-100/400; sidebar `#1D232B`; accent dark = `#4AC57A` (9,2:1 trên nền), chữ trên nút accent dark = slate-950.
 - **Semantic**: success = **xanh ngọc teal-700 `#0f766e`** (tách họ với accent xanh lá — 04 §1; chữ trên nền ok dùng token `ok-fg`: trắng ở sáng 5,47:1, slate-950 ở tối 10,8:1) · warning amber-600 (chữ trên nền amber dùng amber-950) · danger red-600 · info blue-600. Trạng thái nước luôn có chữ/biểu tượng đi kèm màu.
-- **Đăng nhập**: dải sóng 2 lớp phẳng (token `wave-1/2`, xanh ngọc nhạt — tối: xanh ngọc sẫm) phía trên chứa logo, như header thuysandacloc.vn (`BrandWave`). Không gradient.
+- **Đăng nhập**: chia đôi tràn khung, form bên trái, bên phải là dãy bể ương tròn nhìn từ trên xuống trên nền xanh rừng sẫm (`dang-nhap/scene.tsx`, màu cố định cho cả sáng và tối, lớp sẫm dần dưới chữ trắng). Máy tính bảng dọc và điện thoại: hình ở trên, form ở dưới.
 - **Tem QR in**: đầu tem có logo + "Thủy sản Đắc Lộc"; tem luôn nền trắng chữ đen.
 - **Chart categorical** (≤ 6, không dùng semantic): teal-600, indigo-500, orange-500, fuchsia-500, lime-600, sky-500. Dải ngưỡng nước tô nền slate-100.
 - **Font**: system font stack; số tabular-nums. Scale theo 04 §3; KPI 32px; mã bể mobile 18px.
@@ -198,7 +198,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 |---|---|---|
 | Body UI 14px [DEF] | Vùng `(field)` mobile: body 17px, số nhập 22px, nút chính 56dp (nút phụ 48dp) | AUDIENCE: công nhân đứng ngoài trời, nắng, tay ướt/đeo găng ([ADR 0006](../decisions/0006-giao-dien-hien-truong-apple-hig.md)) |
 | Khung hiện trường [DEF] | Hai lớp theo Apple HIG: lớp nội dung nền xám nhóm (`--hf-bg`) + lớp chức năng dạng kính (thanh tab nổi 5 ô, nút quay lại, viên đồng bộ, thông báo nổi, tấm trượt); biển mã bể dạng viên; màu nhấn xanh Đắc Lộc; bảng kiểu riêng `src/app/hien-truong/field.css` (lớp `hf-*`, biến `--hf-*`), có nhánh giảm trong suốt và giảm chuyển động | Mockup đã duyệt (`.scratch/mobile-apple-design/mockups`); ADR 0006 |
-| Màn product không trang trí [DEF] | Màn đăng nhập có dải sóng thương hiệu (2 lớp màu phẳng, không ảnh, không animation) | AUDIENCE: nhân sự Đắc Lộc nhận ra ngay hệ thống nội bộ của công ty, đồng nhất với website thuysandacloc.vn; chỉ áp cho màn đăng nhập |
+| Màn product không trang trí [DEF] | Màn đăng nhập có hình bể ương vẽ SVG (vài bể gợn sóng chậm, đứng yên khi máy tắt chuyển động) | AUDIENCE: nhân sự Đắc Lộc nhận ra ngay công việc của mình trên hệ thống nội bộ; chỉ áp cho màn đăng nhập |
 | Desktop dày hơn mobile [DEF] | Bảng văn phòng hàng 48px (không 40); bảng `DataTable` dùng mật độ `balanced` của Astryx | AUDIENCE: nhân sự trại ít quen phần mềm, ưu tiên dễ đọc hơn mật độ |
 
 ## Anti-references
@@ -251,4 +251,5 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - màn Tôi (M6) dùng FieldGroup/FieldRow sẵn có; lựa chọn giao diện ba giá trị, không thêm token hay thành phần Astryx -->
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
+- v8 (2026-12-25): mọi thông báo lỗi (đăng nhập, form văn phòng, hiện trường, mã lạ ở M5) hiện ở góc trên bên phải thay vì cạnh ô nhập; ô sai viền đỏ, trình đọc màn hình vẫn đọc lỗi của từng ô.
 - v6 (2026-12-25): giao diện văn phòng theo sdvico-platform (ADR 0007): menu ẩn/mở, dải biểu tượng máy tính bảng, thanh tab + trang Thêm trên điện thoại, `SearchTable` thay `DataTable`, lập phiếu nhập ở trang riêng, lỗi báo dưới từng ô, đăng nhập hai nửa.

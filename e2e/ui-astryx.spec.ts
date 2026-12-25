@@ -106,15 +106,23 @@ test("điện thoại: xoay ngang khi đang nhập, hộp thoại và chữ đã
   expect(await box.isChecked()).toBe(!was);
 });
 
-test("form thiếu ô bắt buộc: báo lỗi dưới từng ô, không gửi", async ({ page }) => {
+test("form thiếu ô bắt buộc: báo lỗi ở góc trên bên phải, nổi trên hộp thoại, không chen vào ô", async ({ page }) => {
   await login(page, "AD01");
   await page.goto("/cai-dat/nguoi-dung", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Thêm người dùng" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Thêm người dùng" });
   await dialog.getByRole("button", { name: "Thêm người dùng" }).click();
-  await expect(dialog.getByText("Bạn nhập thiếu thông tin hoặc có ô chưa đúng")).toBeVisible();
-  await expect(dialog.getByText("Nhập họ tên")).toBeVisible();
-  await expect(dialog.getByText("Chọn vai trò").last()).toBeVisible();
+  const alert = page.getByRole("alert").filter({ hasText: "Bạn nhập thiếu thông tin hoặc có ô chưa đúng" });
+  await expect(alert).toBeVisible();
+  await expect(alert).toContainText("Nhập họ tên");
+  await expect(alert).toContainText("Chọn vai trò");
+  const box = (await alert.boundingBox())!, view = page.viewportSize()!;
+  expect(box.y).toBeLessThan(100);
+  expect(view.width - box.x - box.width).toBeLessThan(32);
+  // bấm đóng được dù hộp thoại đang chặn phần còn lại, và hộp thoại vẫn mở
+  await alert.getByRole("button", { name: "Đóng thông báo" }).click();
+  await expect(alert).toHaveCount(0);
+  await expect(dialog).toBeVisible();
 });
 
 test("lưới nhập phiếu: Enter xuống dòng dưới, Esc trả giá trị cũ", async ({ page }) => {

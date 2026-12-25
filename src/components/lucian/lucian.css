@@ -82,3 +82,8 @@
 .u403-n .o-goc:hover { border-color: var(--ux-ink-3); }
 .u403-n .o-goc:focus { outline: none; border-color: var(--ux-accent); box-shadow: 0 0 0 4px var(--ux-accent-soft); }
 @media (prefers-reduced-motion: reduce) { .u403-n .o-goc { transition: none; } }
+/* Lỗi nổi trên hộp thoại (popover): bỏ khung mặc định của trình duyệt, giữ chỗ góc trên bên phải. */
+.u435-rg[popover] { inset: 64px 16px auto auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
+.u435-rg.u435-sat { top: calc(16px + env(safe-area-inset-top)); }
+.u435-rg .u435-tx > span { font-size: 13px; line-height: 1.5; color: var(--ux-ink-3); overflow-wrap: anywhere; }
+@media (max-width: 639.98px) { .u435-rg .u435-tx > span { display: none; } } /* điện thoại: ô viền đỏ đã chỉ chỗ sai, thông báo ngắn để không che ô */

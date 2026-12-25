@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { FlaskConical, Package, Waves } from "lucide-react";
 import { BrandLogo } from "@/components/brand";
 import { db } from "@/lib/db/client";
 import { EXPIRED_PARAM, showExpiredBanner } from "@/lib/field/expired";
@@ -24,49 +23,45 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   // Lỗi đọc cờ/nạp danh sách đã được nuốt ở service (cờ tắt) → trang luôn có form mật khẩu.
   const { enabled: quickEnabled, accounts } = await quickLoginPageState(db, locale);
   // Máy chủ dựng cả hai bản; CSS chọn bản hiển thị (< 640px: điện thoại, lớp nhẹ; từ 640px: Astryx). Bản ẩn là display:none nên không vào cây truy cập.
+  const quick = { open: t("quickLogin.open"), title: t("quickLogin.dialogTitle"), hint: t("quickLogin.dialogHint"), empty: t("quickLogin.empty"), other: t("quickLogin.other"), signingIn: t("quickLogin.signingIn"), search: t("quickLogin.search"), noMatch: t("quickLogin.noMatch"), close: t("common.close") };
+  const form = { empCode: t("login.empCode"), password: t("login.password"), showPassword: t("login.showPassword"), submit: t("login.submit") };
   return (
     <>
-      <LoginScene />
-      <main className="hf-root dn-dt" style={{ background: "none" }}>
-        <div className="dn-dt-the">
+      <main className="hf-root dn-dt">
+        <div className="dn-hinh">
+          <LoginScene id="canh-dt" />
           <div className="hf-brand">
             <div className="hf-logo"><BrandLogo className="h-14 w-auto" /></div>
             <h1>{t("appName")}</h1>
             <p>{t("login.tagline")}</p>
           </div>
+        </div>
+        <div className="dn-dt-the">
           {expired ? <ExpiredBanner variant="mobile" /> : null}
-          <MobileLoginForm labels={{ empCode: t("login.empCode"), password: t("login.password"), showPassword: t("login.showPassword"), submit: t("login.submit") }} />
-          {quickEnabled ? (
-            <div className="hf-pad">
-              <MobileQuickLogin accounts={accounts} labels={{ open: t("quickLogin.open"), title: t("quickLogin.dialogTitle"), hint: t("quickLogin.dialogHint"), empty: t("quickLogin.empty"), other: t("quickLogin.other"), signingIn: t("quickLogin.signingIn"), close: t("common.close") }} />
-            </div>
-          ) : null}
+          <MobileLoginForm labels={form} />
+          {quickEnabled ? <div className="hf-pad"><MobileQuickLogin accounts={accounts} labels={quick} /></div> : null}
         </div>
       </main>
       <main className="dn">
-        <div className="dn-the">
+        <div className="dn-cot">
+          <div className="dn-hang"><BrandLogo className="h-10 w-auto" />{t("appName")}</div>
           <div className="dn-form">
-            <div className="flex items-center gap-2 font-semibold"><BrandLogo className="h-9 w-auto" />{t("appName")}</div>
-            <div>
-              <h1>{t("login.title")}</h1>
-              <p className="mt-1 text-xs text-fg-2">{t("login.tagline")}</p>
-            </div>
+            <h1>{t("login.title")}</h1>
             {expired ? <ExpiredBanner variant="wide" /> : null}
-            <LoginForm labels={{ empCode: t("login.empCode"), password: t("login.password"), showPassword: t("login.showPassword"), submit: t("login.submit") }} />
+            <LoginForm labels={form} />
             {quickEnabled ? (
-              <QuickLogin accounts={accounts} labels={{ open: t("quickLogin.open"), title: t("quickLogin.dialogTitle"), hint: t("quickLogin.dialogHint"), empty: t("quickLogin.empty"), other: t("quickLogin.other"), signingIn: t("quickLogin.signingIn") }} />
+              <>
+                <div className="dn-hoac">{t("login.or")}</div>
+                <div className="dn-nhanh"><QuickLogin accounts={accounts} labels={quick} /></div>
+              </>
             ) : null}
           </div>
-          <div className="dn-gioi-thieu">
-            <strong>Đắc Lộc</strong>
-            <p className="mt-2 text-[17px] font-semibold">{t("login.tagline")}</p>
-            <p className="mt-3 opacity-85">{t("login.about")}</p>
-            <ul>
-              <li><Waves size={18} aria-hidden />{t("login.point1")}</li>
-              <li><FlaskConical size={18} aria-hidden />{t("login.point2")}</li>
-              <li><Package size={18} aria-hidden />{t("login.point3")}</li>
-            </ul>
-          </div>
+        </div>
+        <div className="dn-hinh">
+          <LoginScene id="canh-rong" />
+          <p className="dn-loi">{t("login.tagline").replace("thủy sản", "thủy\u00a0sản")}</p>
+          <p className="dn-gioi-thieu">{t("login.about")}</p>
+          <ul className="dn-viec"><li>{t("login.point1")}</li><li>{t("login.point2")}</li><li>{t("login.point3")}</li></ul>
         </div>
       </main>
     </>

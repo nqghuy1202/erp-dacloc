@@ -18,8 +18,9 @@ const FieldCtx = createContext<Ctx | null>(null);
 
 /**
  * Nhãn + gợi ý/lỗi cho đúng một ô bên trong. Nhãn hiển thị ở đây; ô Astryx nhận cùng nhãn (ẩn) làm tên trợ năng.
- * Dấu * và "Tùy chọn" do globals.css đặt theo ràng buộc `required` thật của ô. Lỗi chỉ hiện khi bấm nút gửi (sự kiện `invalid`
- * của trình duyệt, thay bóng thoại mặc định), sửa ô thì lỗi của ô mất. Hiệu ứng: Lucian #403 (components/lucian/NOTICE).
+ * Dấu * và "Tùy chọn" do globals.css đặt theo ràng buộc `required` thật của ô. Bấm nút gửi mà ô chưa đúng (sự kiện `invalid`
+ * của trình duyệt, thay bóng thoại mặc định): ô viền đỏ, lời báo ở góc trên bên phải (ui/form.tsx), dưới ô chỉ còn chữ cho trình đọc màn hình;
+ * sửa ô thì hết đỏ. `error` là tình trạng của dữ liệu (vd kho không đủ), luôn hiện dưới ô. Hiệu ứng: Lucian #403 (components/lucian/NOTICE).
  */
 export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: ReactNode; error?: string }) {
   const id = useId();
@@ -27,20 +28,21 @@ export function Field({ label, children, hint, error }: { label: string; childre
   const form = useContext(FormErrorsCtx);
   const root = useRef<HTMLDivElement>(null);
   const [found, setFound] = useState<string | null>(null);
-  const clear = useCallback(() => { setFound(null); form?.clear(id); }, [form, id]);
+  const clear = useCallback(() => setFound(null), []);
   useEffect(() => {
     const el = root.current;
     if (!el || !form) return;
     const onInvalid = (e: Event) => {
       const c = e.target as HTMLInputElement;
       e.preventDefault();
-      setFound(fieldMessage({ kind: c.dataset.kind === "select" ? "select" : "input", label, vi, v: c.validity, min: c.min, max: c.max, minLength: c.minLength, fallback: c.validationMessage }));
-      form.report(id, c);
+      const message = fieldMessage({ kind: c.dataset.kind === "select" ? "select" : "input", label, vi, v: c.validity, min: c.min, max: c.max, minLength: c.minLength, fallback: c.validationMessage });
+      setFound(message);
+      form.report(c, message);
     };
     el.addEventListener("invalid", onInvalid, true); // `invalid` không nổi bọt nên bắt ở pha capture
     el.addEventListener("input", clear);
     return () => { el.removeEventListener("invalid", onInvalid, true); el.removeEventListener("input", clear); };
-  }, [form, id, label, vi, clear]);
+  }, [form, label, vi, clear]);
   const shown = found ?? error;
   const note = shown || hint ? `${id}-note` : undefined;
   return (
@@ -48,8 +50,8 @@ export function Field({ label, children, hint, error }: { label: string; childre
       <div ref={root} className={cn("o-nhap ux u403 u403-n flex flex-col gap-1.5", shown && "is-err")}>
         <span aria-hidden className="nhan text-[13px] font-medium text-fg-2">{label}</span>
         <div className="u403-n-o">{children}</div>
-        <p id={shown ? note : undefined} className={cn("u403-nmsg", shown && "is-on")} aria-live="polite">{shown ?? ""}</p>
-        {!shown && hint ? <span id={note} className="-mt-1.5 text-xs text-fg-2">{hint}</span> : null}
+        {found ? <span id={note} className="sr-only">{found}</span> : <p id={error ? note : undefined} className={cn("u403-nmsg", error && "is-on")} aria-live="polite">{error ?? ""}</p>}
+        {!error && hint ? <span id={found ? undefined : note} className="-mt-1.5 text-xs text-fg-2">{hint}</span> : null}
       </div>
     </FieldCtx.Provider>
   );

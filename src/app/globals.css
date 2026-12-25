@@ -139,7 +139,6 @@
   .hop-thoai-than form.flex-col > * { grid-column: 1 / -1; }
   .hop-thoai-than form.flex-col > .o-nhap:not(:has(textarea, [type=file])) { grid-column: auto; }
   .hop-thoai-than form.flex-col > .grid-cols-2 { gap: 16px; }
-  .hop-thoai-than .loi-chung, .trang form.flex-col > .loi-chung { order: -1; margin-top: 0; }
   .hang-nut { position: sticky; bottom: 0; z-index: 5; order: 9; margin: 8px -32px 0; padding: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
     background: color-mix(in srgb, var(--color-accent) 6%, var(--color-background-surface)); border-top: 1px solid var(--color-border); }
   .hang-nut-ten { display: none; }

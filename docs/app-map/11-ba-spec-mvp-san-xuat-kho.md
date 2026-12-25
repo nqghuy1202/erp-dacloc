@@ -744,3 +744,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
 <!-- re-verified: 2026-12-25 12:35 - giao diện văn phòng theo sdvico (ADR 0007): không đổi server action, quy tắc nghiệp vụ hay AC; danh sách lô, bố mẹ, xét nghiệm thêm tìm không dấu, lọc, sắp xếp ở máy chủ và 20 dòng mỗi trang, vẫn giới hạn theo trại được gán -->
+<!-- re-verified: 2026-12-25 16:00 - chỉ đổi giao diện đăng nhập và chỗ hiện thông báo lỗi (góc trên bên phải), kể cả mã lạ ở màn Quét; điều kiện kiểm, câu lỗi, server action, quy tắc nghiệp vụ và AC không đổi -->

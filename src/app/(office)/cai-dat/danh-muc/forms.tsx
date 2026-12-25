@@ -1,7 +1,8 @@
 "use client";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { Download, Plus, Upload } from "lucide-react";
 import { ActionForm, Sheet, Submit, toast, type ActionState } from "@/components/ui/client";
+import { useErrorToast } from "@/components/ui/form";
 import { Badge, Table } from "@/components/ui";
 import { Field, Input, Select, Textarea } from "@/components/ui/fields";
 
@@ -16,6 +17,8 @@ const REASON: Record<ImportErr["reason"], string> = {
 /** Import CSV: file hoặc dán; hiện "N dòng đã lưu · M dòng lỗi" + bảng lỗi (dòng tính cả tiêu đề) */
 export function ImportForm({ action, columns, primary, template }: { action: Act; columns: string; primary?: boolean; template?: string }) {
   const [state, formAction] = useActionState(action, {} as ActionState);
+  const form = useRef<HTMLFormElement>(null);
+  useErrorToast(state, form);
   const result = (state as { data?: Result }).data;
   useEffect(() => { if (state.ok && state.message) toast(state.message); }, [state]);
   const errCsv = result?.errors.length
@@ -23,7 +26,7 @@ export function ImportForm({ action, columns, primary, template }: { action: Act
     : "";
   return (
     <div className="flex flex-col gap-4">
-      <form action={formAction} className="grid gap-4 md:grid-cols-2">
+      <form ref={form} action={formAction} className="grid gap-4 md:grid-cols-2">
         <Field label="File CSV" hint={`Cột: ${columns}`}>
           <Input type="file" name="file" accept=".csv,text/csv" className="py-2" />
         </Field>
@@ -34,7 +37,6 @@ export function ImportForm({ action, columns, primary, template }: { action: Act
           <Submit variant={primary ? "primary" : "secondary"}><Upload size={16} />Import file</Submit>
           {template ? <a href={template} download className="inline-flex min-h-10 items-center gap-2 px-2 text-[13px] font-medium text-accent-ink hover:underline"><Download size={16} />Tải file mẫu</a> : null}
         </div>
-        {state.error ? <p role="alert" className="rounded-ctl bg-bad-soft px-3 py-2 text-[13px] font-medium text-bad-ink md:col-span-2">{state.error}</p> : null}
       </form>
       {result ? (
         <div role="status" className="flex flex-col gap-3">

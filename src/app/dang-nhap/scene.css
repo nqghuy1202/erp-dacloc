@@ -1,32 +1,67 @@
-.canh { position: fixed; inset: 0; width: 100%; height: 100%; background: #0c5a41; }
-.canh-tia { fill: #fff; opacity: .025; }
-.canh-tom { fill: #3fbf8f; animation: canh-boi 7s ease-in-out infinite alternate; }
-.canh-rau { fill: none; stroke: #3fbf8f; stroke-width: 1.6; stroke-linecap: round; }
-.canh-bot { fill: none; stroke: #7fe0b8; stroke-width: 1.5; opacity: .5; animation: canh-noi 9s linear infinite; }
-.canh-song { animation: canh-troi 16s linear infinite; }
-.canh-song-2 { animation-duration: 24s; animation-direction: reverse; }
-.canh-song-3 { animation-duration: 34s; }
-@keyframes canh-boi { from { transform: translate(-6px, 2px); } to { transform: translate(6px, -3px); } }
-@keyframes canh-noi { from { transform: translateY(40px); opacity: 0; } 30% { opacity: .5; } to { transform: translateY(-60px); opacity: 0; } }
-@keyframes canh-troi { to { transform: translateX(480px); } }
-@media (prefers-reduced-motion: reduce) { .canh * { animation: none !important; } }
+/* Hình bể ương: màu cố định cho cả nền sáng và tối, chữ trắng đặt lên trên */
+.dn-hinh { position: relative; overflow: hidden; isolation: isolate; background: #06301f; color: #fff; }
+.canh { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
+.canh-thanh { fill: #083622; stroke: #22694a; stroke-width: 1.5; }
+.canh-nuoc { fill: #093f29; }
+.canh-nuoc-sang { fill: #108040; }
+.canh-gon { fill: none; stroke: #9be3bd; stroke-width: 1; }
+.canh-khi { fill: #d5f7e3; }
+.canh-lan { fill: none; stroke: #d5f7e3; stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; animation: canh-lan 9s linear infinite; }
+@keyframes canh-lan { from { transform: scale(.04); opacity: .75; } to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .canh-lan { animation: none; } }
 
-/* Màn rộng (từ 640px): thẻ 1000px chia hai nửa, từ 900px mới có nửa giới thiệu */
-.dn, .dn-dt { display: none; position: relative; }
-@media (min-width: 640px) { .dn { min-height: 100dvh; display: grid; place-items: center; padding: 24px; } }
-.dn-the { position: relative; width: 100%; max-width: 480px; padding: 32px; border-radius: 14px; background: var(--color-background-surface); box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
-.dn-form { display: flex; flex-direction: column; justify-content: center; gap: 20px; min-height: 446px; }
-.dn-form h1, .dn-gioi-thieu strong { font-size: 44px; line-height: 1.15; font-weight: 300; letter-spacing: -.01em; }
-.dn-form :is(label[for="empCode"], label[for="password"])::after { content: " *"; color: var(--color-text-error); font-weight: 700; }
-.dn-gioi-thieu { display: none; flex-direction: column; padding: 32px; border-radius: 14px; background: #0c6c35; color: #fff; }
-.dn-gioi-thieu p { color: inherit; }
-.dn-gioi-thieu ul { margin-top: auto; display: grid; gap: 14px; }
-.dn-gioi-thieu li { display: flex; align-items: center; gap: 12px; }
-@media (min-width: 900px) {
-  .dn-the { max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-  .dn-gioi-thieu { display: flex; }
+.dn, .dn-dt { display: none; }
+
+/* Màn rộng. Từ 640px: hình ở trên, form ở dưới. Từ 1000px hoặc khi màn thấp (điện thoại xoay ngang): chia đôi, form bên trái */
+@media (min-width: 640px) { .dn { display: grid; grid-template-rows: minmax(260px, 36dvh) 1fr; min-height: 100dvh; background: var(--color-background-surface); } }
+.dn .dn-hinh { order: -1; display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; }
+/* Lớp sẫm dưới chữ: chữ trắng luôn đủ tương phản dù bể nằm ngay sau */
+.dn .dn-hinh::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #04261a 18%, rgb(4 38 26 / .86) 40%, rgb(4 38 26 / 0) 72%); }
+.dn-loi { color: #fff; max-width: 19ch; font-size: clamp(32px, 3.4vw, 52px); line-height: 1.14; font-weight: 700; letter-spacing: -.022em; text-wrap: balance; }
+.dn-gioi-thieu { margin-top: 16px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: #cfe8da; }
+.dn-viec { display: none; }
+.dn-cot { display: flex; flex-direction: column; padding: 40px; }
+.dn-hang { width: 100%; max-width: 400px; margin-inline: auto; display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.dn-form { width: 100%; max-width: 400px; margin: auto; padding-block: 40px; display: flex; flex-direction: column; gap: 28px; }
+.dn-form h1 { font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.dn-form .astryx-text-input { height: 48px; }
+.dn-form .astryx-text-input:not(:focus-within, :hover) { border-color: var(--color-border-emphasized); }
+.dn-form .astryx-text-input input { height: 100%; font-size: 16px; }
+.dn-form input[name="password"] { padding-inline-end: 44px; }
+.dn-form :is(button[type="submit"], .dn-nhanh button) { min-height: 48px; font-size: 16px; }
+.dn-form .astryx-text-input:has(input:user-invalid) { border-color: var(--color-text-error); }
+.dn-mk { position: relative; }
+.dn-mat { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: var(--color-text-secondary); cursor: pointer; }
+.dn-mat:hover { color: var(--color-text-primary); }
+.dn-mat:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -4px; }
+.dn-hoac { display: flex; align-items: center; gap: 16px; font-size: 14px; color: var(--color-text-secondary); }
+.dn-hoac::before, .dn-hoac::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+@media (min-width: 1000px), (min-width: 640px) and (max-height: 560px) {
+  .dn { grid-template: 1fr / minmax(min(440px, 55%), 5fr) 7fr; }
+  .dn .dn-hinh { order: 0; padding: clamp(24px, 4vw, 56px); }
+}
+@media (max-height: 560px) { .dn-cot { padding: 24px; } .dn-form { padding-block: 20px; gap: 20px; } }
+@media (min-width: 1000px) {
+  .dn-viec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .22); font-size: 15px; line-height: 1.45; font-weight: 600; text-wrap: balance; }
 }
 
-/* Điện thoại: một thẻ nổi trên cùng cảnh nền */
-@media (max-width: 639.98px) { .dn-dt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); } }
-.dn-dt-the { position: relative; padding: 0 0 20px; border-radius: 28px; background: var(--hf-bg); box-shadow: 0 20px 50px rgb(0 0 0 / .35); }
+/* Hộp Đăng nhập nhanh: ô tìm đứng yên, danh sách cuộn riêng, chiều cao cố định để không nhảy khi lọc */
+.dn-tk { display: flex; flex-direction: column; gap: 12px; height: min(560px, 62dvh); padding-top: 4px; }
+.dn-tk-ds { flex: 1; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(var(--spacing-2) * -1); padding-inline: var(--spacing-2); }
+.dn-tk-ds > * + * { margin-top: 20px; }
+.dn-chu { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--color-accent-muted); color: var(--color-text-accent); font-size: 14px; font-weight: 700; }
+.dn-ma { font-size: 14px; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+
+/* Điện thoại: hình ở trên, tấm form bo góc chồng lên */
+@media (max-width: 639.98px) { .dn-dt { display: flex; flex-direction: column; } }
+.dn-dt .dn-hinh { display: grid; align-content: center; min-height: 36dvh; padding: max(28px, env(safe-area-inset-top)) 24px 56px; }
+.dn-dt .dn-hinh::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(4 38 26 / .45); }
+.dn-dt .hf-brand { padding: 0; }
+.dn-dt .hf-brand h1 { color: #fff; }
+.dn-dt .hf-brand p { color: #dcefe4; text-wrap: balance; }
+.dn-dt-the { position: relative; flex: 1; margin-top: -28px; padding: 28px 0 max(24px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--hf-bg); }
+.dn-dt .hf-field-row:has(input:user-invalid) label { color: var(--hf-red); }
+.dn-dt .dn-chu { background: var(--hf-fill); color: var(--hf-tint-text); }
+.dn-tim { display: flex; align-items: center; gap: 10px; margin: 12px 16px 8px; padding: 0 14px; border-radius: 14px; background: var(--hf-fill2); color: var(--hf-label2); }
+.dn-tim input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; color: var(--hf-label); font: inherit; border-radius: 10px; outline-offset: -3px; }
+.dn-tim input::placeholder { color: var(--hf-label2); opacity: 1; }

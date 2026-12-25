@@ -1,8 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Camera, CircleAlert, Flashlight } from "lucide-react";
+import { Camera, Flashlight } from "lucide-react";
 import { FieldBanner } from "@/components/field/ui";
+import { toast } from "@/components/ui/form";
 import { lookupCode, scanView, type ScanState } from "@/lib/field/scan";
 
 type Detector = { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> };
@@ -13,7 +14,7 @@ export function Scanner({ resolveUrl }: { resolveUrl: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<ScanState>("idle");
   const [code, setCode] = useState("");
-  const [err, setErr] = useState("");
+  const [bad, setBad] = useState(false);
   const [torch, setTorch] = useState(false);
   const [pending, setPending] = useState(false);
   const lock = useRef({ busy: false });
@@ -24,12 +25,12 @@ export function Scanner({ resolveUrl }: { resolveUrl: string }) {
     if (!v || lock.current.busy) return;
     const m = v.match(/\/truy-xuat\/([\w-]+)/);
     if (m) return router.push(`/truy-xuat/${m[1]}`);
-    setErr(""); setPending(true);
+    setBad(false); setPending(true);
     const res = await lookupCode(fetch, resolveUrl, v, lock.current);
     setPending(false);
     if (res.kind === "href") router.push(res.href);
-    else if (res.kind === "unknown") setErr("Mã không thuộc hệ thống");
-    else if (res.kind === "error") setErr("Không tra được mã, kiểm tra mạng rồi bấm Mở lại");
+    else if (res.kind === "unknown") { setBad(true); toast("Mã không thuộc hệ thống", "bad"); }
+    else if (res.kind === "error") toast("Không tra được mã, kiểm tra mạng rồi bấm Mở lại", "bad");
   }
 
   async function start() {
@@ -73,8 +74,7 @@ export function Scanner({ resolveUrl }: { resolveUrl: string }) {
       ) : null}
       <form onSubmit={(e) => { e.preventDefault(); void go(code); }} className="hf-pad hf-mt" noValidate>
         <label htmlFor="code" className="hf-lbl">Mã bể hoặc mã lô</label>
-        <input id="code" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" aria-invalid={err ? true : undefined} aria-describedby={err ? "code-err" : undefined} className="hf-input hf-left" />
-        {err ? <p id="code-err" role="alert" className="hf-field-err"><CircleAlert size={18} aria-hidden />{err}</p> : null}
+        <input id="code" value={code} onChange={(e) => { setCode(e.target.value); setBad(false); }} autoCapitalize="characters" autoComplete="off" aria-invalid={bad || undefined} className="hf-input hf-left" />
         <button type="submit" disabled={pending} className={`hf-btn hf-mt${view.primary === "open" ? "" : " hf-gray hf-h48"}`}>{pending ? <span className="hf-spin" aria-hidden /> : null}Mở</button>
       </form>
     </>

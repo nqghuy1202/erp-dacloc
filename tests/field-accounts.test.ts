@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupByDepartment, type QuickAccount } from "@/lib/field/accounts";
+import { filterAccounts, groupByDepartment, type QuickAccount } from "@/lib/field/accounts";
 
 const acc = (id: number, department: string): QuickAccount => ({ id, empCode: `nv${id}`, name: `Người ${id}`, position: "Công nhân", department });
 
@@ -21,5 +21,19 @@ describe("gom tài khoản đăng nhập nhanh theo phòng ban", () => {
   });
   it("danh sách rỗng không có nhóm nào", () => {
     expect(groupByDepartment([])).toEqual([]);
+  });
+});
+
+describe("tìm tài khoản đăng nhập nhanh", () => {
+  const list: QuickAccount[] = [
+    { id: 1, empCode: "gd01", name: "Nguyễn Văn An", position: "Ban giám đốc", department: "" },
+    { id: 2, empCode: "KH01", name: "Đỗ Văn Hải", position: "Thủ kho", department: "Kho" },
+  ];
+  const ids = (q: string) => filterAccounts(list, q).map((a) => a.id);
+  it("không phân biệt dấu, hoa thường; tìm được theo tên, mã, chức vụ, phòng ban", () => {
+    expect([ids("nguyen an"), ids("GD01"), ids("kh01"), ids("do hai"), ids("thu kho"), ids("01")]).toEqual([[1], [1], [2], [2], [2], [1, 2]]);
+  });
+  it("ô trống giữ nguyên danh sách; một từ không khớp là loại, chữ an không khớp giữa chữ Văn", () => {
+    expect([ids("  "), ids("an kho")]).toEqual([[1, 2], []]);
   });
 });

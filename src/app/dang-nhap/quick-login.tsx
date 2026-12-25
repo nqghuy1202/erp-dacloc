@@ -1,25 +1,31 @@
 "use client";
 import { useActionState, useRef, useState } from "react";
-import { Zap } from "lucide-react";
-import { Banner } from "@astryxdesign/core/Banner";
+import { Search, Zap } from "lucide-react";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
-import { Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
+import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
-import { groupByDepartment, type QuickAccount } from "@/lib/field/accounts";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { initials } from "@/components/shell/initials";
+import { useErrorToast } from "@/components/ui/form";
+import { filterAccounts, groupByDepartment, type QuickAccount } from "@/lib/field/accounts";
 import { quickLogin } from "../actions";
 
 export type { QuickAccount };
-type Labels = { open: string; title: string; hint: string; empty: string; other: string; signingIn: string };
+type Labels = { open: string; title: string; hint: string; empty: string; other: string; signingIn: string; search: string; noMatch: string };
 
-/** Nút phụ + hộp thoại đăng nhập nhanh. Mỗi hàng gửi form (userId) tới `quickLogin`; thành công thì server chuyển trang, lỗi hiện trong hộp thoại và hộp thoại không đóng. */
+/** Nút phụ + hộp thoại đăng nhập nhanh. Mỗi hàng gửi form (userId) tới `quickLogin`; thành công thì server chuyển trang, lỗi báo ở góc trên bên phải và hộp thoại không đóng. */
 export function QuickLogin({ accounts, labels }: { accounts: QuickAccount[]; labels: Labels }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(quickLogin, {});
   const [picked, setPicked] = useState<number | null>(null);
+  const [q, setQ] = useState("");
+  const shown = filterAccounts(accounts, q);
+  const toggle = (o: boolean) => { if (!pending) { setOpen(o); setQ(""); } };
   const form = useRef<HTMLFormElement>(null);
+  useErrorToast(state, form);
   const idField = useRef<HTMLInputElement>(null);
   const pick = (id: number) => {
     if (pending || !idField.current) return;
@@ -29,27 +35,28 @@ export function QuickLogin({ accounts, labels }: { accounts: QuickAccount[]; lab
   };
   return (
     <>
-      <Button variant="secondary" width="100%" icon={<Zap size={18} aria-hidden />} label={labels.open} onClick={() => setOpen(true)} />
-      <Dialog isOpen={open} onOpenChange={(o) => { if (!pending) setOpen(o); }} width={480} maxHeight="85dvh" purpose="info">
+      <Button variant="secondary" width="100%" icon={<Zap size={18} aria-hidden />} label={labels.open} onClick={() => toggle(true)} />
+      <Dialog isOpen={open} onOpenChange={toggle} width={520} maxHeight="85dvh" purpose="info">
         <Layout
-          header={<DialogHeader title={labels.title} subtitle={labels.hint} onOpenChange={(o) => { if (!pending) setOpen(o); }} />}
+          header={<DialogHeader title={labels.title} subtitle={labels.hint} onOpenChange={toggle} />}
           content={
             <LayoutContent>
-              <form ref={form} action={action}>
+              <form ref={form} action={action} onSubmit={(e) => { if (!idField.current?.value) e.preventDefault(); }} className="dn-tk">
                 <input ref={idField} type="hidden" name="userId" />
-                <VStack gap={4} className="pt-2">
-                  {state.error ? <Banner status="error" title={state.error} collapsible={false} /> : null}
-                  {accounts.length === 0 ? <Text color="secondary">{labels.empty}</Text> : groupByDepartment(accounts).map((g, i) => (
-                    <List key={`${g.department}|${i}`} header={g.department || labels.other} edge="outset" density="spacious">
+                {accounts.length ? <TextInput type="search" label={labels.search} isLabelHidden placeholder={labels.search} value={q} onChange={setQ} startIcon={Search} hasClear width="100%" size="lg" autoComplete="off" /> : null}
+                <div className="dn-tk-ds">
+                  {shown.length === 0 ? <Text color="secondary">{accounts.length ? labels.noMatch : labels.empty}</Text> : groupByDepartment(shown).map((g, i) => (
+                    <List key={`${g.department}|${i}`} header={g.department || (accounts.some((a) => a.department) ? labels.other : undefined)} density="balanced">
                       {g.items.map((a) => (
-                        <ListItem key={a.id} itemKey={a.id} label={a.name} description={`${a.position} · ${a.empCode}`}
+                        <ListItem key={a.id} itemKey={a.id} label={a.name} description={a.position}
+                          startContent={<span className="dn-chu" aria-hidden>{initials(a.name)}</span>}
                           isDisabled={pending && picked !== a.id}
-                          endContent={pending && picked === a.id ? <Spinner size="sm" aria-label={labels.signingIn} /> : undefined}
+                          endContent={pending && picked === a.id ? <Spinner size="sm" aria-label={labels.signingIn} /> : <span className="dn-ma">{a.empCode}</span>}
                           onClick={() => pick(a.id)} />
                       ))}
                     </List>
                   ))}
-                </VStack>
+                </div>
               </form>
             </LayoutContent>
           }

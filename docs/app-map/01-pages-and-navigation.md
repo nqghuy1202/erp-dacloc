@@ -7,7 +7,7 @@ ttl_days: 90
 
 | Route | Màn (design-spec 12) | Vai trò |
 |---|---|---|
-| /dang-nhap | Đăng nhập (form tên đăng nhập + mật khẩu; khi công tắc đăng nhập nhanh bật có thêm nút phụ "Đăng nhập nhanh" mở hộp thoại danh sách tài khoản — ADR 0005; đã đăng nhập → trang chính vai trò; dưới 768px là bố cục điện thoại: hình tôm giống ở đầu màn, hai ô trong một nhóm, nút phụ mở tấm trượt từ đáy — máy chủ dựng cả hai bản, CSS chọn; từ 768px giữ bản Astryx) | công khai |
+| /dang-nhap | Đăng nhập (form tên đăng nhập + mật khẩu; khi công tắc đăng nhập nhanh bật có thêm nút phụ "Đăng nhập nhanh" mở hộp thoại danh sách tài khoản — ADR 0005; đã đăng nhập → trang chính vai trò; dưới 640px là bố cục điện thoại: hình bể ương ở đầu màn, hai ô trong một nhóm, nút phụ mở tấm trượt từ đáy — máy chủ dựng cả hai bản, CSS chọn; từ 640px là bản Astryx, từ 1000px chia đôi form và hình) | công khai |
 | / | S1 Tổng quan | director, farm_lead, admin |
 | /san-xuat/ke-hoach | S17 Kế hoạch | farm_lead, director |
 | /san-xuat/trai, /san-xuat/trai/[farmId] | S2 Trại | farm_lead, director, lab |

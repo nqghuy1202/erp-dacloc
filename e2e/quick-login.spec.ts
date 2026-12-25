@@ -38,6 +38,51 @@ test.describe("điện thoại 375", () => {
   });
 });
 
+test("hộp đăng nhập nhanh: tìm không dấu theo tên hoặc mã, không khớp thì nói rõ, mở lại thì ô tìm trống", async ({ page }) => {
+  await page.goto("/dang-nhap");
+  await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();
+  const dialog = page.getByRole("dialog", { name: "Đăng nhập nhanh" });
+  const box = dialog.getByRole("searchbox", { name: "Tìm tên hoặc mã nhân viên" });
+  await box.fill("nguyen van an");
+  await expect(dialog.getByText("GD01")).toBeVisible();
+  await expect(dialog.getByText("KH01")).toHaveCount(0);
+  await box.press("Enter"); // Enter trong ô tìm không gửi form
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await box.fill("zzz");
+  await expect(dialog.getByText("Không có tài khoản nào khớp.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();
+  await expect(box).toHaveValue("");
+});
+
+test("đăng nhập lỗi: bỏ trống hoặc sai đều báo ở góc trên bên phải, form không có câu lỗi", async ({ page }) => {
+  await page.goto("/dang-nhap");
+  const submit = page.getByRole("button", { name: "Đăng nhập", exact: true });
+  await submit.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Nhập mã nhân viên" })).toContainText("Nhập mật khẩu");
+  await page.locator("#empCode").fill(`sai${Date.now()}`);
+  await page.locator("#password").fill("sai");
+  await submit.click();
+  const alert = page.getByRole("alert").filter({ hasText: "Mã nhân viên hoặc mật khẩu không đúng" });
+  await expect(alert).toBeVisible();
+  await expect(page.locator("form").getByText("không đúng")).toHaveCount(0);
+  const box = (await alert.boundingBox())!;
+  expect(box.y).toBeLessThan(40);
+  expect(page.viewportSize()!.width - box.x - box.width).toBeLessThan(32);
+  await page.locator("#password").pressSequentially("x"); // bắt đầu sửa thì thông báo tự tắt
+  await expect(alert).toHaveCount(0);
+});
+
+test("nút mắt hiện và ẩn mật khẩu", async ({ page }) => {
+  await page.goto("/dang-nhap");
+  const eye = page.getByRole("button", { name: "Hiện mật khẩu" });
+  await eye.click();
+  await expect(page.locator("#password")).toHaveAttribute("type", "text");
+  await eye.click();
+  await expect(page.locator("#password")).toHaveAttribute("type", "password");
+});
+
 test("màn rộng 1280 dùng bản hai nửa, ẩn bản điện thoại", async ({ page }) => {
   await page.goto("/dang-nhap");
   await expect(page.locator("#m-empCode")).toBeHidden();

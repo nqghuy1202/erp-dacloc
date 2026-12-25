@@ -20,7 +20,7 @@ const vi = {
   "top.notifications": "{n} thông báo chưa đọc", "top.noNotifications": "Thông báo", "top.toDark": "Chuyển sang giao diện tối",
   "top.toLight": "Chuyển sang giao diện sáng", "top.account": "Tài khoản",
   "login.title": "Đăng nhập", "login.empCode": "Mã nhân viên", "login.password": "Mật khẩu", "login.submit": "Đăng nhập", "login.tagline": "Khu sản xuất giống thủy sản công nghệ cao", "login.showPassword": "Hiện mật khẩu",
-  "login.error": "Mã nhân viên hoặc mật khẩu không đúng",
+  "login.or": "hoặc", "login.error": "Mã nhân viên hoặc mật khẩu không đúng",
   "login.about": "Theo dõi sản xuất giống, xét nghiệm và kho vật tư của mọi trại trên cùng một hệ thống.", "login.point1": "Lô ương theo từng ngày tuổi", "login.point2": "Xét nghiệm và truy xuất nguồn gốc", "login.point3": "Tồn kho và cấp vật tư",
   "ov.title": "Tổng quan khu sản xuất", "ov.harvestVsPlan": "PL thu hoạch tháng này",
   "ov.planToDate": "Kế hoạch tới hôm nay", "ov.pctToDate": "Đạt so với mốc", "ov.behind": "Chậm", "ov.ahead": "Vượt",
@@ -58,7 +58,7 @@ const vi = {
   "quickLogin.savedOn": "Đã bật đăng nhập nhanh", "quickLogin.savedOff": "Đã tắt đăng nhập nhanh",
   "quickLogin.error": "Chưa lưu được, công tắc giữ nguyên như cũ. Hãy thử lại.",
   "quickLogin.open": "Đăng nhập nhanh", "quickLogin.dialogTitle": "Đăng nhập nhanh", "quickLogin.dialogHint": "Chọn tài khoản để vào ngay, không cần mật khẩu.",
-  "quickLogin.empty": "Chưa có tài khoản để đăng nhập nhanh.", "quickLogin.other": "Khác", "quickLogin.signingIn": "Đang đăng nhập"
+  "quickLogin.empty": "Chưa có tài khoản để đăng nhập nhanh.", "quickLogin.other": "Khác", "quickLogin.signingIn": "Đang đăng nhập", "quickLogin.search": "Tìm tên hoặc mã nhân viên", "quickLogin.noMatch": "Không có tài khoản nào khớp."
 } as const;
 
 const en: Partial<Record<keyof typeof vi, string>> = {
@@ -79,7 +79,7 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "top.notifications": "{n} unread notifications", "top.noNotifications": "Notifications", "top.toDark": "Switch to dark theme",
   "top.toLight": "Switch to light theme", "top.account": "Account",
   "login.title": "Sign in", "login.empCode": "Employee ID", "login.password": "Password", "login.submit": "Sign in", "login.tagline": "High-tech aquaculture hatchery complex", "login.showPassword": "Show password",
-  "login.error": "Wrong employee ID or password",
+  "login.or": "or", "login.error": "Wrong employee ID or password",
   "login.about": "Seed production, lab tests and supplies for every farm in one system.", "login.point1": "Nursery lots by day of age", "login.point2": "Lab tests and traceability", "login.point3": "Stock and supply requests",
   "ov.title": "Hatchery overview", "ov.harvestVsPlan": "PL harvested this month",
   "ov.planToDate": "Plan to date", "ov.pctToDate": "Vs. plan to date", "ov.behind": "Behind", "ov.ahead": "Ahead",
@@ -117,7 +117,7 @@ const en: Partial<Record<keyof typeof vi, string>> = {
   "quickLogin.savedOn": "Quick sign-in is on", "quickLogin.savedOff": "Quick sign-in is off",
   "quickLogin.error": "Could not save; the switch is back to its previous state. Please try again.",
   "quickLogin.open": "Quick sign-in", "quickLogin.dialogTitle": "Quick sign-in", "quickLogin.dialogHint": "Pick an account to enter right away, no password needed.",
-  "quickLogin.empty": "No accounts available for quick sign-in yet.", "quickLogin.other": "Other", "quickLogin.signingIn": "Signing in"
+  "quickLogin.empty": "No accounts available for quick sign-in yet.", "quickLogin.other": "Other", "quickLogin.signingIn": "Signing in", "quickLogin.search": "Search name or employee ID", "quickLogin.noMatch": "No matching accounts."
 };
 
 export type MsgKey = keyof typeof vi;

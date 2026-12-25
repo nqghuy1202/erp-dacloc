@@ -16,7 +16,7 @@ ttl_days: 180
 | Danh sách | `SearchTable`: ô tìm + ô lọc tròn, cột STT, sắp xếp ở tiêu đề, 20 dòng một trang, chân "Đang xem…". Bảng lớn (lô, đàn, xét nghiệm) tìm/lọc/sắp xếp ở máy chủ qua địa chỉ `q`, `trang`, `sap=<cột>:asc\|desc` |
 | Form ngắn | Hộp thoại giữa màn 640px, hai cột, nút dính đáy; điện thoại phủ kín màn, nút lên thanh trên |
 | Form nhiều dòng | Trang riêng (`/kho/nhap/moi`) và lưới kiểu bảng tính `bang luoi`: Tab sang ô, Enter xuống dòng, Esc trả giá trị cũ; điện thoại thành thẻ từng dòng, nhãn lấy từ `data-nhan` |
-| Báo lỗi | Dưới từng ô bằng lời ("Nhập họ tên") + một câu tổng ở đầu form; dấu `*` và "Tùy chọn" tự suy từ `required` |
+| Báo lỗi | Góc trên bên phải, nổi trên cả hộp thoại: một thông báo nêu tên từng ô sai; ô sai viền đỏ, không có câu lỗi chen vào form (đổi ngày 25/12/2026 theo yêu cầu người dùng); dấu `*` và "Tùy chọn" tự suy từ `required` |
 
 ## Hệ quả
 - `ui/data-table.tsx` bỏ, mọi danh sách dùng `SearchTable`.
