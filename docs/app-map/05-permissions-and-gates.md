@@ -41,3 +41,4 @@ Cổng: `requireActor(roles)` ở page (sai vai trò → về trang chính); `as
 <!-- re-verified: 2026-12-02 23:10 - thêm đường đăng nhập nhanh (auth.ts, actions.ts); access.ts/declarations.ts/session.ts không đổi -->
 <!-- re-verified: 2026-12-02 22:50 - thêm settings.ts (cờ đăng nhập nhanh, chỉ admin đặt); access.ts/declarations.ts/session.ts không đổi -->
 <!-- re-verified: 2026-12-25 12:35 - nav.ts chỉ chia mục menu thành ba nhóm và đưa Tra mã lô / QR (trước ở chân menu, mọi vai trò thấy) vào danh mục; vai trò của từng mục không đổi. Trang mới: /kho/nhap/moi chỉ storekeeper (admin qua mọi cổng), trùng cổng của action saveReceipt; /them cho mọi vai trò đã đăng nhập, mục hiện theo vai trò. access.ts, auth.ts, session.ts, declarations.ts, settings.ts không đổi -->
+<!-- re-verified: 2026-12-25 16:14 - nav.ts bỏ 4 nhóm gập, vai trò thấy từng trang khai báo vẫn lấy từ `editors` của DECLARATION_PAGES; ma trận quyền không đổi -->

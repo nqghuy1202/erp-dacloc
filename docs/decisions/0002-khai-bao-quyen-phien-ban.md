@@ -12,7 +12,7 @@ Biên bản họp Đắc Lộc 2026-11-10 và kế hoạch Phân hệ sản xu�
 | Vùng | Chọn | Lý do |
 |---|---|---|
 | Nơi build | erp-dacloc. Quyết định này thay Q5 của kế hoạch SDAqua cho phần khai báo của demo | user chốt; erp-dacloc đã có đủ luồng demo |
-| Điều hướng | Nhóm menu "Khai báo" có trang tổng quan + 4 nhóm con; mỗi danh mục một route, route cũ `/cai-dat/danh-muc` được thay dần | phân quyền theo trang dễ hơn tab trong một trang dài |
+| Điều hướng | Nhóm menu "Khai báo" có trang tổng quan + mỗi danh mục một mục menu riêng dưới 4 tiêu đề (đổi 2026-12-25, trước là 4 nhóm con gập mở); mỗi danh mục một route, route cũ `/cai-dat/danh-muc` được thay dần | phân quyền theo trang dễ hơn tab trong một trang dài |
 | Quyền | Theo phòng ban (R15): thêm vai trò R&D, Kỹ thuật, Phụ trách ATSH; không có vai trò "sửa tất cả" | chuyên môn nằm ở phòng ban; admin không chịu trách nhiệm ngưỡng hay quy trình |
 | Duyệt và phiên bản | Chỉ cho nhóm cần duyệt (ngưỡng, quy trình, bệnh, khu sạch–bẩn, khử trùng, bỏ cờ cấm): bản nháp → U5 duyệt → phiên bản mới, bản cũ giữ; lô giữ phiên bản lúc mở khi nới lỏng (R13) | ưu tiên 1 là an toàn sinh học và hồ sơ GlobalGAP |
 | Quy trình duyệt chung | Mọi chứng từ cần duyệt (lệnh sản xuất, kế hoạch, khai báo cần duyệt, kiểm kê…) dùng một cơ chế cấu hình theo nghiệp vụ: 0..n cấp tuần tự, mỗi cấp người duyệt chính + người thay là nhân viên cụ thể, điều kiện bỏ qua/thêm cấp, quy tắc đánh số (R21–R23). Duyệt cố định hiện có chuyển thành cấu hình mặc định giữ hành vi cũ | user chốt "theo nghiệp vụ", người duyệt theo nhân viên cụ thể |

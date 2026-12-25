@@ -4,6 +4,7 @@ import { Bell, ChevronRight, Home } from "lucide-react";
 import { db } from "@/lib/db/client";
 import { notifications } from "@/lib/db/schema";
 import { getT, requireActor } from "@/lib/session";
+import { isDeclare } from "@/components/shell/active";
 import { NAV, allowed } from "@/components/shell/nav";
 import { NAV_ICONS } from "@/components/shell/icons";
 import { initials } from "@/components/shell/initials";
@@ -34,7 +35,7 @@ export default async function MorePage() {
         </div></div>
         <ul className="dong-nhom mt-4">
           {row("/thong-bao", t("top.noNotifications"), Bell, n ? <span className="thanh-tab-so !static">{n > 99 ? "99+" : n}</span> : null)}
-          {items.filter((i) => !i.children).map((i) => row(i.href, t(i.key), NAV_ICONS[i.icon] ?? Home))}
+          {items.filter((i) => !i.children && !isDeclare(i)).map((i) => row(i.href, t(i.key), NAV_ICONS[i.icon] ?? Home))}
         </ul>
         {items.filter((i) => i.children).map((i) => {
           const Icon = NAV_ICONS[i.icon] ?? Home;
@@ -44,6 +45,15 @@ export default async function MorePage() {
               <ul className="dong-nhom">{i.children?.filter((c) => allowed(c, actor.role)).map((c) => row(c.href, t(c.key), Icon))}</ul>
             </section>
           );
+        })}
+        {(["A", "B", "C", "D"] as const).map((g) => {
+          const pages = items.filter((i) => i.section === `declare${g}`), title = t(`nav.declare${g}`);
+          return pages.length ? (
+            <section key={g} aria-label={title}>
+              <h2 className="nhom-ten">{title}</h2>
+              <ul className="dong-nhom">{pages.map((i) => row(i.href, t(i.key), NAV_ICONS[i.icon] ?? Home))}</ul>
+            </section>
+          ) : null;
         })}
         <h2 className="nhom-ten">{t("nav.settings")}</h2>
         <div className="dong-nhom">

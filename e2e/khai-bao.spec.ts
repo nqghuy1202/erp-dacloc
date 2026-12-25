@@ -75,9 +75,11 @@ test("Kỹ thuật thêm ao cần diện tích, chọn khu đã duyệt", async 
   await expect(row(page, `AO-${tag}`)).toContainText("1.200,5 m²");
 });
 
-test("Quản trị thấy đủ bốn nhóm menu nhưng không sửa trang của phòng khác", async ({ page }) => {
+test("Quản trị thấy từng trang khai báo là một mục menu riêng nhưng không sửa trang của phòng khác", async ({ page }) => {
   await as(page, "AD01", "/khai-bao/nhan-vien");
-  for (const g of ["Tổ chức", "Đối tượng nuôi", "Nguồn vật tư", "An toàn sinh học"]) await expect(page.getByRole("button", { name: g }).first()).toBeVisible();
+  const menu = page.getByRole("navigation", { name: "Điều hướng chính" });
+  for (const g of ["Khu – ao – bể", "Danh sách kho", "Ngưỡng cảnh báo", "Đơn vị tính", "Thiết bị"]) await expect(menu.getByRole("link", { name: g, exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Nhân viên", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("button", { name: "Thêm nhân viên" }).first()).toBeVisible();
   await page.goto("/khai-bao/nguong");
   await expect(page.locator("[data-readonly=thresholds]")).toBeVisible();

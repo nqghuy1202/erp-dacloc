@@ -10,14 +10,13 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import { BrandLogo } from "@/components/brand";
-import { currentHref, phoneTabs, trail, type NavItemView } from "./active";
+import { currentHref, phoneTabs, SECTIONS, trail, type NavItemView, type SectionLabels } from "./active";
 import { NAV_ICONS } from "./icons";
 import { Wake } from "./wake";
 
 export type { NavItemView };
-export type ShellLabels = { nav: string; top: string; work: string; setup: string; openMenu: string; hideMenu: string; here: string; tabs: string; more: string; pages: string };
+export type ShellLabels = { nav: string; top: string; sections: SectionLabels; openMenu: string; hideMenu: string; here: string; tabs: string; more: string; pages: string };
 const KEY = "sidebar";
-const SECTIONS = ["daily", "work", "setup"] as const;
 
 /** Máy tính bảng chiều dọc (640–999px): dải biểu tượng, bấm thì mở menu đầy đủ đè lên nội dung. */
 const RAIL = "(min-width: 640px) and (max-width: 999.98px)";
@@ -36,7 +35,7 @@ function FullNav({ items, current, labels, role }: NavProps) {
   return (
     <SideNav aria-label={labels.nav} header={<Heading role={role} />}>
       {sectionsOf(items).map(({ s, list }) => (
-        <SideNavSection key={s} title={s === "daily" ? labels.nav : labels[s]} isHeaderHidden={s === "daily"}>
+        <SideNavSection key={s} title={s === "daily" ? labels.nav : labels.sections[s] ?? ""} isHeaderHidden={s === "daily"}>
           {list.map((it) => {
             const Icon = NAV_ICONS[it.icon] ?? Home;
             if (!it.children) return <SideNavItem key={it.href} label={it.label} icon={Icon} href={it.href} isSelected={it.href === current} />;
@@ -56,7 +55,7 @@ function RailNav({ items, current, labels, role, open }: NavProps & { open: () =
   return (
     <SideNav aria-label={labels.nav} header={<Heading role={role} />} collapsible={{ isCollapsed: true, onCollapsedChange: open, hasButton: false }}>
       {sectionsOf(items).map(({ s, list }) => (
-        <SideNavSection key={s} title={s === "daily" ? labels.nav : labels[s]} isHeaderHidden>
+        <SideNavSection key={s} title={s === "daily" ? labels.nav : labels.sections[s] ?? ""} isHeaderHidden>
           {list.map((it) => (
             <SideNavItem key={it.href + it.label} label={it.label} icon={NAV_ICONS[it.icon] ?? Home} {...(it.children ? { onClick: open } : { href: it.href })}
               isSelected={it.children ? it.children.some((c) => c.href === current) : it.href === current} />
@@ -87,7 +86,9 @@ export function Shell({ items, role, unread, labels, right, children }: {
     try { localStorage.setItem(KEY, hidden ? "shown" : "hidden"); } catch { /* bỏ qua */ }
   };
   const current = currentHref(items, path);
-  const { group, page } = trail(items, current);
+  // menu dài hơn màn: mở thẳng một trang ở cuối thì cuộn menu tới mục đang chọn
+  useEffect(() => { document.querySelectorAll(".khung .menu-day-du [aria-current=page], .khung .menu-dai [aria-current=page]").forEach((el) => el.scrollIntoView({ block: "nearest" })); }, [current]);
+  const { group, page } = trail(items, current, labels.sections);
   const nav = { items, current, labels, role };
   const toggleLabel = rail || hidden ? labels.openMenu : labels.hideMenu;
 
@@ -112,7 +113,7 @@ export function Shell({ items, role, unread, labels, right, children }: {
         }
         sideNav={<><div className="menu-day-du"><FullNav {...nav} /></div><div className="menu-dai"><RailNav {...nav} open={() => setDrawer(true)} /></div></>}>
         <div className="trang">
-          {group?.children && group.children.length > 1 ? (
+          {group && group.children.length > 1 ? (
             <nav aria-label={labels.pages} className="the-trang sm:hidden">
               {group.children.map((c) => <Link key={c.href} href={c.href} ref={c.href === current ? intoView : undefined} aria-current={c.href === current ? "page" : undefined}>{c.label}</Link>)}
             </nav>

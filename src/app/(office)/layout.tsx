@@ -28,7 +28,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   );
   return (
     <Shell items={items} role={ROLE_LABEL[actor.role]} unread={n} right={right}
-      labels={{ nav: t("top.mainNav"), top: t("top.topNav"), work: t("nav.secWork"), setup: t("nav.secSetup"), openMenu: t("top.openMenu"), hideMenu: t("top.hideMenu"), here: t("top.here"), tabs: t("top.tabs"), more: t("top.more"), pages: t("top.pages") }}>
+      labels={{ nav: t("top.mainNav"), top: t("top.topNav"), sections: { work: t("nav.secWork"), setup: t("nav.secSetup"), declareA: t("nav.declareA"), declareB: t("nav.declareB"), declareC: t("nav.declareC"), declareD: t("nav.declareD") }, openMenu: t("top.openMenu"), hideMenu: t("top.hideMenu"), here: t("top.here"), tabs: t("top.tabs"), more: t("top.more"), pages: t("top.pages") }}>
       {children}
     </Shell>
   );

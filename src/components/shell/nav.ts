@@ -1,17 +1,21 @@
+import type { NavSection } from "./active";
+import type { NavIcon } from "./icons";
 import type { MsgKey } from "@/lib/i18n";
 import type { Role } from "@/server/types";
-import { DECLARATION_PAGES, DECLARATION_VIEWERS, type DeclarationGroup } from "@/server/declarations";
+import { DECLARATION_PAGES, DECLARATION_VIEWERS, type DeclarationKey } from "@/server/declarations";
 
-export type NavItem = { href: string; key: MsgKey; roles?: Role[]; children?: NavItem[]; icon: "home" | "fish" | "flask" | "box" | "cog" | "phone" | "qr" | "building" | "sprout" | "package" | "shield" };
-/** Mục cấp một thuộc một nhóm menu: việc hằng ngày (không tiêu đề), nghiệp vụ, thiết lập. */
-export type NavGroup = NavItem & { section: "daily" | "work" | "setup" };
+export type NavItem = { href: string; key: MsgKey; roles?: Role[]; children?: NavItem[]; icon: NavIcon };
+/** Mục cấp một thuộc một nhóm menu: việc hằng ngày (không tiêu đề), nghiệp vụ, thiết lập, bốn mảng khai báo. */
+export type NavGroup = NavItem & { section: NavSection };
 
-/** Nhóm con của Khai báo: mỗi người thấy trang mình soạn, Quản trị thấy hết; trang khác mở từ Tổng quan khai báo (ADR 0002). */
-const declareGroup = (group: DeclarationGroup, icon: NavItem["icon"]): NavGroup => {
-  const pages = DECLARATION_PAGES.filter((p) => p.group === group);
-  return { section: "setup", href: pages[0].href, key: `nav.declare${group}`, icon, roles: [...new Set(pages.flatMap((p) => p.editors))],
-    children: pages.map((p) => ({ href: p.href, key: `decl.${p.key}`, icon, roles: p.editors })) };
+const DECLARE_ICON: Record<DeclarationKey, NavIcon> = {
+  sites: "building", tanks: "waves", warehouses: "warehouse", shifts: "clock", departments: "network", employees: "users", users: "key", workflows: "stamp",
+  species: "sprout", params: "gauge", thresholds: "bellRing", schedules: "calendar", processes: "route",
+  materials: "package", suppliers: "truck", norms: "scale", units: "ruler",
+  diseases: "bug", zones: "shield", disinfection: "spray", equipment: "wrench",
 };
+/** Mỗi trang khai báo là một mục riêng: mỗi người thấy trang mình soạn, Quản trị thấy hết; trang khác mở từ Tổng quan khai báo (ADR 0002). */
+const DECLARE: NavGroup[] = DECLARATION_PAGES.map((p) => ({ section: `declare${p.group}`, href: p.href, key: `decl.${p.key}`, icon: DECLARE_ICON[p.key], roles: p.editors }));
 
 const PROD: Role[] = ["farm_lead", "director", "lab"];
 export const NAV: NavGroup[] = [
@@ -34,9 +38,9 @@ export const NAV: NavGroup[] = [
     { href: "/kho/kiem-ke", key: "nav.counts", icon: "box", roles: ["storekeeper", "farm_lead", "director"] },
   ] },
   // người duyệt có thể được khai đích danh, kể cả phòng xét nghiệm
-  { section: "setup", href: "/khai-bao/duyet", key: "nav.approvals", icon: "cog", roles: [...DECLARATION_VIEWERS, "lab"] },
+  { section: "setup", href: "/khai-bao/duyet", key: "nav.approvals", icon: "check", roles: [...DECLARATION_VIEWERS, "lab"] },
   { section: "setup", href: "/khai-bao", key: "nav.declareOverview", icon: "cog", roles: DECLARATION_VIEWERS },
-  declareGroup("A", "building"), declareGroup("B", "sprout"), declareGroup("C", "package"), declareGroup("D", "shield"),
+  ...DECLARE,
 ];
 
 export const allowed = (item: NavItem, role: Role) => role === "admin" || !item.roles || item.roles.includes(role);

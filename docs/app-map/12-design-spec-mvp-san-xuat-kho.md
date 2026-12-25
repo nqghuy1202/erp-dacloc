@@ -40,7 +40,8 @@ ttl_days: 90
   - Sản xuất → Kế hoạch · Trại & bể · Đàn bố mẹ · Mẻ đẻ · Lô ương · Sự cố
   - Xét nghiệm → Hàng đợi mẫu · Phiếu kết quả
   - Kho → Tồn kho · Phiếu nhập · Yêu cầu cấp · Kiểm kê
-  - Cài đặt → Danh mục · Người dùng & quyền · Import
+  - Chờ duyệt · Tổng quan khai báo
+  - 21 trang khai báo, mỗi trang một mục cấp 1 có biểu tượng riêng, xếp dưới 4 tiêu đề Tổ chức · Đối tượng nuôi · Nguồn vật tư · An toàn sinh học; mỗi người chỉ thấy trang mình soạn, Quản trị thấy hết. Điện thoại: nằm trong trang Thêm
   - Chân sidebar: chỉ còn ô tra mã lô/QR (chuông, sáng/tối, ngôn ngữ, tài khoản chuyển lên thanh header §1b). Mục hiển thị theo quyền (công nhân không thấy Kho/Cài đặt).
 - **Mobile bottom tabs** (hiện trường, ≤ 5): `Hôm nay` · `Bể` · `Quét` · `Cảnh báo` · `Tôi`. Trưởng trại thêm lối vào lô/kho qua `Tôi → Trại của tôi` (không vượt 5 tab).
 - **Tablet/mobile** (< breakpoint của AppShell): sidebar chuyển vào ngăn menu do `AppShell` dựng (nút "Mở điều hướng" trên thanh trên, bẫy focus, Esc đóng); bảng giữ tối đa 6 cột, cột còn lại vào trang chi tiết.
@@ -252,6 +253,7 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - màn Tôi (M6) dùng FieldGroup/FieldRow sẵn có; lựa chọn giao diện ba giá trị, không thêm token hay thành phần Astryx -->
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
+- v10 (2026-12-25): bỏ 4 nhóm con gập mở của Khai báo, mỗi trang là một mục menu riêng (user yêu cầu).
 - v9 (2026-12-25): thêm S19 trang khai báo dùng chung và S20 Chờ duyệt (ADR 0008), S15 ngừng dùng.
 - v8 (2026-12-25): mọi thông báo lỗi (đăng nhập, form văn phòng, hiện trường, mã lạ ở M5) hiện ở góc trên bên phải thay vì cạnh ô nhập; ô sai viền đỏ, trình đọc màn hình vẫn đọc lỗi của từng ô.
 - v6 (2026-12-25): giao diện văn phòng theo sdvico-platform (ADR 0007): menu ẩn/mở, dải biểu tượng máy tính bảng, thanh tab + trang Thêm trên điện thoại, `SearchTable` thay `DataTable`, lập phiếu nhập ở trang riêng, lỗi báo dưới từng ô, đăng nhập hai nửa.

@@ -49,3 +49,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
 <!-- re-verified: 2026-12-25 12:35 - giao diện văn phòng theo sdvico (ADR 0007): lập phiếu nhập chuyển sang trang riêng /kho/nhap/moi; điện thoại đi tới các màn qua thanh tab và trang /them; các luồng nghiệp vụ, bước xác nhận và luồng đăng nhập không đổi -->
 <!-- re-verified: 2026-12-25 16:00 - màn đăng nhập đổi bố cục, hộp Đăng nhập nhanh thêm ô tìm; lỗi báo ở góc trên bên phải thay vì cạnh ô; thứ tự màn, hai đường đăng nhập và các luồng khác không đổi -->
+<!-- re-verified: 2026-12-25 16:14 - trang khai báo mở thẳng từ menu, không qua nhóm gập; thứ tự màn và các luồng không đổi -->

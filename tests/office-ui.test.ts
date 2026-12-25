@@ -50,6 +50,11 @@ describe("menu", () => {
     expect(currentHref(items, "/khoan")).toBeNull();
     expect(trail(items, "/kho/nhap")).toMatchObject({ group: { label: "Kho" }, page: { label: "Phiếu nhập" } });
   });
+  it("trang khai báo là mục cấp một: đường dẫn lấy tiêu đề mảng, không chen vào thanh tab", () => {
+    const more: NavItemView[] = [...items, { href: "/khai-bao/be", label: "Bể", icon: "waves", section: "declareA" }, { href: "/khai-bao/kho", label: "Danh sách kho", icon: "box", section: "declareA" }, { href: "/khai-bao/loai", label: "Loài", icon: "sprout", section: "declareB" }];
+    expect(trail(more, "/khai-bao/kho", { declareA: "Tổ chức" })).toMatchObject({ group: { label: "Tổ chức", children: [{ label: "Bể" }, { label: "Danh sách kho" }] }, page: { label: "Danh sách kho" } });
+    expect(phoneTabs(more)).toEqual(phoneTabs(items));
+  });
   it("thanh tab bỏ Hiện trường", () => expect(phoneTabs(items).map((i) => i.href)).toEqual(["/", "/kho"]));
 });
 
