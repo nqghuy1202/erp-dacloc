@@ -29,7 +29,7 @@ export default async function CatalogPage() {
           <CardHeader title="Trại" right={<FarmSheet action={createFarmAction} />} />
           <CardBody>
             {farms.length ? (
-              <SearchTable search="Tìm mã, tên trại" head={["Mã", "Tên trại", "Loại", "Số bể"]}>
+              <SearchTable variant="card" search="Tìm mã, tên trại" noun="trại" cols={[{ label: "Mã", phone: "sub" }, { label: "Tên trại", phone: "title" }, { label: "Loại" }, { label: "Số bể", phone: "value" }]}>
                 {farms.map(({ f, tanks }) => (
                   <tr key={f.id}>
                     <td className="font-medium">{f.code}</td><td>{f.name}</td>
@@ -54,7 +54,7 @@ export default async function CatalogPage() {
         <CardHeader title="Vật tư" right={<span>{mats.filter((m) => m.banned).length} cấm dùng</span>} />
         <CardBody className="flex flex-col gap-6">
           {mats.length ? (
-            <SearchTable search="Tìm mã, tên vật tư, nhóm" head={["Mã", "Tên vật tư", "Đơn vị", "Nhóm", "Tối thiểu", "Trạng thái", ""]}>
+            <SearchTable variant="card" search="Tìm mã, tên vật tư, nhóm" noun="vật tư" cols={[{ label: "Mã", phone: "sub" }, { label: "Tên vật tư", phone: "title" }, { label: "Đơn vị", phone: "hide" }, { label: "Nhóm" }, { label: "Tối thiểu", phone: "value" }, { label: "Trạng thái", phone: "status" }, { label: "", phone: "actions" }]}>
               {mats.map((m) => (
                 <tr key={m.id}>
                   <td className="font-medium">{m.code}</td>

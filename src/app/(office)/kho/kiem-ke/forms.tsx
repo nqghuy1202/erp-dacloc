@@ -4,6 +4,7 @@ import { ClipboardList } from "lucide-react";
 import { ActionForm, Sheet, Submit, type ActionState } from "@/components/ui/client";
 import { Field, Input, Select } from "@/components/ui/fields";
 import { cn } from "@/components/ui/cn";
+import { gridKeys } from "@/components/ui/grid-keys";
 import { fmtNum, type Locale } from "@/lib/i18n";
 import { TOLERANCE, diffRatio } from "./diff";
 
@@ -50,27 +51,24 @@ export function CountForm({ action, countId, lines, locale }: { action: Act; cou
   return (
     <ActionForm action={action} resetOnSuccess={false} onDone={clearDraft}>
       <input type="hidden" name="id" value={countId} />
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[13px]">
-          <thead>
-            <tr className="[&_th]:h-10 [&_th]:border-b [&_th]:border-line [&_th]:px-3 [&_th]:text-left [&_th]:font-medium [&_th]:text-fg-2">
-              <th>Vật tư</th><th className="text-right">Sổ</th><th>Thực</th><th className="text-right">Chênh lệch</th>
-            </tr>
-          </thead>
-          <tbody className="num [&_td]:h-12 [&_td]:border-b [&_td]:border-line [&_td]:px-3">
-            {lines.map((l) => {
+      <div className="bang-cuon -mx-4 -mt-4">
+        <table className="bang luoi" {...gridKeys}>
+          <thead><tr><th scope="col" className="stt">STT</th><th scope="col">Vật tư</th><th scope="col">Sổ</th><th scope="col">Thực</th><th scope="col">Chênh lệch</th></tr></thead>
+          <tbody>
+            {lines.map((l, i) => {
               const a = parsed(l.materialId);
               const r = a == null ? null : diffRatio(l.bookQty, a);
               const warn = r != null && Math.abs(r) > TOLERANCE;
               return (
                 <tr key={l.materialId} className={cn(warn && "bg-warn-soft")}>
-                  <td><div className="font-medium">{l.name}</div><div className="text-xs text-fg-2">{l.code}</div></td>
-                  <td className="whitespace-nowrap text-right">{fmtNum(locale, l.bookQty, 1)} {l.unit}</td>
-                  <td className="w-40">
+                  <td className="stt">{i + 1}</td>
+                  <td className="o-chinh"><span className="font-medium">{l.name}</span> <span className="text-xs text-fg-2">{l.code}</span></td>
+                  <td className="text-right" data-nhan="Sổ">{fmtNum(locale, l.bookQty, 1)} {l.unit}</td>
+                  <td className="w-40" data-nhan="Thực">
                     <Input name={`actual.${l.materialId}`} aria-label={`Số thực ${l.name}`} inputMode="decimal" placeholder={fmtNum(locale, l.bookQty, 1)}
                       value={vals[l.materialId] ?? ""} onChange={(e) => update(l.materialId, e.target.value)} className="text-right" />
                   </td>
-                  <td className={cn("whitespace-nowrap text-right", warn && "font-semibold text-warn-ink")}>
+                  <td data-nhan="Chênh lệch" className={cn("text-right", warn && "font-semibold text-warn-ink")}>
                     {a == null || r == null ? "—" : <>{a - l.bookQty > 0 ? "+" : ""}{fmtNum(locale, a - l.bookQty, 1)} {l.unit} · {fmtNum(locale, r * 100, 1)}%</>}
                   </td>
                 </tr>
@@ -79,7 +77,7 @@ export function CountForm({ action, countId, lines, locale }: { action: Act; cou
           </tbody>
         </table>
       </div>
-      <div className="sticky bottom-0 mt-4 flex flex-wrap items-center gap-4 border-t border-line bg-surface pt-3">
+      <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center gap-4 rounded-b-card border-t border-line bg-surface p-4">
         <span className="num text-[13px] text-fg-2">Đã đếm {filled}/{lines.length} · {over} dòng lệch &gt; 2% · ô trống = bằng số sổ</span>
         <Submit className="ml-auto">Gửi duyệt</Submit>
       </div>

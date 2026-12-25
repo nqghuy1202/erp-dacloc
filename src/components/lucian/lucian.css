@@ -1,0 +1,84 @@
+/*
+ * Hiệu ứng ô nhập (#403) và thông báo nổi (#435) của Lucian UX/UI Prompt, chép từ sdvico-platform (apps/web/src/lucian).
+ * MIT License (c) 2026 Seokwoooo — xem NOTICE cùng thư mục. Token --ux-* trỏ về token theme Astryx nên đổi theo sáng/tối.
+ */
+.ux {
+  --ux-accent: var(--color-accent);
+  --ux-text: var(--color-text-primary);
+  --ux-bg: var(--color-background-card);
+  --ux-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ux-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* #403 Email sign-in form: keyframes rung và token của bản gốc; ô nay là ô Astryx cỡ mặc định (khối .u403-n bên dưới),
+   nút mắt nằm trong .u403-n-o; nối token --ux-* về token theme. */
+.u403{--ux-surface:var(--color-background-card);--ux-line-2:var(--color-border-emphasized);--ux-ink:var(--color-text-primary);--ux-ink-2:var(--color-text-secondary);--ux-ink-3:var(--color-text-secondary);--ux-accent-soft:color-mix(in srgb,var(--color-accent) 22%,transparent);--ux-danger:var(--color-text-error);--ux-surface-2:var(--color-overlay-hover);position:relative;width:100%}
+@keyframes u403-shake{15%{transform:translateX(-7px)}35%{transform:translateX(6px)}55%{transform:translateX(-4px)}75%{transform:translateX(2px)}}
+/* Ô nhập kèm hiệu ứng: mọi luật chỉ áp trong lớp bọc .u403-n (ui/fields.tsx Field). */
+.u403-n .astryx-text-input,.u403-n .astryx-selector,.u403-n .astryx-date-input{transition:box-shadow .2s,border-color .2s}
+.u403-n .astryx-text-input:hover,.u403-n .astryx-selector:hover,.u403-n .astryx-date-input:hover{border-color:var(--ux-ink-3)}
+.u403-n .astryx-text-input:focus-within,.u403-n .astryx-selector:focus-within,.u403-n .astryx-date-input:focus-within{border-color:var(--ux-accent);box-shadow:0 0 0 4px var(--ux-accent-soft)}
+.u403-n-o{position:relative}
+.u403-n .u403-n-o.is-mk input{padding-right:40px}
+.u403-n .u403-n-o.is-mk input[type="password"]{letter-spacing:.14em}
+.u403-n .u403-eye{position:absolute;right:2px;bottom:2px;width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--ux-ink-3);cursor:pointer;transition:color .2s,background .2s}
+.u403-n .u403-eye:hover{color:var(--ux-ink);background:var(--ux-surface-2)}
+.u403-n .u403-eye:focus-visible{outline:2px solid var(--ux-accent);outline-offset:-2px}
+.u403-n .u403-eye svg{width:18px;height:18px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.u403-n .u403-eye .lid{transform-origin:10px 10px;transform:scaleY(.1);transition:transform .45s var(--ux-spring)}
+.u403-n .u403-eye .lash{opacity:1;transition:opacity .2s,transform .4s var(--ux-spring);transform-origin:10px 10px}
+.u403-n .u403-eye[aria-pressed="true"] .lid{transform:none}
+.u403-n .u403-eye[aria-pressed="true"] .lash{opacity:0;transform:translateY(-3px)}
+.u403-n-o::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--ux-danger);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ux-ease);pointer-events:none}
+.u403-n.is-err .u403-n-o::after{transform:scaleX(1)}
+.u403-n.is-err .u403-n-o{animation:u403-shake .45s cubic-bezier(.36,.07,.19,.97)}
+.u403-n.is-err .astryx-field-label{color:var(--ux-danger)}
+.u403-nmsg{height:0;overflow:hidden;margin:0;padding:0 4px;font-size:12px;font-weight:500;color:var(--ux-danger);opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .35s var(--ux-spring)}
+.u403-nmsg.is-on{height:auto;min-height:20px;padding:4px 4px 0;opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.u403-n.is-err .u403-n-o{animation:none}.u403-n-o::after,.u403-n .astryx-text-input,.u403-n .astryx-selector,.u403-n .astryx-date-input,.u403-nmsg,.u403-n .u403-eye,.u403-n .u403-eye .lid,.u403-n .u403-eye .lash{transition:none}}
+
+/* #435 Toast notifications: CSS gốc của thông báo, bỏ nút Save/Undo và phần xếp chồng, vuốt; nối token --ux-*
+   về token theme (sáng/tối). Nơi chứa cố định ở góc trên bên phải; mới nhất ở trên. */
+.u435-rg{--ux-surface:var(--color-background-card);--ux-line-2:var(--color-border-emphasized);--ux-shadow-strong:rgb(0 0 0/.45);--ux-ink:var(--color-text-primary);--ux-ink-3:var(--color-text-secondary);--ux-mint:var(--color-text-success);--ux-rose:var(--color-text-error);--ux-surface-2:var(--color-overlay-hover);position:fixed;top:64px;right:16px;z-index:2000;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 32px));pointer-events:none}
+.u435-rg>div{display:flex;flex-direction:column;gap:8px}
+.u435-t{position:relative;height:56px;display:flex;align-items:center;gap:11px;padding:0 8px 0 14px;border-radius:16px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line-2),0 14px 30px -14px var(--ux-shadow-strong),0 2px 6px -2px var(--ux-shadow-strong);pointer-events:auto}
+.u435-t.is-in{animation:u435-in .62s cubic-bezier(.3,1.42,.52,1) both}
+@keyframes u435-in{from{transform:translate3d(0,-24px,0) scale(.92);opacity:0}}
+.u435-ic{position:relative;flex:none;width:22px;height:22px}
+.u435-ic>span{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center}
+.u435-ic .ok{background:var(--ux-mint);color:var(--ux-surface)}
+.u435-t[data-kieu="loi"] .u435-ic .ok{background:var(--ux-rose)}
+.u435-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.u435-t:not([data-kieu="loi"]) .u435-ic .ok{animation:u435-pop .5s cubic-bezier(.34,1.7,.5,1) .08s both}
+.u435-ic .ok path{stroke-dasharray:18;stroke-dashoffset:18;animation:u435-draw .4s var(--ux-ease) .22s forwards}
+@keyframes u435-draw{to{stroke-dashoffset:0}}
+@keyframes u435-pop{from{transform:scale(.3)}}
+.u435-tx{flex:1;min-width:0;display:grid}
+.u435-tx b{font-size:13.5px;font-weight:600;letter-spacing:-.01em;color:var(--ux-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u435-x{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;display:grid;place-items:center;background:none;color:var(--ux-ink-3);cursor:pointer;transition:background-color .15s,color .15s}
+.u435-x:hover{background:var(--ux-surface-2);color:var(--ux-ink)}
+.u435-x svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.u435-rg .u435-x:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}
+.u435-pb{position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px;overflow:hidden}
+.u435-pb i{display:block;height:100%;border-radius:inherit;background:var(--ux-mint);opacity:.75;transform-origin:0 50%;animation:u435-pb linear forwards}
+.u435-pb i[data-dung]{animation-play-state:paused}
+@keyframes u435-pb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.u435-pb{display:none}.u435-t.is-in,.u435-t .ok{animation:none}.u435-ic .ok path{animation:none;stroke-dashoffset:0}}
+
+/* Thông báo dài xuống dòng, không cắt; khung cao theo chữ. */
+.u435-rg .u435-t {
+  height: auto;
+  min-height: 56px;
+  padding-block: 6px;
+}
+.u435-rg .u435-tx b {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Ô gốc của trình duyệt (ngày, số, tệp) nhận cùng hiệu ứng với ô Astryx. */
+.u403-n .o-goc { transition: box-shadow .2s, border-color .2s; }
+.u403-n .o-goc:hover { border-color: var(--ux-ink-3); }
+.u403-n .o-goc:focus { outline: none; border-color: var(--ux-accent); box-shadow: 0 0 0 4px var(--ux-accent-soft); }
+@media (prefers-reduced-motion: reduce) { .u403-n .o-goc { transition: none; } }

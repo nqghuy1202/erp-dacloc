@@ -3,6 +3,7 @@
 covers: src/app/(office), src/app/hien-truong, src/components, src/app/globals.css, themes/dacloc
 last_verified: 2026-12-10
 ttl_days: 90
+<!-- DOC-STATUS: SUSPECT (2026-12-25) — code 'src/components' doi sau last_verified. DOI CHIEU VOI CODE truoc khi tin. May quan ly dong nay, dung sua tay. -->
 
 > Oracle GIAO DIỆN. Oracle HÀNH VI là [11-ba-spec-mvp-san-xuat-kho.md](11-ba-spec-mvp-san-xuat-kho.md) — mọi màn dưới đây phục vụ một nghiệp vụ NV0–NV13 và phải làm được các AC tương ứng. Tham chiếu hình: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md) §4.
 
@@ -31,6 +32,8 @@ ttl_days: 90
 | U5 Ban giám đốc (đọc là chính, desktop + mobile) | Toàn khu đang có bao nhiêu PL, tỷ lệ sống, sản lượng, rủi ro | 4 KPI lớn + xu hướng, bản đồ trại tô theo cảnh báo | Mở trại có vấn đề / tra QR |
 | U6 Quản trị (power, desktop) | Danh mục đủ chưa, ai có quyền gì | Bảng danh mục + kết quả import | Thêm / import danh mục |
 | Người dùng mới (lần đầu, mọi role) | Bắt đầu từ đâu | Danh sách 3–4 bước theo vai trò (chỉ khi dữ liệu trống) | Bước thiết lập đầu tiên |
+
+> Từ 25/12/2026 khung, danh sách, form, ba cỡ màn và đăng nhập của vùng văn phòng theo [ADR 0007](../decisions/0007-giao-dien-van-phong-theo-sdvico.md); mục §1, §1b, §3, Platform dưới đây khác ADR 0007 thì theo ADR.
 
 ## 1. Điều hướng
 - **Desktop sidebar** (văn phòng, Astryx `SideNav` trong `AppShell`): 5 mục cấp 1, tối đa 2 cấp; nhóm có mục con mở/đóng được, nhóm chứa trang hiện tại mở sẵn. Nút "Thu gọn thanh bên" ở chân → rail chỉ icon (mục con mở dạng flyout), nhớ lựa chọn ở localStorage:
@@ -248,3 +251,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - màn Tôi (M6) dùng FieldGroup/FieldRow sẵn có; lựa chọn giao diện ba giá trị, không thêm token hay thành phần Astryx -->
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
+- v6 (2026-12-25): giao diện văn phòng theo sdvico-platform (ADR 0007): menu ẩn/mở, dải biểu tượng máy tính bảng, thanh tab + trang Thêm trên điện thoại, `SearchTable` thay `DataTable`, lập phiếu nhập ở trang riêng, lỗi báo dưới từng ô, đăng nhập hai nửa.

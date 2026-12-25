@@ -3,9 +3,11 @@ import { login } from "./helpers";
 
 /** E5-02 (AC-57, AC-58) — Khai báo > Cơ sở: giấy xác nhận + bảng bể theo trại + nạp từ tệp. Quản trị nạp được; vai trò khác chỉ xem; chưa đăng nhập về đăng nhập. Cần DB demo đã chạy migration và có ít nhất một cơ sở. */
 
+const RUN = Date.now().toString().slice(-6); // mỗi lần chạy một mã, một trại và một bể, chạy lại không trùng
+const IDENT = `99-99999-${RUN}-9-II17-${RUN.slice(3)}`;
 const CSV = [
   "farmName,tankName,identCode,areaM2,address",
-  'Trại E2E,Bể 1 – Trại E2E,99-99999-000099-9-II17-001,"12,25","Ấp 1"',
+  `Trại E2E ${RUN},Bể ${RUN} – Trại E2E,${IDENT},"12,25","Ấp 1"`,
   "Trại E2E,Bể 2 – Trại E2E,not-a-code,30,",
 ].join("\n");
 
@@ -23,11 +25,11 @@ test("admin nạp giấy từ tệp: thấy số dòng đã lưu, dòng lỗi b�
   await page.getByLabel("Ngày cấp").fill("2026-11-20");
   await page.getByLabel("Cơ quan cấp").fill("Chi cục thử e2e");
   await page.getByLabel("Tệp CSV").setInputFiles({ name: "giay.csv", mimeType: "text/csv", buffer: Buffer.from(CSV, "utf8") });
-  await page.getByRole("button", { name: "Nạp giấy" }).click();
-  await expect(page.getByRole("status")).toContainText("1 dòng đã lưu, 1 dòng lỗi");
-  await expect(page.getByRole("status")).toContainText("Mã số nhận diện không đúng mẫu");
+  await page.getByRole("button", { name: "Nạp giấy", exact: true }).click();
+  await expect(page.getByRole("dialog").locator("div[role=status]")).toContainText("1 dòng đã lưu, 1 dòng lỗi");
+  await expect(page.getByRole("dialog").locator("div[role=status]")).toContainText("Mã số nhận diện không đúng mẫu");
   await expect(page.locator(`tr[data-cert="${certNo}"]`)).toContainText("Hiệu lực");
-  await expect(page.locator('tr[data-tank-ident="99-99999-000099-9-II17-001"]')).toContainText("12,25 m²");
+  await expect(page.locator(`tr[data-tank-ident="${IDENT}"]`)).toContainText("12,25 m²");
 });
 
 test("BGĐ chỉ xem: thấy giấy và bảng bể nhưng không có thao tác nạp giấy", async ({ page }) => {

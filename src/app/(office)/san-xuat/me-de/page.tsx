@@ -28,7 +28,7 @@ export default async function SpawnPage({ searchParams }: { searchParams: Promis
           <CardHeader title="Đàn sẵn sàng" />
           <CardBody>
             {ready.length ? (
-              <Table head={["Mã đàn", "Trại", "Dòng", <span key="f" className="block text-right">Số cái</span>, "Ngày nhận"]}>
+              <Table head={["Mã đàn", "Trại", "Dòng", "Số cái", "Ngày nhận"]}>
                 {ready.map(({ b, farmName }) => (
                   <tr key={b.id}>
                     <td className="font-mono font-medium">{b.code}</td>
@@ -71,7 +71,7 @@ export default async function SpawnPage({ searchParams }: { searchParams: Promis
         <CardHeader title="Mẻ đang mở" />
         <CardBody>
           {batches.length ? (
-            <Table head={["Mã mẻ", "Đàn", "Ngày đẻ", <span key="n" className="block text-right">Nauplius</span>, <span key="r" className="block text-right">Còn lại</span>, ""]}>
+            <Table head={["Mã mẻ", "Đàn", "Ngày đẻ", "Nauplius", "Còn lại", ""]}>
               {batches.map(({ batch, broodCode, farmName }) => (
                 <tr key={batch.id}>
                   <td className="font-mono font-medium">{batch.code}</td>

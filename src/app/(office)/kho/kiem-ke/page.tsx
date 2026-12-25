@@ -3,7 +3,7 @@ import { db } from "@/lib/db/client";
 import { fmtDate } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { countList, warehousesInScope } from "@/server/queries-admin";
-import { Card, CardBody, Empty, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { SearchTable } from "@/components/ui/search-rows";
 import { StatusBadge } from "@/components/status";
 import { StartCountSheet } from "./forms";
@@ -23,23 +23,18 @@ export default async function CountsPage() {
   return (
     <>
       <PageHeader title="Kiểm kê" crumb="Kho" meta={`${list.length} biên bản · ${pending} chờ duyệt`} actions={start} />
-      <Card>
-        <CardBody>
-          {list.length ? (
-            <SearchTable search="Tìm mã biên bản, kho" head={["Mã biên bản", "Kho", "Ngày mở", "Ngày duyệt", "Trạng thái"]}>
-              {list.map(({ c, warehouse }) => (
-                <tr key={c.id}>
-                  <td><Link href={`/kho/kiem-ke/${c.id}`} className="font-medium text-accent-ink underline-offset-2 hover:underline">{c.code}</Link></td>
-                  <td>{warehouse}</td>
-                  <td>{fmtDate(locale, c.createdAt)}</td>
-                  <td>{fmtDate(locale, c.approvedAt)}</td>
-                  <td><StatusBadge status={c.status} locale={locale} /></td>
-                </tr>
-              ))}
-            </SearchTable>
-          ) : <Empty title="Chưa có đợt kiểm kê" />}
-        </CardBody>
-      </Card>
+      <SearchTable search="Tìm mã biên bản, kho" noun="biên bản" empty={start}
+        cols={[{ label: "Mã biên bản" }, { label: "Kho" }, { label: "Ngày mở" }, { label: "Ngày duyệt", phone: "note" }, { label: "Trạng thái", phone: "status" }]}>
+        {list.map(({ c, warehouse }) => (
+          <tr key={c.id}>
+            <td><Link href={`/kho/kiem-ke/${c.id}`} className="font-semibold text-accent-ink underline-offset-2 hover:underline">{c.code}</Link></td>
+            <td>{warehouse}</td>
+            <td>{fmtDate(locale, c.createdAt)}</td>
+            <td>{fmtDate(locale, c.approvedAt)}</td>
+            <td><StatusBadge status={c.status} locale={locale} /></td>
+          </tr>
+        ))}
+      </SearchTable>
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 > Load khi: task chạm hành vi / nghiệp vụ / flow / acceptance của sản xuất giống (bố mẹ → PL), nhật ký bể, xét nghiệm, lô thành phẩm, truy xuất QR, kho vật tư.
 covers: src/server, src/app/(office), src/app/hien-truong, src/app/api
-last_verified: 2026-12-10
+last_verified: 2026-12-25
 ttl_days: 90
 
 > **Mục đích**: oracle HÀNH VI cho MVP — USER nào làm nghiệp vụ gì, flow vào/ra sao, đúng-sai đo bằng AC nào. KHÔNG mô tả giao diện (việc của design-spec). Nguồn bối cảnh: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md).
@@ -743,3 +743,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 22:00 - ticket 08 ghi chú: màn Tôi đổi dạng danh sách và thêm lựa chọn giao diện Theo máy; biểu mẫu, luồng và hành vi nghiệp vụ không đổi (đổi ngôn ngữ, đăng xuất giữ nguyên) -->
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
+<!-- re-verified: 2026-12-25 12:35 - giao diện văn phòng theo sdvico (ADR 0007): không đổi server action, quy tắc nghiệp vụ hay AC; danh sách lô, bố mẹ, xét nghiệm thêm tìm không dấu, lọc, sắp xếp ở máy chủ và 20 dòng mỗi trang, vẫn giới hạn theo trại được gán -->

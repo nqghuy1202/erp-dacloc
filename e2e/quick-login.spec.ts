@@ -21,8 +21,7 @@ test.describe("điện thoại 375", () => {
 
   test("đăng nhập nhanh bằng tấm trượt: gom nhóm, Esc đóng, chạm tài khoản tới trang chính của vai", async ({ page }) => {
     await page.goto("/dang-nhap");
-    // bản điện thoại: có hình vẽ, nhóm hai ô nhập; bản màn rộng bị ẩn
-    await expect(page.getByRole("img", { name: /tôm giống/ })).toBeVisible();
+    // bản điện thoại: nhóm hai ô nhập; bản màn rộng bị ẩn
     await expect(page.locator("#m-empCode")).toBeVisible();
     await expect(page.locator("#empCode")).toBeHidden();
     await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();
@@ -39,9 +38,9 @@ test.describe("điện thoại 375", () => {
   });
 });
 
-test("màn rộng 1280 không có hình vẽ của bản điện thoại", async ({ page }) => {
+test("màn rộng 1280 dùng bản hai nửa, ẩn bản điện thoại", async ({ page }) => {
   await page.goto("/dang-nhap");
-  await expect(page.getByRole("img", { name: /tôm giống/ })).toHaveCount(0);
+  await expect(page.locator("#m-empCode")).toBeHidden();
   await expect(page.locator("#empCode")).toBeVisible();
 });
 

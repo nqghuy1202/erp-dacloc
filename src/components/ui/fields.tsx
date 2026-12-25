@@ -1,28 +1,55 @@
 "use client";
-import { createContext, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ComponentProps, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ComponentProps, type ReactNode } from "react";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
+import { useVi } from "@/components/locale";
 import { cn } from "./cn";
+import { FormErrorsCtx } from "./form";
 import { readOptions } from "./options";
+import { fieldMessage } from "./validity";
 
 // Ô nhập dùng chung trên Astryx (design-spec 12 §3, v5) — GIỮ API cũ (name/defaultValue/value/onChange kiểu sự kiện)
 // để form server action không phải đổi: giá trị gửi qua `htmlName` (Astryx render input/hidden input có name).
 // Ngày/số/giờ/tệp giữ ô native: bàn phím số + lịch hệ điều hành tốt hơn trên điện thoại, và ràng buộc min/max/step của trình duyệt.
 
-type Ctx = { label: string; describedBy?: string; invalid?: boolean };
+type Ctx = { label: string; describedBy?: string; invalid?: boolean; clear?: () => void };
 const FieldCtx = createContext<Ctx | null>(null);
 
-/** Nhãn + gợi ý/lỗi cho đúng một ô bên trong. Nhãn hiển thị ở đây; ô Astryx nhận cùng nhãn (ẩn) làm tên trợ năng. */
+/**
+ * Nhãn + gợi ý/lỗi cho đúng một ô bên trong. Nhãn hiển thị ở đây; ô Astryx nhận cùng nhãn (ẩn) làm tên trợ năng.
+ * Dấu * và "Tùy chọn" do globals.css đặt theo ràng buộc `required` thật của ô. Lỗi chỉ hiện khi bấm nút gửi (sự kiện `invalid`
+ * của trình duyệt, thay bóng thoại mặc định), sửa ô thì lỗi của ô mất. Hiệu ứng: Lucian #403 (components/lucian/NOTICE).
+ */
 export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: ReactNode; error?: string }) {
   const id = useId();
-  const note = error || hint ? `${id}-note` : undefined;
+  const vi = useVi();
+  const form = useContext(FormErrorsCtx);
+  const root = useRef<HTMLDivElement>(null);
+  const [found, setFound] = useState<string | null>(null);
+  const clear = useCallback(() => { setFound(null); form?.clear(id); }, [form, id]);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !form) return;
+    const onInvalid = (e: Event) => {
+      const c = e.target as HTMLInputElement;
+      e.preventDefault();
+      setFound(fieldMessage({ kind: c.dataset.kind === "select" ? "select" : "input", label, vi, v: c.validity, min: c.min, max: c.max, minLength: c.minLength, fallback: c.validationMessage }));
+      form.report(id, c);
+    };
+    el.addEventListener("invalid", onInvalid, true); // `invalid` không nổi bọt nên bắt ở pha capture
+    el.addEventListener("input", clear);
+    return () => { el.removeEventListener("invalid", onInvalid, true); el.removeEventListener("input", clear); };
+  }, [form, id, label, vi, clear]);
+  const shown = found ?? error;
+  const note = shown || hint ? `${id}-note` : undefined;
   return (
-    <FieldCtx.Provider value={{ label, describedBy: note, invalid: !!error }}>
-      <div className="flex flex-col gap-1.5">
-        <span aria-hidden className="text-[13px] font-semibold text-fg">{label}</span>
-        {children}
-        {error ? <span id={note} className="text-xs font-medium text-bad">{error}</span> : hint ? <span id={note} className="text-xs text-fg-2">{hint}</span> : null}
+    <FieldCtx.Provider value={{ label, describedBy: note, invalid: !!shown, clear }}>
+      <div ref={root} className={cn("o-nhap ux u403 u403-n flex flex-col gap-1.5", shown && "is-err")}>
+        <span aria-hidden className="nhan text-[13px] font-medium text-fg-2">{label}</span>
+        <div className="u403-n-o">{children}</div>
+        <p id={shown ? note : undefined} className={cn("u403-nmsg", shown && "is-on")} aria-live="polite">{shown ?? ""}</p>
+        {!shown && hint ? <span id={note} className="-mt-1.5 text-xs text-fg-2">{hint}</span> : null}
       </div>
     </FieldCtx.Provider>
   );
@@ -52,7 +79,7 @@ function useUncontrolled(initial: string) {
 const fakeEvent = <T,>(value: string) => ({ target: { value }, currentTarget: { value } }) as unknown as ChangeEvent<T>;
 
 const NATIVE = new Set(["date", "number", "time", "file", "datetime-local", "month", "hidden", "checkbox", "radio"]);
-const FIELD = "min-h-10 w-full rounded-ctl border border-line-strong bg-surface px-3 text-fg placeholder:text-fg-2 hover:border-fg-2 focus-visible:border-accent disabled:opacity-60 aria-[invalid=true]:border-bad";
+const FIELD = "o-goc min-h-8 w-full rounded-ctl border border-line-strong bg-surface px-3 text-fg placeholder:text-fg-2 disabled:opacity-60 aria-[invalid=true]:border-bad";
 const TEXT_TYPES = new Set(["text", "password", "email", "search", "tel", "url"]);
 
 export function Input(p: ComponentProps<"input">) {
@@ -104,9 +131,14 @@ export function Select(p: ComponentProps<"select">) {
   return (
     <>
       {anchor}
+      {/* Selector chỉ có ô ẩn (type=hidden) nên trình duyệt không kiểm `required`: ô vô hình này nhận phần kiểm, con trỏ chuyển sang nút chọn */}
+      {p.required && !p.disabled ? (
+        <input className="o-kiem" data-kind="select" tabIndex={-1} aria-hidden required value={value} onChange={() => {}}
+          onFocus={(e) => e.currentTarget.parentElement?.querySelector<HTMLElement>("button, [role=combobox]")?.focus()} />
+      ) : null}
       <Selector label={label} isLabelHidden options={options as never} value={value === "" && placeholder !== undefined && !options.some((o) => !("type" in o) && o.value === "") ? undefined : value}
         placeholder={placeholder ?? "Chọn…"} htmlName={p.name} hasSearch={count > 8} searchPlaceholder="Tìm…" emptySearchText="Không có kết quả"
-        onChange={(val) => { const s = val == null ? "" : String(val); if (!controlled) setV(s); p.onChange?.(fakeEvent<HTMLSelectElement>(s)); }}
+        onChange={(val) => { const s = val == null ? "" : String(val); if (!controlled) setV(s); ctx?.clear?.(); p.onChange?.(fakeEvent<HTMLSelectElement>(s)); }}
         isRequired={!!p.required} isDisabled={p.disabled} presentation="adaptive"
         status={ctx?.invalid ? { type: "error" } : undefined} width="100%" containerClassName={p.className} />
     </>

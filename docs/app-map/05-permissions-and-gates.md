@@ -2,7 +2,7 @@
 
 > Load khi: đổi vai trò, phạm vi trại, cổng truy cập màn.
 covers: src/server/access.ts, src/server/auth.ts, src/server/settings.ts, src/server/declarations.ts, src/lib/session.ts, src/components/shell/nav.ts
-last_verified: 2026-12-02
+last_verified: 2026-12-25
 ttl_days: 90
 
 Đăng nhập mã NV + mật khẩu (bcrypt), phiên JWT 12h cookie httpOnly. Mã NV chuẩn hoá chữ thường, không phân biệt hoa thường khi đăng nhập (ADR 0004; tài khoản cũ lưu chữ hoa vẫn vào được). Sai 5 lần → khoá 5 phút (theo mã NV đã chuẩn hoá, bộ nhớ tiến trình — `// nợ: khoá chỉ trong 1 tiến trình, chuyển sang bảng DB khi chạy nhiều instance`).
@@ -36,3 +36,4 @@ Cổng: `requireActor(roles)` ở page (sai vai trò → về trang chính); `as
 <!-- re-verified: 2026-12-02 23:30 - quickLoginUser từ chối thêm id > 2147483647 bằng cùng forbidden và cùng thông báo; ma trận quyền không đổi -->
 <!-- re-verified: 2026-12-02 23:10 - thêm đường đăng nhập nhanh (auth.ts, actions.ts); access.ts/declarations.ts/session.ts không đổi -->
 <!-- re-verified: 2026-12-02 22:50 - thêm settings.ts (cờ đăng nhập nhanh, chỉ admin đặt); access.ts/declarations.ts/session.ts không đổi -->
+<!-- re-verified: 2026-12-25 12:35 - nav.ts chỉ chia mục menu thành ba nhóm và đưa Tra mã lô / QR (trước ở chân menu, mọi vai trò thấy) vào danh mục; vai trò của từng mục không đổi. Trang mới: /kho/nhap/moi chỉ storekeeper (admin qua mọi cổng), trùng cổng của action saveReceipt; /them cho mọi vai trò đã đăng nhập, mục hiện theo vai trò. access.ts, auth.ts, session.ts, declarations.ts, settings.ts không đổi -->

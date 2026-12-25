@@ -29,18 +29,8 @@
       "source": "dial"
     },
     {
-      "thing": "font",
-      "value": "system",
-      "source": "dial"
-    },
-    {
       "thing": "warning",
       "value": "#b45309",
-      "source": "dial"
-    },
-    {
-      "thing": "corners",
-      "value": "small",
       "source": "dial"
     },
     {
@@ -50,18 +40,261 @@
       "on": "containers"
     },
     {
+      "thing": "font",
+      "value": "Plus Jakarta Sans",
+      "source": "dial"
+    },
+    {
+      "thing": "corners",
+      "value": "12px",
+      "source": "dial"
+    },
+    {
       "thing": "--color-background-body",
-      "value": "#f1f5f9",
+      "value": "#F8F9FC",
       "source": "token",
       "mode": "light"
     },
     {
-      "thing": "--color-background-body",
-      "value": "#0b1120",
+      "thing": "--color-background-surface",
+      "value": "#FFFFFF",
       "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-card",
+      "value": "#FFFFFF",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-background-popover",
+      "value": "#FFFFFF",
+      "source": "token",
+      "mode": "light",
+      "note": "no part of this Core reads --color-background-popover, and no token it feeds is read, so it changes nothing you see now; it is set as asked because a dial writes it too"
+    },
+    {
+      "thing": "--color-background-muted",
+      "value": "#F8F9FC",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-border",
+      "value": "#E3E6EF",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-border-emphasized",
+      "value": "#E3E6EF",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#18203A",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-icon-primary",
+      "value": "#18203A",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#58617A",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-icon-secondary",
+      "value": "#58617A",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-accent-muted",
+      "value": "#E7F4EC",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-accent",
+      "value": "#0C6C35",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-icon-accent",
+      "value": "#0C6C35",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "background",
+      "value": "#FFFFFF",
+      "source": "property",
+      "on": "side-nav",
+      "mode": "light"
+    },
+    {
+      "thing": "background",
+      "value": "#FFFFFF",
+      "source": "property",
+      "on": "app-shell-sidenav",
+      "mode": "light"
+    },
+    {
+      "thing": "color",
+      "value": "#3B4460",
+      "source": "property",
+      "on": "side-nav-item",
+      "mode": "light"
+    },
+    {
+      "thing": "color",
+      "value": "#0C6C35",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#E7F4EC",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#0D1020",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-background-surface",
+      "value": "#151A2C",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-background-card",
+      "value": "#151A2C",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-background-popover",
+      "value": "#151A2C",
+      "source": "token",
+      "mode": "dark",
+      "note": "no part of this Core reads --color-background-popover, and no token it feeds is read, so it changes nothing you see now; it is set as asked because a dial writes it too"
+    },
+    {
+      "thing": "--color-background-muted",
+      "value": "#0D1020",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-border",
+      "value": "#252B42",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-border-emphasized",
+      "value": "#252B42",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#E7EAF4",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-icon-primary",
+      "value": "#E7EAF4",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#9AA2BD",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-icon-secondary",
+      "value": "#9AA2BD",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-accent-muted",
+      "value": "#15301F",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-text-accent",
+      "value": "#8FE0B0",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "--color-icon-accent",
+      "value": "#8FE0B0",
+      "source": "token",
+      "mode": "dark"
+    },
+    {
+      "thing": "background",
+      "value": "#111628",
+      "source": "property",
+      "on": "side-nav",
+      "mode": "dark"
+    },
+    {
+      "thing": "background",
+      "value": "#111628",
+      "source": "property",
+      "on": "app-shell-sidenav",
+      "mode": "dark"
+    },
+    {
+      "thing": "color",
+      "value": "#C3C9DC",
+      "source": "property",
+      "on": "side-nav-item",
+      "mode": "dark"
+    },
+    {
+      "thing": "color",
+      "value": "#8FE0B0",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected",
+      "mode": "dark"
+    },
+    {
+      "thing": "background-color",
+      "value": "#15301F",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected",
       "mode": "dark"
     }
   ],
-  "lifted": [],
-  "palette": "2ad9cd91a71915fa41cf393e0c87591f58f9d61559b5def85d0c10d876e4f1a1"
+  "lifted": [
+    "side-nav-item selected:selected color"
+  ],
+  "palette": "8515902c854d7e87517358062b942668d882e89405b21334f144edb10fa9fa79"
 }

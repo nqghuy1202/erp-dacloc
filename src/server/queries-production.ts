@@ -6,6 +6,7 @@ import {
   alerts, broodstocks, farms, incidents, labTests, logs, lots, materials, species, spawnBatches, stages, tanks, userFarms, users, waterThresholds,
 } from "@/lib/db/schema";
 import { type Actor, seesAllFarms } from "./types";
+import { textMatch } from "./text-match";
 import { ymd } from "./util";
 
 /** Đọc cho các màn S2–S7 (văn phòng). Ghi đi qua production.ts / planning.ts. */
@@ -59,21 +60,29 @@ export async function farmSummaries(db: DB, actor: Actor) {
 }
 
 // ───────── S6 Lô ương (danh sách)
-export const LOT_PAGE = 50;
+export const LOT_PAGE = 20;
 
-export async function lotList(db: DB, actor: Actor, f: { farmId?: number; stageCode?: string; status?: string; page: number }) {
+/** Cột sắp xếp được của danh sách lô (`sap=<cột>:asc|desc` trên địa chỉ). */
+const LOT_SORT = { code: lots.code, tank: tanks.code, stage: stages.seq, day: lots.stockedAt, est: lots.estimatedQty, harvest: lots.expectedHarvestAt } as const;
+
+export async function lotList(db: DB, actor: Actor, f: { farmId?: number; stageCode?: string; status?: string; page: number; q?: string; sort?: string }) {
   const conds: SQL[] = [farmScope(actor, lots.farmId)];
   if (f.farmId) conds.push(eq(lots.farmId, f.farmId));
   if (f.stageCode) conds.push(eq(stages.code, f.stageCode));
   if (f.status) conds.push(eq(lots.status, f.status));
+  if (f.q) conds.push(textMatch(f.q, [lots.code, tanks.code, farms.name, stages.code]));
   const where = and(...conds);
+  const [key, dir] = (f.sort ?? "").split(":");
+  const col = Object.hasOwn(LOT_SORT, key) ? LOT_SORT[key as keyof typeof LOT_SORT] : null;
+  // Ngày tuổi tăng = ngày thả giảm
+  const down = (dir === "desc") !== (key === "day");
+  const order = col ? [down ? sql`${col} desc nulls last` : sql`${col} asc nulls last`] : [sql`case when ${lots.status} = 'rearing' then 0 else 1 end`, sql`${lots.expectedHarvestAt} asc nulls last`];
   const [rows, [{ n }]] = await Promise.all([
     db.select({ lot: lots, tankCode: tanks.code, stage: stages, farmName: farms.name }).from(lots)
       .innerJoin(tanks, eq(tanks.id, lots.tankId)).innerJoin(stages, eq(stages.id, lots.stageId)).innerJoin(farms, eq(farms.id, lots.farmId))
-      .where(where)
-      .orderBy(sql`case when ${lots.status} = 'rearing' then 0 else 1 end`, sql`${lots.expectedHarvestAt} asc nulls last`, desc(lots.id))
-      .limit(LOT_PAGE).offset((f.page - 1) * LOT_PAGE),
-    db.select({ n: sql<number>`count(*)::int` }).from(lots).innerJoin(stages, eq(stages.id, lots.stageId)).where(where),
+      .where(where).orderBy(...order, desc(lots.id)).limit(LOT_PAGE).offset((f.page - 1) * LOT_PAGE),
+    db.select({ n: sql<number>`count(*)::int` }).from(lots)
+      .innerJoin(tanks, eq(tanks.id, lots.tankId)).innerJoin(stages, eq(stages.id, lots.stageId)).innerJoin(farms, eq(farms.id, lots.farmId)).where(where),
   ]);
   return { rows, total: n };
 }
@@ -131,15 +140,20 @@ export async function lotWaterSeries(db: DB, lotId: number, limit = 500) {
 }
 
 // ───────── S4 Đàn bố mẹ
-export const BROOD_PAGE = 50;
+export const BROOD_PAGE = 20;
 
-export async function broodstockList(db: DB, actor: Actor, page: number) {
-  const where = farmScope(actor, broodstocks.farmId);
+export async function broodstockList(db: DB, actor: Actor, f: { page: number; q?: string; farmId?: number; status?: string }) {
+  const conds: SQL[] = [farmScope(actor, broodstocks.farmId)];
+  if (f.farmId) conds.push(eq(broodstocks.farmId, f.farmId));
+  if (f.status) conds.push(eq(broodstocks.status, f.status));
+  if (f.q) conds.push(textMatch(f.q, [broodstocks.code, farms.name, broodstocks.source, broodstocks.origin, broodstocks.line, species.nameVi]));
+  const where = and(...conds);
   const [rows, [{ n }]] = await Promise.all([
     db.select({ b: broodstocks, farmName: farms.name, speciesName: species.nameVi }).from(broodstocks)
       .innerJoin(farms, eq(farms.id, broodstocks.farmId)).innerJoin(species, eq(species.id, broodstocks.speciesId))
-      .where(where).orderBy(desc(broodstocks.receivedAt)).limit(BROOD_PAGE).offset((page - 1) * BROOD_PAGE),
-    db.select({ n: sql<number>`count(*)::int` }).from(broodstocks).where(where),
+      .where(where).orderBy(desc(broodstocks.receivedAt)).limit(BROOD_PAGE).offset((f.page - 1) * BROOD_PAGE),
+    db.select({ n: sql<number>`count(*)::int` }).from(broodstocks)
+      .innerJoin(farms, eq(farms.id, broodstocks.farmId)).innerJoin(species, eq(species.id, broodstocks.speciesId)).where(where),
   ]);
   const ids = rows.map((r) => r.b.id);
   const tests = ids.length

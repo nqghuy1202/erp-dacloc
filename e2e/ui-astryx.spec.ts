@@ -36,12 +36,13 @@ test("S6 lô ương: tìm không dấu lọc dòng, cột sắp xếp được",
   const before = await rows.count();
   test.skip(before === 0, "DB mẫu chưa có lô");
   await shot(page, "S6-1280-sang");
-  const firstCode = (await rows.first().locator("td").first().innerText()).trim();
+  const firstCode = (await rows.first().locator("td").nth(1).innerText()).trim();
   await page.getByRole("searchbox", { name: "Tìm mã lô, bể, trại" }).fill(firstCode.toLowerCase());
+  await expect(page).toHaveURL(/[?&]q=/);
   await expect(rows.first()).toContainText(firstCode);
   expect(await rows.count()).toBeLessThanOrEqual(before);
   await page.getByRole("searchbox", { name: "Tìm mã lô, bể, trại" }).fill("zzz-khong-co");
-  await expect(page.getByRole("heading", { name: "Không có lô khớp từ khoá" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Không có lô nào khớp bộ lọc" })).toBeVisible();
   await page.getByRole("searchbox", { name: "Tìm mã lô, bể, trại" }).fill("");
   const est = page.getByRole("columnheader", { name: /Ước lượng/ });
   await est.getByRole("button").click();
@@ -50,16 +51,83 @@ test("S6 lô ương: tìm không dấu lọc dòng, cột sắp xếp được",
   await shot(page, "S6-1280-toi");
 });
 
-test("khung: thu gọn thanh bên thành rail và nhớ lựa chọn sau khi tải lại", async ({ page }) => {
+test("khung: ẩn menu bằng nút trên thanh đầu và nhớ lựa chọn sau khi tải lại", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await login(page, "GD01");
-  await page.getByRole("button", { name: "Thu gọn thanh bên" }).click();
-  await expect(page.getByRole("button", { name: "Mở rộng thanh bên" })).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
+  await page.getByRole("button", { name: "Ẩn menu" }).click();
+  await expect(nav).toBeHidden();
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("button", { name: "Mở rộng thanh bên" })).toBeVisible();
-  await shot(page, "khung-1280-rail");
-  await page.getByRole("button", { name: "Mở rộng thanh bên" }).click();
-  await expect(page.getByRole("button", { name: "Thu gọn thanh bên" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mở menu" })).toBeVisible();
+  await expect(nav).toBeHidden();
+  await page.getByRole("button", { name: "Mở menu" }).click();
+  await expect(nav).toBeVisible();
+});
+
+test("khung máy tính bảng dọc: dải biểu tượng, mở menu đầy đủ đè lên nội dung", async ({ page }) => {
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await login(page, "GD01");
+  await page.getByRole("button", { name: "Mở menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Điều hướng chính" });
+  await menu.getByRole("link", { name: "Tra mã lô / QR" }).click();
+  await expect(page).toHaveURL(/truy-xuat/);
+  await expect(menu).toBeHidden();
+  await shot(page, "khung-834", false);
+});
+
+test("danh sách máy chủ: ô tìm theo địa chỉ khi đi bằng menu, đổi lọc ngay sau khi gõ không mất từ khoá", async ({ page }) => {
+  await login(page, "GD01");
+  await page.goto("/san-xuat/lo?q=tg1-b0");
+  const box = page.getByRole("searchbox", { name: "Tìm mã lô, bể, trại" });
+  await expect(box).toHaveValue("tg1-b0");
+  await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Lô ương" }).click();
+  await expect(box).toHaveValue("");
+  await page.waitForTimeout(600); // quá thời gian chờ gõ: không được tự ghi lại từ khoá cũ
+  await expect(page).not.toHaveURL(/q=/);
+  await box.fill("tg2");
+  await page.getByRole("combobox", { name: "Trạng thái" }).click();
+  await page.getByRole("option", { name: "Mọi trạng thái" }).click();
+  await expect(page).toHaveURL(/status=all/);
+  await expect(page).toHaveURL(/q=tg2/);
+  await expect(box).toHaveValue("tg2");
+});
+
+test("điện thoại: xoay ngang khi đang nhập, hộp thoại và chữ đã gõ còn nguyên", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, "AD01");
+  await page.goto("/cai-dat/nguoi-dung");
+  await page.getByRole("button", { name: "Sửa trại" }).filter({ visible: true }).first().click();
+  const dialog = page.getByRole("dialog");
+  const box = dialog.getByRole("checkbox").first();
+  const was = await box.isChecked();
+  await box.click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(box).toBeVisible();
+  expect(await box.isChecked()).toBe(!was);
+});
+
+test("form thiếu ô bắt buộc: báo lỗi dưới từng ô, không gửi", async ({ page }) => {
+  await login(page, "AD01");
+  await page.goto("/cai-dat/nguoi-dung", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Thêm người dùng" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Thêm người dùng" });
+  await dialog.getByRole("button", { name: "Thêm người dùng" }).click();
+  await expect(dialog.getByText("Bạn nhập thiếu thông tin hoặc có ô chưa đúng")).toBeVisible();
+  await expect(dialog.getByText("Nhập họ tên")).toBeVisible();
+  await expect(dialog.getByText("Chọn vai trò").last()).toBeVisible();
+});
+
+test("lưới nhập phiếu: Enter xuống dòng dưới, Esc trả giá trị cũ", async ({ page }) => {
+  await login(page, "KH01");
+  await page.goto("/kho/nhap/moi");
+  await page.getByRole("button", { name: "Thêm dòng vật tư" }).click();
+  const qty = page.getByLabel("Số lượng dòng 1");
+  await qty.fill("5");
+  await qty.press("Enter");
+  await expect(page.getByLabel("Số lượng dòng 2")).toBeFocused();
+  await qty.fill("99");
+  await qty.press("Escape");
+  await expect(qty).toHaveValue("5");
 });
 
 test.describe("M1", () => {
@@ -83,7 +151,7 @@ test("M1 hôm nay (mobile): nút 'Ghi việc kế tiếp' ở vùng ngón cái",
 });
 
 // Giai đoạn 2 (design-spec 12 v5): form trên Astryx — chỉ mở/đóng, KHÔNG gửi (DB mẫu chỉ đọc).
-test("S16 thêm người dùng: Sheet là Drawer Astryx, ô chọn vai trò mở được, đóng không gửi", async ({ page }) => {
+test("S16 thêm người dùng: Sheet là hộp thoại Astryx, ô chọn vai trò mở được, đóng không gửi", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await login(page, "AD01");
   await page.goto("/cai-dat/nguoi-dung", { waitUntil: "domcontentloaded" });
@@ -91,7 +159,7 @@ test("S16 thêm người dùng: Sheet là Drawer Astryx, ô chọn vai trò mở
   const drawer = page.getByRole("dialog", { name: "Thêm người dùng" });
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole("textbox", { name: "Mã nhân viên" })).toBeVisible();
-  await drawer.getByRole("combobox", { name: "Vai trò" }).click();
+  await drawer.getByRole("button", { name: /^Vai trò/ }).click();
   await expect(page.getByRole("option").first()).toBeVisible();
   await shot(page, "S16-1280-sheet-sang", false);
   await page.keyboard.press("Escape");
@@ -125,7 +193,7 @@ test("S4 danh sách: ô tìm lọc dòng bảng tĩnh", async ({ page }) => {
   const box = page.getByRole("searchbox", { name: "Tìm mã đàn, trại, nguồn" });
   test.skip((await box.count()) === 0, "DB mẫu chưa có đàn");
   await box.fill("zzz-khong-co");
-  await expect(page.getByText(/Không có dòng khớp/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Không có đàn nào khớp bộ lọc" })).toBeVisible();
 });
 
 test("S9 chốt phiếu: hỏi xác nhận nêu hậu quả, Quay lại thì không gửi", async ({ page }) => {

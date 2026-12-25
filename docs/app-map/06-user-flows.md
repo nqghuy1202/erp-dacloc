@@ -2,7 +2,7 @@
 
 > Load khi: cần đường đi end-to-end qua màn.
 covers: src/app
-last_verified: 2026-12-10
+last_verified: 2026-12-25
 ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
@@ -43,3 +43,4 @@ Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). �
 <!-- re-verified: 2026-12-10 22:00 - ticket 08 ghi chú: màn Tôi đổi dạng danh sách và thêm lựa chọn giao diện Theo máy; biểu mẫu, luồng và hành vi nghiệp vụ không đổi (đổi ngôn ngữ, đăng xuất giữ nguyên) -->
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
+<!-- re-verified: 2026-12-25 12:35 - giao diện văn phòng theo sdvico (ADR 0007): lập phiếu nhập chuyển sang trang riêng /kho/nhap/moi; điện thoại đi tới các màn qua thanh tab và trang /them; các luồng nghiệp vụ, bước xác nhận và luồng đăng nhập không đổi -->

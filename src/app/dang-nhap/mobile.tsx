@@ -6,8 +6,8 @@ import { FieldBanner } from "@/components/field/ui";
 import { groupByDepartment, type QuickAccount } from "@/lib/field/accounts";
 import { login, quickLogin } from "../actions";
 
-// Bản điện thoại (< 768px) của trang đăng nhập: lớp nhẹ `hf-*` của field.css, KHÔNG import Astryx (ADR 0006).
-// Dùng chung action `login` và `quickLogin` với bản màn rộng; CSS (md:hidden) chọn bản hiển thị, không đo cỡ màn bằng JS.
+// Bản điện thoại (< 640px) của trang đăng nhập: lớp nhẹ `hf-*` của field.css, KHÔNG import Astryx (ADR 0006).
+// Dùng chung action `login` và `quickLogin` với bản màn rộng; CSS (sm:hidden) chọn bản hiển thị, không đo cỡ màn bằng JS.
 
 type FormLabels = { empCode: string; password: string; showPassword: string; submit: string };
 

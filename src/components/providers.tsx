@@ -8,6 +8,7 @@ import viVN from "@astryxdesign/core/locales/vi-VN.generated.js";
 import { themes, defaultThemeSlug } from "@/astryx-themes";
 import type { ThemeMode } from "@/lib/session";
 import { parseThemeEvent } from "@/lib/field/theme";
+import { LocaleCtx } from "./locale";
 import { ModeCtx } from "./theme-mode";
 
 /** Gốc giao diện: theme Astryx `dacloc` + link Next. Chế độ sáng/tối lưu ở cookie `theme` (server đọc lại khi render). */
@@ -28,7 +29,7 @@ export function Providers({ initialMode, locale, children }: { initialMode: Them
     <ModeCtx.Provider value={{ mode, setMode }}>
       <Theme theme={themes[defaultThemeSlug]} mode={mode}>
         <InternationalizationProvider locale={locale === "vi" ? "vi-VN" : "en"} messages={{ "vi-VN": viVN }}>
-          <LinkProvider component={Link}>{children}</LinkProvider>
+          <LocaleCtx.Provider value={locale}><LinkProvider component={Link}>{children}</LinkProvider></LocaleCtx.Provider>
         </InternationalizationProvider>
       </Theme>
     </ModeCtx.Provider>

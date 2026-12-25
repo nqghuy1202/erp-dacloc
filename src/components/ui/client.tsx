@@ -1,27 +1,52 @@
 "use client";
 // Điều khiển dựng trên Astryx cho vùng văn phòng. Hiện trường dùng src/components/field/{ui,client}.tsx (nhẹ).
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useFormStatus } from "react-dom";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal, useFormStatus } from "react-dom";
 import { Moon, RotateCcw, Sun } from "lucide-react";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Button as AxButton } from "@astryxdesign/core/Button";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
-import { Drawer, DrawerHeader } from "@astryxdesign/core/Drawer";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
+import { useVi } from "@/components/locale";
 import { useEffectiveDark, useThemeMode } from "@/components/theme-mode";
+import { spreadTheme } from "@/components/theme-transition";
 import { buttonParts, textOf } from "./text";
 
 export { ActionForm, Toaster, toast, type ActionState } from "./form";
+
+/** Hộp thoại đang bọc form: nút gửi tự đứng trong hàng nút dính đáy, kèm nút Đóng (điện thoại: thanh trên cùng Huỷ · tên · nút gửi). */
+const SheetCtx = createContext<{ title: string; close: () => void } | null>(null);
+
+/** Đưa hộp thoại ra gốc theme: danh sách có hai bản (bảng, dòng điện thoại) ẩn hiện theo bề rộng, hộp thoại nằm trong bản bị ẩn sẽ biến mất khi xoay máy. */
+const toRoot = (dialog: ReactNode) => createPortal(dialog, document.querySelector("[data-astryx-theme]") ?? document.body);
+
+function FormActions({ children }: { children: ReactNode }) {
+  const sheet = useContext(SheetCtx);
+  const vi = useVi();
+  if (!sheet) return children;
+  return (
+    <div className="hang-nut">
+      <AxButton label={vi ? "Đóng" : "Close"} variant="secondary" onClick={sheet.close} />
+      <span aria-hidden className="hang-nut-ten">{sheet.title}</span>
+      {children}
+    </div>
+  );
+}
 
 export function Submit({ children, variant = "primary", className, disabled }: { children: ReactNode; variant?: "primary" | "secondary" | "danger"; className?: string; disabled?: boolean }) {
   const { pending } = useFormStatus();
   const bp = buttonParts(children);
   const v = variant === "danger" ? "destructive" : variant;
+  const inSheet = !!useContext(SheetCtx);
   return (
-    <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} type="submit" label={textOf(children)} variant={v} isLoading={pending} isDisabled={disabled} className={className}
-      width={className?.includes("w-full") ? "100%" : undefined}>
-      {bp.content}
-    </AxButton>
+    <FormActions>
+      <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} type="submit" label={textOf(children)} variant={v} isLoading={pending} isDisabled={disabled} className={className}
+        width={!inSheet && className?.includes("w-full") ? "100%" : undefined}>
+        {bp.content}
+      </AxButton>
+    </FormActions>
   );
 }
 
@@ -33,32 +58,34 @@ export function ConfirmSubmit({ children, title, description, actionLabel, varia
   children: ReactNode; title: string; description: string; actionLabel?: string; variant?: "primary" | "danger"; className?: string; disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [used, setUsed] = useState(false); // chỉ dựng hộp sau lần mở đầu
   const bp = buttonParts(children);
+  const inSheet = !!useContext(SheetCtx);
   const anchor = useRef<HTMLSpanElement>(null);
   const { pending } = useFormStatus();
   const was = useRef(false);
   useEffect(() => { if (was.current && !pending) setOpen(false); was.current = pending; }, [pending]);
   const form = () => anchor.current?.closest("form") ?? null;
-  const ask = () => { const f = form(); if (f && !f.checkValidity()) { f.reportValidity(); return; } setOpen(true); };
+  const ask = () => { const f = form(); if (f && !f.checkValidity()) { f.reportValidity(); return; } setUsed(true); setOpen(true); };
   return (
-    <>
+    <FormActions>
       <span ref={anchor} hidden />
       <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} label={textOf(children)} variant={variant === "danger" ? "destructive" : "primary"} isDisabled={disabled} onClick={ask} className={className}
-        width={className?.includes("w-full") ? "100%" : undefined}>
+        width={!inSheet && className?.includes("w-full") ? "100%" : undefined}>
         {bp.content}
       </AxButton>
-      <AlertDialog isOpen={open} onOpenChange={(o) => { if (!pending) setOpen(o); }} title={title} description={description}
+      {used ? toRoot(<AlertDialog isOpen={open} onOpenChange={(o) => { if (!pending) setOpen(o); }} title={title} description={description}
         actionLabel={actionLabel ?? textOf(children)} cancelLabel="Quay lại" actionVariant={variant === "danger" ? "destructive" : "primary"}
-        isActionLoading={pending} onAction={() => form()?.requestSubmit()} />
-    </>
+        isActionLoading={pending} onAction={() => form()?.requestSubmit()} />) : null}
+    </FormActions>
   );
 }
 
-/** Sheet = Astryx Drawer bên phải (desktop) / gần toàn màn (mobile), purpose "form": bấm ra ngoài không mất dữ liệu đã nhập.
- *  Nội dung chỉ dựng khi mở (form mới mỗi lần mở — giữ hành vi cũ). */
+/** Sheet = hộp thoại Thêm/Sửa giữa màn (640px, hai cột ô, hàng nút dính đáy); điện thoại phủ kín màn. purpose "form": bấm ra ngoài
+ *  không mất dữ liệu đã nhập. Nội dung chỉ dựng khi mở (form mới mỗi lần mở). */
 export function Sheet({ trigger, title, children, variant = "primary", triggerClass }: { trigger: ReactNode; title: string; children: (close: () => void) => ReactNode; variant?: "primary" | "secondary"; triggerClass?: string }) {
   const [open, setOpen] = useState(false);
-  const [n, setN] = useState(0); // tăng mỗi lần mở → form mới (giữ nội dung trong lúc đóng để Drawer chạy hiệu ứng thoát)
+  const [n, setN] = useState(0); // tăng mỗi lần mở → form mới (giữ nội dung trong lúc đóng để hộp chạy hiệu ứng thoát)
   const close = () => setOpen(false);
   const bp = buttonParts(trigger);
   return (
@@ -66,10 +93,11 @@ export function Sheet({ trigger, title, children, variant = "primary", triggerCl
       <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} label={textOf(trigger) || title} variant={variant} onClick={() => { setN((x) => x + 1); setOpen(true); }} className={triggerClass}>
         {bp.content}
       </AxButton>
-      <Drawer isOpen={open} onOpenChange={setOpen} label={title} width={520} purpose="form" experimental={{ isFullWidthOnMobile: true }}>
-        <DrawerHeader title={title} onOpenChange={setOpen} hasDivider />
-        <div key={n} className="py-4">{n > 0 ? children(close) : null}</div>
-      </Drawer>
+      {n > 0 ? toRoot(<Dialog isOpen={open} onOpenChange={setOpen} width={640} maxHeight="85dvh" purpose="form" padding={0} className="hop-thoai">
+        <Layout height="fill" padding={0}
+          header={<DialogHeader title={title} onOpenChange={setOpen} />}
+          content={<LayoutContent padding={0}><SheetCtx.Provider value={{ title, close }}><div key={n} className="hop-thoai-than">{children(close)}</div></SheetCtx.Provider></LayoutContent>} />
+      </Dialog>) : null}
     </>
   );
 }
@@ -79,7 +107,7 @@ export function ThemeIconButton({ toDark, toLight }: { toDark: string; toLight: 
   const { setMode } = useThemeMode();
   const dark = useEffectiveDark();
   const label = dark ? toLight : toDark;
-  return <IconButton label={label} tooltip={label} variant="ghost" size="lg" icon={dark ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />} onClick={() => setMode(dark ? "light" : "dark")} />;
+  return <IconButton label={label} tooltip={label} variant="ghost" icon={dark ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />} onClick={(e) => spreadTheme(e.currentTarget as HTMLElement, () => setMode(dark ? "light" : "dark"))} />;
 }
 
 

@@ -92,8 +92,8 @@ export const daclocTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-    "--font-family-heading": "system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "--font-family-body": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+    "--font-family-heading": "\"Plus Jakarta Sans\", system-ui, sans-serif",
     "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -114,30 +114,30 @@ export const daclocTheme = {
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
-    "--color-background-surface": "light-dark(#ffffff, #1e2632)",
-    "--color-background-body": "light-dark(#f1f5f9, #0b1120)",
-    "--color-background-card": "light-dark(#ffffff, #151c26)",
-    "--color-background-popover": "light-dark(#ffffff, #151c26)",
-    "--color-background-muted": "light-dark(#e8f2ff, #151c26)",
+    "--color-background-surface": "light-dark(#FFFFFF, #151A2C)",
+    "--color-background-body": "light-dark(#F8F9FC, #0D1020)",
+    "--color-background-card": "light-dark(#FFFFFF, #151A2C)",
+    "--color-background-popover": "light-dark(#FFFFFF, #151A2C)",
+    "--color-background-muted": "light-dark(#F8F9FC, #0D1020)",
     "--color-accent": "light-dark(#108040, #108040)",
-    "--color-accent-muted": "light-dark(#b2e3bd, #005626)",
+    "--color-accent-muted": "light-dark(#E7F4EC, #15301F)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000d, #ffffff0d)",
     "--color-overlay-pressed": "light-dark(#0000001a, #ffffff1a)",
-    "--color-text-primary": "light-dark(#000000, #ffffff)",
-    "--color-text-secondary": "light-dark(#3a485b, #8f9eb3)",
+    "--color-text-primary": "light-dark(#18203A, #E7EAF4)",
+    "--color-text-secondary": "light-dark(#58617A, #9AA2BD)",
     "--color-text-disabled": "light-dark(#7f8fa7, #455265)",
-    "--color-text-accent": "light-dark(#00642d, #a4d5af)",
+    "--color-text-accent": "light-dark(#0C6C35, #8FE0B0)",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
     "--color-on-accent": "light-dark(#ffffff, #ffffff)",
-    "--color-on-success": "light-dark(#ffffff, #0c1119)",
+    "--color-on-success": "light-dark(#ffffff, #ffffff)",
     "--color-on-error": "light-dark(#ffffff, #ffffff)",
     "--color-on-warning": "light-dark(#ffffff, #ffffff)",
-    "--color-info": "light-dark(#2563eb, #7eaaff)",
+    "--color-info": "light-dark(#2563eb, #2563eb)",
     "--color-info-muted": "light-dark(#bfd5ff, #94b9ff3d)",
-    "--color-on-info": "light-dark(#ffffff, #0c1119)",
+    "--color-on-info": "light-dark(#ffffff, #ffffff)",
     "--color-text-info": "light-dark(#1047c1, #a9c7ff)",
     "--color-text-success": "light-dark(#0c6962, #98d4cd)",
     "--color-text-warning": "light-dark(#963d04, #ffb289)",
@@ -146,18 +146,18 @@ export const daclocTheme = {
     "--color-on-success-muted": "light-dark(#014541, #98d4cd)",
     "--color-on-warning-muted": "light-dark(#672100, #ffb289)",
     "--color-on-error-muted": "light-dark(#760004, #ffafa4)",
-    "--color-icon-accent": "light-dark(#00642d, #a4d5af)",
-    "--color-icon-primary": "light-dark(#000000, #ffffff)",
-    "--color-icon-secondary": "light-dark(#58687e, #8f9eb3)",
+    "--color-icon-accent": "light-dark(#0C6C35, #8FE0B0)",
+    "--color-icon-primary": "light-dark(#18203A, #E7EAF4)",
+    "--color-icon-secondary": "light-dark(#58617A, #9AA2BD)",
     "--color-icon-disabled": "light-dark(#7f8fa7, #455265)",
-    "--color-success": "light-dark(#0f766e, #65bdb4)",
+    "--color-success": "light-dark(#0f766e, #0f766e)",
     "--color-warning": "light-dark(#b45309, #b45309)",
     "--color-error": "light-dark(#dc2626, #dc2626)",
     "--color-success-muted": "light-dark(#a8e2da, #7fc9c03d)",
     "--color-error-muted": "light-dark(#ffc4bc, #ff988c3d)",
     "--color-warning-muted": "light-dark(#ffc6a8, #f9a06f3d)",
-    "--color-border": "light-dark(#00000014, #ffffff1a)",
-    "--color-border-emphasized": "light-dark(#c8d6e9, #455265)",
+    "--color-border": "light-dark(#E3E6EF, #252B42)",
+    "--color-border-emphasized": "light-dark(#E3E6EF, #252B42)",
     "--color-skeleton": "light-dark(#e8f2ff, #455265)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(#000000, #ffffff)",
@@ -202,10 +202,10 @@ export const daclocTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "5px",
-    "--radius-element": "8px",
-    "--radius-container": "10px",
-    "--radius-page": "22px",
+    "--radius-inner": "7px",
+    "--radius-element": "12px",
+    "--radius-container": "14px",
+    "--radius-page": "34px",
     "--radius-full": "9999px",
     "--shadow-low": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%))",
     "--shadow-med": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)), 0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%))",
@@ -217,13 +217,13 @@ export const daclocTheme = {
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--focus-outline-color": "light-dark(#108040, #108040)",
     "--color-icon-success": "light-dark(#0c6962, #98d4cd)",
-    "--color-border-success": "light-dark(#8ed7ce, #4bb1a7)",
+    "--color-border-success": "light-dark(#8ed7ce, #4bb0a6)",
     "--color-icon-warning": "light-dark(#963d04, #ffb289)",
     "--color-border-warning": "light-dark(#ffb289, #e08049)",
     "--color-icon-error": "light-dark(#b6000f, #ffafa4)",
     "--color-border-error": "light-dark(#ffafa4, #f86d60)",
     "--color-icon-info": "light-dark(#1047c1, #a9c7ff)",
-    "--color-border-info": "light-dark(#a9c7ff, #699bfe)"
+    "--color-border-info": "light-dark(#a9c7ff, #699cff)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -330,22 +330,22 @@ export const daclocTheme = {
     },
     "item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#3a485b, #bbc8d9)"
+        "--color-text-secondary": "light-dark(#58617A, #9AA2BD)"
       }
     },
     "tree-list-item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#3a485b, #bbc8d9)"
+        "--color-text-secondary": "light-dark(#58617A, #9AA2BD)"
       }
     },
     "file-input": {
       "mode:dropzone": {
-        "--color-text-secondary": "light-dark(#3a485b, #bbc8d9)"
+        "--color-text-secondary": "light-dark(#58617A, #9AA2BD)"
       }
     },
     "citation": {
       "variant:number": {
-        "--color-text-secondary": "light-dark(#3a485b, #bbc8d9)"
+        "--color-text-secondary": "light-dark(#58617A, #9AA2BD)"
       }
     },
     "button": {
@@ -356,24 +356,40 @@ export const daclocTheme = {
     },
     "badge": {
       "variant:neutral": {
-        "backgroundColor": "var(--color-background-gray)",
-        "color": "var(--color-text-gray)"
+        "backgroundColor": "light-dark(#F1F3F5, #22272E)",
+        "color": "light-dark(#4A5260, #C2C9D3)",
+        "border": "1px solid color-mix(in srgb, #8A93A0 30%, transparent)",
+        "borderRadius": "9999px",
+        "fontWeight": "600",
+        "--nhan-cham": "#8A93A0"
       },
       "variant:red": {
-        "backgroundColor": "var(--color-background-red)",
-        "color": "var(--color-text-red)"
+        "backgroundColor": "light-dark(#FDEDED, #3A1A1C)",
+        "color": "light-dark(#A8222A, #FF9C9C)",
+        "border": "1px solid color-mix(in srgb, light-dark(#DC3B3B, #F06060) 30%, transparent)",
+        "borderRadius": "9999px",
+        "fontWeight": "600",
+        "--nhan-cham": "light-dark(#DC3B3B, #F06060)"
       },
       "variant:orange": {
         "backgroundColor": "var(--color-background-orange)",
         "color": "var(--color-text-orange)"
       },
       "variant:yellow": {
-        "backgroundColor": "var(--color-background-yellow)",
-        "color": "var(--color-text-yellow)"
+        "backgroundColor": "light-dark(#FFF5DC, #33280C)",
+        "color": "light-dark(#8A5300, #F5C866)",
+        "border": "1px solid color-mix(in srgb, light-dark(#D99A06, #E0A81E) 30%, transparent)",
+        "borderRadius": "9999px",
+        "fontWeight": "600",
+        "--nhan-cham": "light-dark(#D99A06, #E0A81E)"
       },
       "variant:green": {
-        "backgroundColor": "var(--color-background-green)",
-        "color": "var(--color-text-green)"
+        "backgroundColor": "light-dark(#E9F7EF, #16301F)",
+        "color": "light-dark(#157240, #7FDCA4)",
+        "border": "1px solid color-mix(in srgb, light-dark(#1F9D55, #3FBF73) 30%, transparent)",
+        "borderRadius": "9999px",
+        "fontWeight": "600",
+        "--nhan-cham": "light-dark(#1F9D55, #3FBF73)"
       },
       "variant:teal": {
         "backgroundColor": "var(--color-background-teal)",
@@ -384,12 +400,20 @@ export const daclocTheme = {
         "color": "var(--color-text-cyan)"
       },
       "variant:blue": {
-        "backgroundColor": "var(--color-background-blue)",
-        "color": "var(--color-text-blue)"
+        "backgroundColor": "light-dark(#EAF2FD, #16263D)",
+        "color": "light-dark(#1A55A6, #9CC3FA)",
+        "border": "1px solid color-mix(in srgb, light-dark(#2F7BE0, #5B9DF5) 30%, transparent)",
+        "borderRadius": "9999px",
+        "fontWeight": "600",
+        "--nhan-cham": "light-dark(#2F7BE0, #5B9DF5)"
       },
       "variant:purple": {
-        "backgroundColor": "var(--color-background-purple)",
-        "color": "var(--color-text-purple)"
+        "backgroundColor": "light-dark(#DCDFE4, #31373F)",
+        "color": "light-dark(#2B313B, #E6EAEF)",
+        "border": "1px solid color-mix(in srgb, light-dark(#5B6472, #9AA3B0) 30%, transparent)",
+        "borderRadius": "9999px",
+        "fontWeight": "600",
+        "--nhan-cham": "light-dark(#5B6472, #9AA3B0)"
       },
       "variant:pink": {
         "backgroundColor": "var(--color-background-pink)",
@@ -407,7 +431,7 @@ export const daclocTheme = {
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#3a485b, #bbc8d9)"
+        "--color-text-secondary": "light-dark(#58617A, #9AA2BD)"
       },
       "size:sm": {
         "height": "calc(var(--size-element-sm) - 8px)"
@@ -466,6 +490,28 @@ export const daclocTheme = {
     "bottom-sheet": {
       "base": {
         "borderRadius": "14px"
+      }
+    },
+    "side-nav": {
+      "base": {
+        "background": "light-dark(#FFFFFF, #111628)"
+      }
+    },
+    "app-shell-sidenav": {
+      "base": {
+        "background": "light-dark(#FFFFFF, #111628)"
+      }
+    },
+    "side-nav-item": {
+      "base": {
+        "color": "light-dark(#3B4460, #C3C9DC)"
+      },
+      "selected": {
+        "color": "light-dark(#0C6C35, #8FE0B0)",
+        "backgroundColor": "light-dark(#E7F4EC, #15301F)"
+      },
+      "selected:selected": {
+        "color": "light-dark(#0C6C35, #8FE0B0)"
       }
     },
     "selectable-card": {
@@ -529,12 +575,12 @@ export const daclocTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "system-ui",
-        "fallbacks": "-apple-system, \"Segoe UI\", Roboto, sans-serif"
+        "family": "Plus Jakarta Sans",
+        "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "system-ui",
-        "fallbacks": "-apple-system, \"Segoe UI\", Roboto, sans-serif",
+        "family": "Plus Jakarta Sans",
+        "fallbacks": "system-ui, sans-serif",
         "weights": {
           "3": "bold",
           "4": "bold"

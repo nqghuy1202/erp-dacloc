@@ -6,7 +6,7 @@ test("đăng nhập sai báo lỗi, không vào được", async ({ page }) => {
   await page.locator("#empCode").fill("GD01");
   await page.locator("#password").fill("sai-mat-khau");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "không đúng" })).toBeVisible();
+  await expect(page.getByText("Mã nhân viên hoặc mật khẩu không đúng").filter({ visible: true }).first()).toBeVisible();
 });
 
 test("chưa đăng nhập → về trang đăng nhập", async ({ page }) => {
@@ -69,17 +69,18 @@ test.describe("thanh header văn phòng", () => {
     await expect(account).toHaveAttribute("aria-expanded", "false");
   });
 
-  // Ẩn/hiện thanh bên trên desktop: xem e2e/ui-astryx.spec.ts (thu gọn thành rail, nhớ lựa chọn).
+  // Ẩn/hiện thanh bên trên desktop: xem e2e/ui-astryx.spec.ts (ẩn/mở, nhớ lựa chọn).
 
-  test("mobile: nút menu mở ngăn điều hướng, Esc đóng", async ({ page }) => {
+  test("mobile: thanh tab dưới đáy, trang Thêm có mọi mục và đăng xuất", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await login(page, "GD01");
-    await page.getByRole("button", { name: "Mở điều hướng" }).click();
-    const drawer = page.getByRole("dialog");
-    await expect(drawer).toBeVisible();
-    await expect(drawer.getByRole("link", { name: "Tổng quan" })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(drawer).toBeHidden();
+    const tabs = page.getByRole("navigation", { name: "Thanh tab" });
+    await tabs.getByRole("link", { name: "Sản xuất" }).click();
+    await expect(tabs.getByRole("link", { name: "Sản xuất" })).toHaveAttribute("aria-current", "page");
+    await tabs.getByRole("link", { name: /Thêm/ }).click();
+    await expect(page.getByRole("link", { name: "Yêu cầu cấp" })).toBeVisible();
+    await page.getByRole("button", { name: "Đăng xuất" }).click();
+    await expect(page).toHaveURL(/dang-nhap/);
   });
 
   test("đăng xuất từ menu tài khoản về trang đăng nhập", async ({ page }) => {

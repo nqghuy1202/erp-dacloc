@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./layers.css"; // đầu tiên: khai thứ tự cascade layer
 import "./globals.css";
 import { Toaster } from "@/components/ui/client";
 import { getLocale, getThemeMode } from "@/lib/session";
 import { Providers } from "@/components/providers";
+
+// Phông của theme `dacloc`; Next tải lúc build và phục vụ từ chính máy chủ của app. Hiện trường dùng phông hệ thống (field.css).
+const jakarta = Plus_Jakarta_Sans({ subsets: ["vietnamese", "latin"], display: "swap", preload: false, variable: "--font-jakarta" });
 
 export const metadata: Metadata = {
   title: { default: "Đắc Lộc ERP", template: "%s · Đắc Lộc ERP" },
@@ -18,7 +22,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [locale, mode] = await Promise.all([getLocale(), getThemeMode()]);
   return (
-    <html lang={locale} data-theme={mode === "system" ? undefined : mode} suppressHydrationWarning>
+    <html lang={locale} className={jakarta.variable} data-theme={mode === "system" ? undefined : mode} suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
         <Providers initialMode={mode} locale={locale}>
           {children}

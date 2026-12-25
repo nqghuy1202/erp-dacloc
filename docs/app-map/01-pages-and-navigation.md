@@ -17,7 +17,9 @@ ttl_days: 90
 | /san-xuat/su-co | S7 Sự cố | farm_lead, director |
 | /xet-nghiem, /xet-nghiem/[id] | S8 Hàng đợi mẫu, S9 Phiếu kết quả | lab, farm_lead, director |
 | /kho | S10 Tồn kho | storekeeper, farm_lead, director |
-| /kho/nhap | S11 Phiếu nhập | storekeeper, director |
+| /kho/nhap | S11 Phiếu nhập (danh sách) | storekeeper, director |
+| /kho/nhap/moi | S11 Lập phiếu nhập | storekeeper |
+| /them | Trang "Thêm" của thanh tab điện thoại | mọi vai trò văn phòng |
 | /kho/yeu-cau | S12 Yêu cầu cấp | storekeeper, farm_lead, director |
 | /kho/kiem-ke, /kho/kiem-ke/[id] | S13 Kiểm kê | storekeeper, farm_lead, director |
 | /truy-xuat, /truy-xuat/[token], /truy-xuat/[token]/tem | S14 Truy xuất + tem QR | mọi vai trò đã đăng nhập |
@@ -32,7 +34,7 @@ ttl_days: 90
 | /hien-truong/quet | M5 Quét (6 trạng thái: chờ, đang mở camera, đang quét, bị từ chối quyền, máy chưa hỗ trợ — không khung ngắm, nút Mở là nút chính —, mã lạ) | worker, farm_lead |
 | /hien-truong/toi | Tôi (tên, vai trò, mã nhân viên; Trại của tôi cho trưởng trại; ngôn ngữ; giao diện Theo máy/Sáng/Tối; đăng xuất) | worker, farm_lead |
 
-Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (thu gọn thành rail ở chân, nhớ lựa chọn; mobile vào ngăn menu "Mở điều hướng" của `AppShell`); bottom tabs hiện trường 5 mục (thanh tab nổi dạng kính `FieldTabs`; ô đang chọn tính bởi `activeTab` ở `src/lib/field/tabs.ts`: Hôm nay chỉ khi đường dẫn đúng bằng `/hien-truong`, bốn tab còn lại theo tiền tố; số chưa đọc chỉ ở ô Cảnh báo khi > 0). Khung hiện trường (`hien-truong/layout.tsx`) nạp `field.css` (ADR 0006), không thêm/bớt route; `hien-truong/error.tsx` là màn lỗi hiện trường riêng (nút Thử lại cao 48, nói ngoại tuyến + số dòng chờ khi mất mạng); dải `OfflineBanner` gắn vào từng màn ở các ticket sau. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
+Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (ADR 0007: nút ☰ ẩn/mở và nhớ lựa chọn; máy tính bảng dọc là dải biểu tượng + ngăn menu; điện thoại là thanh tab nổi + trang `/them`); bottom tabs hiện trường 5 mục (thanh tab nổi dạng kính `FieldTabs`; ô đang chọn tính bởi `activeTab` ở `src/lib/field/tabs.ts`: Hôm nay chỉ khi đường dẫn đúng bằng `/hien-truong`, bốn tab còn lại theo tiền tố; số chưa đọc chỉ ở ô Cảnh báo khi > 0). Khung hiện trường (`hien-truong/layout.tsx`) nạp `field.css` (ADR 0006), không thêm/bớt route; `hien-truong/error.tsx` là màn lỗi hiện trường riêng (nút Thử lại cao 48, nói ngoại tuyến + số dòng chờ khi mất mạng); dải `OfflineBanner` gắn vào từng màn ở các ticket sau. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
 
 <!-- re-verified: 2026-12-10 23:50 - /dang-nhap nhận cờ `?phien=het-han` (đúng giá trị cố định) → banner "Phiên đã hết hạn" ở cả hai bản, kèm số dòng chờ đọc phía trình duyệt; không thêm route -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; route, vai trò, mục tab không đổi -->

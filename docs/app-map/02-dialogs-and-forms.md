@@ -7,7 +7,7 @@ ttl_days: 90
 
 Menu tài khoản (header, `shell/account-menu.tsx`): popover không modal, chứa form đổi ngôn ngữ (`setLocale`) và đăng xuất (`logout`); đóng bằng Esc, bấm ngoài, rời focus. Ngăn menu mobile do Astryx `AppShell` dựng (dialog modal, bẫy focus, Esc đóng, trả focus về nút).
 
-Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, bấm ra ngoài không đóng — giữ dữ liệu đang nhập) + `ActionForm` (`ui/form.tsx`; lỗi hiện tại chỗ, toast khi xong). Ô nhập `Field/Input/Select/Textarea` từ `ui/fields.tsx` (Astryx). Nút gửi: `Submit` (Astryx, văn phòng) / `FieldSubmit` (nhẹ, hiện trường + đăng nhập). Hành động không đảo được: `ConfirmSubmit` → AlertDialog nêu hậu quả (chốt/huỷ phiếu xét nghiệm, huỷ lô, huỷ mẻ, thu hoạch, chốt phiếu nhập, từ chối yêu cầu); huỷ phiếu xét nghiệm nay mở trong Sheet có ô lý do. 
+Cơ chế: `Sheet` (hộp thoại Astryx `Dialog` 640px giữa màn, toàn màn trên điện thoại, ADR 0007; ô bỏ trống hoặc sai thì báo dưới từng ô; bấm ra ngoài không đóng — giữ dữ liệu đang nhập) + `ActionForm` (`ui/form.tsx`; lỗi hiện tại chỗ, toast khi xong). Ô nhập `Field/Input/Select/Textarea` từ `ui/fields.tsx` (Astryx). Nút gửi: `Submit` (Astryx, văn phòng) / `FieldSubmit` (nhẹ, hiện trường + đăng nhập). Hành động không đảo được: `ConfirmSubmit` → AlertDialog nêu hậu quả (chốt/huỷ phiếu xét nghiệm, huỷ lô, huỷ mẻ, thu hoạch, chốt phiếu nhập, từ chối yêu cầu); huỷ phiếu xét nghiệm nay mở trong Sheet có ô lý do. 
 
 | Form | Ở màn | Service | AC |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Cơ chế: `Sheet` (Astryx `Drawer` bên phải 520px, toàn màn trên mobile, 
 | Thêm việc · Yêu cầu XN · Chuyển giai đoạn · Thu hoạch | S3 | addManualTask · requestLotTest · advanceStage · harvestLot | AC-12, 13, 24 |
 | Xử lý sự cố | S7 | resolveIncident | — |
 | Nhập kết quả + Chốt phiếu · Huỷ phiếu | S9 | finalizeTest · voidTest | AC-3, AC-11 |
-| Phiếu nhập | S11 | createReceipt | AC-15 |
+| Lập phiếu nhập (trang riêng `/kho/nhap/moi`, lưới nhiều dòng) | S11 | createReceipt | AC-15 |
 | Gửi yêu cầu · Cấp phát · Từ chối · Huỷ | S12 | createRequest · issueRequest · rejectRequest · cancelRequest | AC-16 |
 | Bắt đầu kiểm kê · Gửi duyệt · Duyệt | S13 | startCount · submitCount · approveCount | AC-18 |
 | Kế hoạch: Lưu nháp · Gửi duyệt · Duyệt/Trả lại | S17 | savePlan · submitPlan · reviewPlan | AC-21 |

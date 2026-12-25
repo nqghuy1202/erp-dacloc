@@ -4,6 +4,7 @@ import { alerts, broodstocks, farms, labTests, lots, notifications, users } from
 import { toString as qrToString } from "qrcode";
 import type { Actor } from "./types";
 import { seesAllFarms } from "./types";
+import { textMatch } from "./text-match";
 
 const subjectFarm = sql<number | null>`coalesce(${lots.farmId}, ${broodstocks.farmId})`;
 
@@ -24,15 +25,24 @@ function baseTestQuery(db: DB) {
     .leftJoin(farms, eq(farms.id, subjectFarm));
 }
 
-/** S8: "pending" sắp theo hạn (quá hạn đứng đầu); "done" = phiếu đã chốt/huỷ gần nhất */
-export async function labQueue(db: DB, actor: Actor, tab: "pending" | "done", page = 1, size = 50) {
-  const q = baseTestQuery(db);
-  const offset = (Math.max(1, page) - 1) * size;
-  if (tab === "pending") {
-    return q.where(and(eq(labTests.status, "pending"), farmScope(actor))).orderBy(labTests.dueAt).limit(size + 1).offset(offset);
-  }
-  return q.where(and(inArray(labTests.status, ["final", "void"]), farmScope(actor)))
-    .orderBy(desc(sql`coalesce(${labTests.finalizedAt}, ${labTests.sampledAt})`)).limit(size + 1).offset(offset);
+export const LAB_PAGE = 20;
+
+/** S8: "pending" sắp theo hạn (quá hạn đứng đầu); "done" = phiếu đã chốt/huỷ gần nhất. `q` tìm không dấu trên mọi trang. */
+export async function labQueue(db: DB, actor: Actor, f: { tab: "pending" | "done"; page: number; q?: string }) {
+  const where = and(
+    f.tab === "pending" ? eq(labTests.status, "pending") : inArray(labTests.status, ["final", "void"]),
+    farmScope(actor),
+    f.q ? textMatch(f.q, [labTests.code, labTests.lab, lots.code, broodstocks.code, farms.name]) : undefined,
+  );
+  const order = f.tab === "pending" ? labTests.dueAt : desc(sql`coalesce(${labTests.finalizedAt}, ${labTests.sampledAt})`);
+  const [rows, [{ n }]] = await Promise.all([
+    baseTestQuery(db).where(where).orderBy(order, desc(labTests.id)).limit(LAB_PAGE).offset((f.page - 1) * LAB_PAGE),
+    db.select({ n: sql<number>`count(*)::int` }).from(labTests)
+      .leftJoin(lots, and(eq(labTests.subjectType, "lot"), eq(lots.id, labTests.subjectId)))
+      .leftJoin(broodstocks, and(eq(labTests.subjectType, "broodstock"), eq(broodstocks.id, labTests.subjectId)))
+      .leftJoin(farms, eq(farms.id, subjectFarm)).where(where),
+  ]);
+  return { rows, total: n };
 }
 
 /** S9: một phiếu trong phạm vi trại của actor, null nếu không có / ngoài quyền */

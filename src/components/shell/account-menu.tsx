@@ -31,13 +31,10 @@ export function AccountMenu({ name, roleLabel, empCode, locale, labels, setLocal
   return (
     <div ref={wrap} className="relative" onBlur={(e) => { if (open && !wrap.current?.contains(e.relatedTarget as Node | null)) setOpen(false); }}>
       <button ref={btn} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={panelId} aria-label={labels.account} title={labels.account}
-        className="flex h-11 items-center gap-2 rounded-ctl px-1.5 hover:bg-surface-2">
-        <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-[13px] font-semibold text-accent-fg">{initials(name)}</span>
-        <span className="hidden min-w-0 max-w-[160px] text-left leading-tight md:block">
-          <span className="block truncate text-[13px] font-medium">{name}</span>
-          <span className="block truncate text-xs text-fg-2">{roleLabel}</span>
-        </span>
-        <ChevronDown size={16} aria-hidden className={cn("hidden text-fg-2 md:block", open && "rotate-180")} />
+        className="flex h-10 items-center gap-2 rounded-ctl px-2 hover:bg-[var(--color-overlay-hover)]">
+        <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent-soft text-[10px] font-bold text-accent-ink">{initials(name)}</span>
+        <span className="hidden max-w-[280px] truncate text-[14px] font-medium md:block">{name} · {roleLabel}</span>
+        <ChevronDown size={16} aria-hidden className={cn("text-fg-2", open && "rotate-180")} />
       </button>
       {open ? (
         <div id={panelId} className="absolute right-0 top-full z-40 mt-2 w-72 max-w-[calc(100vw-24px)] rounded-card border border-line bg-surface p-2 shadow-lg">

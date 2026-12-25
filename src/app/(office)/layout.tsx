@@ -14,7 +14,7 @@ export default async function OfficeLayout({ children }: { children: React.React
   const actor = await requireActor();
   const { t, locale } = await getT();
   const items = NAV.filter((n) => allowed(n, actor.role)).map((n) => ({
-    href: n.href, label: t(n.key), icon: n.icon,
+    href: n.href, label: t(n.key), icon: n.icon, section: n.section,
     children: n.children?.filter((c) => allowed(c, actor.role)).map((c) => ({ href: c.href, label: t(c.key) })),
   }));
   const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(notifications).where(and(eq(notifications.userId, actor.id), isNull(notifications.readAt)));
@@ -27,8 +27,8 @@ export default async function OfficeLayout({ children }: { children: React.React
     </>
   );
   return (
-    <Shell items={items} traceLabel={t("nav.trace")} right={right}
-      labels={{ nav: t("top.mainNav"), top: t("top.topNav") }}>
+    <Shell items={items} role={ROLE_LABEL[actor.role]} unread={n} right={right}
+      labels={{ nav: t("top.mainNav"), top: t("top.topNav"), work: t("nav.secWork"), setup: t("nav.secSetup"), openMenu: t("top.openMenu"), hideMenu: t("top.hideMenu"), here: t("top.here"), tabs: t("top.tabs"), more: t("top.more"), pages: t("top.pages") }}>
       {children}
     </Shell>
   );

@@ -50,6 +50,12 @@
           "stop": 45,
           "color": "#0f766e",
           "policy": "exact"
+        },
+        {
+          "mode": "dark",
+          "stop": 45,
+          "color": "#0f766e",
+          "policy": "exact"
         }
       ]
     },
@@ -98,6 +104,12 @@
       "anchors": [
         {
           "mode": "light",
+          "stop": 45,
+          "color": "#2563eb",
+          "policy": "exact"
+        },
+        {
+          "mode": "dark",
           "stop": 45,
           "color": "#2563eb",
           "policy": "exact"

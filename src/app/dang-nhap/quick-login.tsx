@@ -29,7 +29,7 @@ export function QuickLogin({ accounts, labels }: { accounts: QuickAccount[]; lab
   };
   return (
     <>
-      <Button variant="secondary" size="lg" width="100%" className="min-h-12" icon={<Zap size={18} aria-hidden />} label={labels.open} onClick={() => setOpen(true)} />
+      <Button variant="secondary" width="100%" icon={<Zap size={18} aria-hidden />} label={labels.open} onClick={() => setOpen(true)} />
       <Dialog isOpen={open} onOpenChange={(o) => { if (!pending) setOpen(o); }} width={480} maxHeight="85dvh" purpose="info">
         <Layout
           header={<DialogHeader title={labels.title} subtitle={labels.hint} onOpenChange={(o) => { if (!pending) setOpen(o); }} />}

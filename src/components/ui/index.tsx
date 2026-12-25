@@ -1,9 +1,10 @@
-import type { ComponentProps, ReactNode } from "react";
+import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { Button as AxButton } from "@astryxdesign/core/Button";
 import { Badge as AxBadge } from "@astryxdesign/core/Badge";
 import { Card as AxCard } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
+import { ChevronLeft } from "lucide-react";
 import { cn } from "./cn";
 
 // Lớp mỏng trên Astryx (design-spec 12 §3, v5): giữ API cũ để các màn không phải đổi, hình do theme `dacloc` quyết.
@@ -51,33 +52,40 @@ export function Card({ className, children, id }: { className?: string; children
 
 export function CardHeader({ title, right, className }: { title: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-center gap-2 px-4 pt-4 md:px-6", className)}>
-      <Heading level={2} className="!text-[15px]">{title}</Heading>
+    <div className={cn("dau-the flex flex-wrap items-center gap-2 px-4 pt-4", className)}>
+      <Heading level={2} className="!text-[17px]">{title}</Heading>
       {right ? <div className="ml-auto flex items-center gap-2 text-[13px] text-fg-2">{right}</div> : null}
     </div>
   );
 }
 
-export const CardBody = ({ className, ...p }: ComponentProps<"div">) => <div {...p} className={cn("p-4 md:px-6 md:pb-6", className)} />;
+export const CardBody = ({ className, ...p }: ComponentProps<"div">) => <div {...p} className={cn("than-the p-4", className)} />;
 
-export type Tone = "ok" | "warn" | "bad" | "acc" | "neu";
-const AX_TONE = { ok: "success", warn: "warning", bad: "error", acc: "green", neu: "neutral" } as const;
+/** ok xanh lá · warn vàng · bad đỏ · acc xanh dương (đang chạy) · neu xám nhạt · off xám đậm (đã huỷ). */
+export type Tone = "ok" | "warn" | "bad" | "acc" | "neu" | "off";
+const AX_TONE = { ok: "green", warn: "yellow", bad: "red", acc: "blue", neu: "neutral", off: "purple" } as const;
+/** Nhãn trạng thái dạng viên: chấm tròn (hoặc icon) + chữ; hình do theme `dacloc` quyết (component `badge`). */
 export function Badge({ tone = "neu", children, className, icon }: { tone?: Tone; children: ReactNode; className?: string; icon?: ReactNode }) {
-  return <AxBadge variant={AX_TONE[tone]} label={children} icon={icon} className={className} />;
+  return <AxBadge variant={AX_TONE[tone]} label={icon ? children : <><span aria-hidden className="nhan-cham" />{children}</>} icon={icon} className={className} />;
 }
 
-export function PageHeader({ title, meta, actions, crumb }: { title: ReactNode; meta?: ReactNode; actions?: ReactNode; crumb?: ReactNode }) {
+/**
+ * Đầu trang (ADR 0007): dải trắng dính trên cùng — tên trang, dòng phụ, nút bên phải; `children` là dải thẻ chuyển nằm dưới tiêu đề.
+ * `crumb` là liên kết về trang cha: chỉ hiện trên điện thoại, vì màn rộng đã có đường dẫn ở thanh trên.
+ */
+export function PageHeader({ title, meta, actions, crumb, children }: { title: ReactNode; meta?: ReactNode; actions?: ReactNode; crumb?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-6">
-      {crumb ? <div className="mb-2 text-[13px] text-fg-2">{crumb}</div> : null}
-      <div className="flex flex-wrap items-center gap-3">
+    <header className="dau-trang">
+      {isValidElement(crumb) ? <div className="dau-trang-ve sm:hidden"><ChevronLeft size={20} aria-hidden />{crumb}</div> : null}
+      <div className="dau-trang-hang">
         <div className="min-w-0">
           <Heading level={1}>{title}</Heading>
-          {meta ? <div className="mt-1 text-[13px] text-fg-2">{meta}</div> : null}
+          {meta ? <div className="dau-trang-phu">{meta}</div> : null}
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>
+        {actions ? <div className="dau-trang-nut">{actions}</div> : null}
       </div>
-    </div>
+      {children}
+    </header>
   );
 }
 
@@ -88,7 +96,7 @@ export function Empty({ title, action, icon }: { title: string; action?: ReactNo
 
 export function Stat({ label, value, sub, tone }: { label: ReactNode; value: ReactNode; sub?: ReactNode; tone?: "bad" | "ok" }) {
   return (
-    <Card className="px-4 py-4 md:px-6">
+    <Card className="p-4">
       <div className="text-[13px] text-fg-2">{label}</div>
       <div className={cn("num mt-1 text-2xl font-semibold", tone === "bad" && "text-bad", tone === "ok" && "text-ok")}>{value}</div>
       {sub ? <div className="mt-1 text-xs text-fg-2">{sub}</div> : null}
@@ -96,15 +104,13 @@ export function Stat({ label, value, sub, tone }: { label: ReactNode; value: Rea
   );
 }
 
-/** Bảng tĩnh (server). Hàng 48px theo Ngoại lệ đã duyệt. Cần ô tìm → dùng `SearchTable` (ui/search-rows.tsx). */
+/** Bảng tĩnh (server) kiểu lưới. Cần ô tìm, sắp xếp, phân trang → dùng `SearchTable` (ui/search-rows.tsx). */
 export function Table({ head, children, className }: { head: ReactNode[]; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("overflow-x-auto", className)}>
-      <table className="w-full border-collapse text-[13px]">
-        <thead>
-          <tr>{head.map((h, i) => <th key={i} className="h-10 whitespace-nowrap border-b border-line px-3 text-left font-semibold text-fg-2">{h}</th>)}</tr>
-        </thead>
-        <tbody className="num [&_td]:h-12 [&_td]:border-b [&_td]:border-line [&_td]:px-3 [&_td]:whitespace-nowrap [&_tr:last-child_td]:border-b-0 [&_tr:hover]:bg-surface-2">{children}</tbody>
+    <div className={cn("bang-cuon", className)}>
+      <table className="bang">
+        <thead><tr>{head.map((h, i) => <th scope="col" key={i}>{h}</th>)}</tr></thead>
+        <tbody>{children}</tbody>
       </table>
     </div>
   );

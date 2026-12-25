@@ -8,6 +8,7 @@ import { ActionForm, Sheet, Submit, type ActionState } from "@/components/ui/cli
 import { Button, Empty } from "@/components/ui";
 import { Field, Input, Select, Textarea } from "@/components/ui/fields";
 import { cn } from "@/components/ui/cn";
+import { gridKeys } from "@/components/ui/grid-keys";
 import { fmtNum, type Locale } from "@/lib/i18n";
 
 type Act = (prev: ActionState, f: FormData) => Promise<ActionState>;
@@ -68,7 +69,7 @@ export function PlanEditor({ action, farmId, month, tanks, initial, prev, prevMo
       <input type="hidden" name="month" value={month} />
       <input type="hidden" name="lines" value={JSON.stringify(payload)} />
 
-      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-4 border-b border-line bg-surface px-4 py-3 md:-mx-6 md:px-6">
+      <div className="flex flex-wrap items-center gap-4">
         <div>
           <div className="text-[13px] text-fg-2">Tổng thu dự kiến · {payload.length} lô</div>
           <div className="num text-[22px] font-semibold">{fmtNum(locale, total)} PL</div>
@@ -84,33 +85,30 @@ export function PlanEditor({ action, farmId, month, tanks, initial, prev, prevMo
         <Empty title={`Chưa có kế hoạch tháng ${mm}`} action={<div className="flex flex-wrap justify-center gap-2">{copyBtn}<Button onClick={add}><Plus size={16} />Thêm lô</Button></div>} />
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[13px]">
-              <thead>
-                <tr className="[&_th]:h-10 [&_th]:border-b [&_th]:border-line [&_th]:px-2 [&_th]:text-left [&_th]:font-medium [&_th]:text-fg-2">
-                  <th>Bể</th><th>Ngày thả</th><th>Số thả</th><th>Ngày thu</th><th>Số thu dự kiến</th><th><span className="sr-only">Xoá</span></th>
-                </tr>
-              </thead>
-              <tbody className="num [&_td]:border-b [&_td]:border-line [&_td]:px-2 [&_td]:py-2">
+          <div className="bang-cuon -mx-4 border-t border-line">
+            <table className="bang luoi" {...gridKeys}>
+              <thead><tr><th scope="col" className="stt">STT</th><th scope="col">Bể</th><th scope="col">Ngày thả</th><th scope="col">Số thả</th><th scope="col">Ngày thu</th><th scope="col">Số thu dự kiến</th><th scope="col">Xoá</th></tr></thead>
+              <tbody>
                 {lines.map((l, i) => {
                   const badDate = l.stockDate && l.harvestDate && l.harvestDate < l.stockDate;
                   return (
                     <tr key={l.key}>
-                      <td className="min-w-32">
+                      <td className="stt">{i + 1}</td>
+                      <td className="o-chinh min-w-32" data-nhan="Bể">
                         <Select aria-label={`Bể dòng ${i + 1}`} required value={l.tankId} onChange={(e) => set(l.key, { tankId: e.target.value })}>
                           <option value="">Chọn bể</option>
                           {tanks.map((t) => <option key={t.id} value={t.id}>{t.code}</option>)}
                         </Select>
                       </td>
-                      <td className="min-w-36"><Input type="date" aria-label={`Ngày thả dòng ${i + 1}`} required value={l.stockDate} onChange={(e) => set(l.key, { stockDate: e.target.value })} /></td>
-                      <td className="min-w-32"><Input aria-label={`Số thả dòng ${i + 1}`} inputMode="numeric" required value={l.stockQty} onChange={(e) => set(l.key, { stockQty: e.target.value })} className="text-right" /></td>
-                      <td className="min-w-36">
+                      <td className="min-w-36" data-nhan="Ngày thả"><Input type="date" aria-label={`Ngày thả dòng ${i + 1}`} required value={l.stockDate} onChange={(e) => set(l.key, { stockDate: e.target.value })} /></td>
+                      <td className="min-w-32" data-nhan="Số thả"><Input aria-label={`Số thả dòng ${i + 1}`} inputMode="numeric" required value={l.stockQty} onChange={(e) => set(l.key, { stockQty: e.target.value })} className="text-right" /></td>
+                      <td className="min-w-36" data-nhan="Ngày thu">
                         <Input type="date" aria-label={`Ngày thu dòng ${i + 1}`} required value={l.harvestDate} aria-invalid={badDate || undefined}
                           onChange={(e) => set(l.key, { harvestDate: e.target.value })} className={cn(badDate && "border-bad")} />
-                        {badDate ? <div className="mt-1 text-xs font-medium text-bad">Trước ngày thả</div> : null}
+                        {badDate ? <div className="px-2 pb-1 text-xs font-medium text-bad">Trước ngày thả</div> : null}
                       </td>
-                      <td className="min-w-32"><Input aria-label={`Số thu dòng ${i + 1}`} inputMode="numeric" required value={l.harvestQty} onChange={(e) => set(l.key, { harvestQty: e.target.value, touched: true })} className="text-right" /></td>
-                      <td><Button variant="ghost" aria-label={`Xoá dòng ${i + 1}`} className="w-10 px-0" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><Trash2 size={16} /></Button></td>
+                      <td className="min-w-32" data-nhan="Số thu dự kiến"><Input aria-label={`Số thu dòng ${i + 1}`} inputMode="numeric" required value={l.harvestQty} onChange={(e) => set(l.key, { harvestQty: e.target.value, touched: true })} className="text-right" /></td>
+                      <td className="o-xoa"><Button variant="ghost" aria-label={`Xoá dòng ${i + 1}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><Trash2 size={16} /></Button></td>
                     </tr>
                   );
                 })}

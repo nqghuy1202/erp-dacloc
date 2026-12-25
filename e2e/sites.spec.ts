@@ -12,11 +12,11 @@ test("admin khai báo cơ sở, thấy ngay dòng vừa tạo, Tổng quan chuy�
   const code = `E2E${Date.now().toString().slice(-6)}`;
   await login(page, "AD01");
   await page.goto("/khai-bao/co-so");
-  await expect(page.getByRole("heading", { name: "Cơ sở" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cơ sở", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Khai báo cơ sở" }).first().click();
   await page.getByLabel("Mã cơ sở").fill(code);
   await page.getByLabel("Tên tổ chức").fill("Cơ sở thử e2e");
-  await page.getByRole("button", { name: "Lưu" }).click();
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
   const row = page.locator(`tr[data-site="${code}"]`);
   await expect(row).toContainText("Cơ sở thử e2e");
 
@@ -26,7 +26,7 @@ test("admin khai báo cơ sở, thấy ngay dòng vừa tạo, Tổng quan chuy�
   await page.goto("/khai-bao/co-so");
   await page.locator(`tr[data-site="${code}"]`).getByRole("button", { name: /Sửa/ }).click();
   await page.getByLabel("Tên tổ chức").fill("Cơ sở thử e2e (đã sửa)");
-  await page.getByRole("button", { name: "Lưu" }).click();
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(page.locator(`tr[data-site="${code}"]`)).toContainText("đã sửa");
 });
 

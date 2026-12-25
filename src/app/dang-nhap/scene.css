@@ -1,0 +1,32 @@
+.canh { position: fixed; inset: 0; width: 100%; height: 100%; background: #0c5a41; }
+.canh-tia { fill: #fff; opacity: .025; }
+.canh-tom { fill: #3fbf8f; animation: canh-boi 7s ease-in-out infinite alternate; }
+.canh-rau { fill: none; stroke: #3fbf8f; stroke-width: 1.6; stroke-linecap: round; }
+.canh-bot { fill: none; stroke: #7fe0b8; stroke-width: 1.5; opacity: .5; animation: canh-noi 9s linear infinite; }
+.canh-song { animation: canh-troi 16s linear infinite; }
+.canh-song-2 { animation-duration: 24s; animation-direction: reverse; }
+.canh-song-3 { animation-duration: 34s; }
+@keyframes canh-boi { from { transform: translate(-6px, 2px); } to { transform: translate(6px, -3px); } }
+@keyframes canh-noi { from { transform: translateY(40px); opacity: 0; } 30% { opacity: .5; } to { transform: translateY(-60px); opacity: 0; } }
+@keyframes canh-troi { to { transform: translateX(480px); } }
+@media (prefers-reduced-motion: reduce) { .canh * { animation: none !important; } }
+
+/* Màn rộng (từ 640px): thẻ 1000px chia hai nửa, từ 900px mới có nửa giới thiệu */
+.dn, .dn-dt { display: none; position: relative; }
+@media (min-width: 640px) { .dn { min-height: 100dvh; display: grid; place-items: center; padding: 24px; } }
+.dn-the { position: relative; width: 100%; max-width: 480px; padding: 32px; border-radius: 14px; background: var(--color-background-surface); box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
+.dn-form { display: flex; flex-direction: column; justify-content: center; gap: 20px; min-height: 446px; }
+.dn-form h1, .dn-gioi-thieu strong { font-size: 44px; line-height: 1.15; font-weight: 300; letter-spacing: -.01em; }
+.dn-form :is(label[for="empCode"], label[for="password"])::after { content: " *"; color: var(--color-text-error); font-weight: 700; }
+.dn-gioi-thieu { display: none; flex-direction: column; padding: 32px; border-radius: 14px; background: #0c6c35; color: #fff; }
+.dn-gioi-thieu p { color: inherit; }
+.dn-gioi-thieu ul { margin-top: auto; display: grid; gap: 14px; }
+.dn-gioi-thieu li { display: flex; align-items: center; gap: 12px; }
+@media (min-width: 900px) {
+  .dn-the { max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .dn-gioi-thieu { display: flex; }
+}
+
+/* Điện thoại: một thẻ nổi trên cùng cảnh nền */
+@media (max-width: 639.98px) { .dn-dt { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); } }
+.dn-dt-the { position: relative; padding: 0 0 20px; border-radius: 28px; background: var(--hf-bg); box-shadow: 0 20px 50px rgb(0 0 0 / .35); }

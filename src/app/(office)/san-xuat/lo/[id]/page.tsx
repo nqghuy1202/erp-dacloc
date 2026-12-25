@@ -170,9 +170,9 @@ export default async function LotPage({ params, searchParams }: { params: Promis
   return (
     <>
       <PageHeader
-        crumb={<><Link href={`/san-xuat/trai/${farm.id}`} className="hover:underline">{farm.name}</Link> · <Link href="/san-xuat/lo" className="hover:underline">Lô ương</Link></>}
+        crumb={<Link href="/san-xuat/lo">Lô ương</Link>}
         title={<span className="flex flex-wrap items-center gap-2"><span className="font-mono">{lot.code}</span><StatusBadge status={lot.status} locale={locale} /><Badge tone="acc">{stage.code} · ngày {fmtNum(locale, p.day)}</Badge></span>}
-        meta={<span className="num">Bể <span className="font-mono">{tank.code}</span>{tank.identCode ? <> (<span className="font-mono" data-tank-ident={tank.identCode}>{tank.identCode}</span>)</> : null} · {sp_.nameVi} · thả {fmtDate(locale, lot.stockedAt)}</span>}
+        meta={<span className="num"><Link href={`/san-xuat/trai/${farm.id}`} className="text-accent-ink hover:underline">{farm.name}</Link> · bể <span className="font-mono">{tank.code}</span>{tank.identCode ? <> (<span className="font-mono" data-tank-ident={tank.identCode}>{tank.identCode}</span>)</> : null} · {sp_.nameVi} · thả {fmtDate(locale, lot.stockedAt)}</span>}
         actions={
           <>
             {canTest && rearing ? (
