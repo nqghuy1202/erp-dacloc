@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "vanguard": {
+      "source": { "source": "github", "repo": "nqghuy1202/vanguard" }
+    }
+  },
+  "enabledPlugins": {
+    "vanguard@vanguard": true
+  }
+}
