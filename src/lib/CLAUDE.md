@@ -10,7 +10,7 @@
 | session.ts | getActor, requireActor(roles) → redirect (không người dùng: có dấu phiên → /dang-nhap kèm cờ hết hạn, không dấu → /dang-nhap trần), homeFor, getT/getLocale, getThemeMode (cookie `theme`) |
 | action.ts | `run()` bọc server action → ActionState; map mã lỗi → tiếng Việt |
 | i18n.ts | Từ điển vi/en + định dạng số/ngày theo locale; `fmtTankSize` hiện số đo bể (m³ hoặc m²) |
-| outbox.ts | IndexedDB outbox cho nhật ký offline, flush tới /api/logs/sync |
+| outbox.ts | IndexedDB outbox cho nhật ký offline, flush tới /api/logs/sync; các lần gọi flush chồng nhau chung một lượt gửi |
 | field/tabs.ts | `activeTab(path)` — khóa tab hiện trường đang chọn (Hôm nay chỉ khi đúng gốc, còn lại theo tiền tố); `TAB_HREFS` — hàm thuần, có unit test |
 | field/offline.ts | `offlineBannerText(builtAt, now, pending)`, `offlineErrorText(pending)` — câu chữ dải/màn lỗi ngoại tuyến theo giờ Việt Nam (UTC+7), thời điểm hiện tại là đầu vào — hàm thuần, có unit test |
 | field/late.ts | `lateLabel(lateMinutes, taskDone)` — nhãn "Trễ 1 giờ 1 phút" / "Trễ 2 giờ" của việc ở M1; null khi đã xong, chưa tới giờ, trễ ≤ 60 phút hoặc không phải số — hàm thuần, có unit test |

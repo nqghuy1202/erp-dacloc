@@ -6,6 +6,8 @@ type Listener = (s: { pending: number; online: boolean; syncing: boolean; lastEr
 const DB_NAME = "dl-outbox", STORE = "logs";
 const listeners = new Set<Listener>();
 let syncing = false, lastError: string | undefined;
+type Flushed = { rejected: { id: string; error?: string }[] };
+let running: Promise<Flushed> | undefined;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
@@ -37,8 +39,13 @@ export async function enqueue(item: OutItem) {
 }
 
 /** Gửi hàng đợi; dòng created/duplicate/rejected(lỗi nghiệp vụ) rời hàng đợi, lỗi mạng/401 giữ lại */
-export async function flush(): Promise<{ rejected: { id: string; error?: string }[] }> {
-  if (syncing || (typeof navigator !== "undefined" && !navigator.onLine)) return { rejected: [] };
+export async function flush(): Promise<Flushed> {
+  if (typeof navigator !== "undefined" && !navigator.onLine) return { rejected: [] };
+  // enqueue và màn ghi cùng gọi gần như một lúc: lần sau nhận chung kết quả lần đang chạy, không gửi trùng dòng
+  return (running ??= send().finally(() => { running = undefined; }));
+}
+
+async function send(): Promise<Flushed> {
   const items = await pendingItems();
   if (!items.length) { lastError = undefined; await emit(); return { rejected: [] }; }
   syncing = true; await emit();
