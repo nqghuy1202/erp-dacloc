@@ -16,7 +16,7 @@ import { compareCells, matchRows, searchText, sortValue } from "./search";
  * status = nhãn dưới số, actions = hàng nút, note = dòng phụ kèm tên cột ("Tối thiểu: 5 kg"), hide = không hiện. `sort: false` khi chữ hiển thị không sắp được (vd "3 giờ trước").
  * `sortKey` chỉ dùng khi server sắp xếp.
  */
-export type Col = { label: string; phone?: "title" | "sub" | "value" | "status" | "actions" | "note" | "hide"; sort?: boolean; sortKey?: string };
+export type Col = { label: string; phone?: "title" | "sub" | "value" | "status" | "actions" | "note" | "hide"; sort?: boolean; sortKey?: string; /** điện thoại: bỏ dòng phụ khi ô là "—" */ skipEmpty?: boolean };
 /** Ô chọn lọc: đổi là áp dụng ngay (ghi vào địa chỉ trang). `initial` là giá trị khi chưa lọc. */
 export type Filter = { name: string; label: string; value: string; initial: string; options: { value: string; label: string }[] };
 /** Danh sách dài do server cắt trang và tìm: ô tìm và phân trang ghi `q` và `trang` vào địa chỉ. `sort` dạng "cột:asc". */
@@ -185,7 +185,7 @@ export function SearchTable({ search: label, noun, cols, children, filters = [],
 }
 
 function PhoneRow({ cells, cols, className }: { cells: Row["cells"]; cols: Col[]; className?: string }) {
-  const at = (role: Col["phone"]) => cells.flatMap((c, i) => ((cols[i]?.phone ?? (i === 0 ? "title" : "sub")) === role ? [<span key={i} className={role === "sub" || role === "note" ? "dong-phu-o" : undefined}>{role === "note" ? `${cols[i].label}: ` : null}{c.props.children}</span>] : []));
+  const at = (role: Col["phone"]) => cells.flatMap((c, i) => ((cols[i]?.phone ?? (i === 0 ? "title" : "sub")) === role && !(cols[i]?.skipEmpty && searchText(c.props.children).trim() === "—") ? [<span key={i} className={role === "sub" || role === "note" ? "dong-phu-o" : undefined}>{role === "note" ? `${cols[i].label}: ` : null}{c.props.children}</span>] : []));
   const [sub, value, status, actions] = [[...at("sub"), ...at("note")], at("value"), at("status"), at("actions")];
   return (
     <li className={cn("dong", className)}>

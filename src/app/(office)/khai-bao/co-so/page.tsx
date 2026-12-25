@@ -7,6 +7,7 @@ import { CERT_REASON_KEYS } from "@/server/certificate-file";
 import { certificateViews } from "@/server/queries-certificates";
 import { Badge, Card, CardBody, CardHeader, Empty, PageHeader, Table } from "@/components/ui";
 import { createSiteAction, importCertificateAction, updateSiteAction } from "./actions";
+import { DeclareSection } from "@/components/declare/section";
 import { CertImportSheet, SiteSheet, type CertLabels, type SiteLabels } from "./forms";
 
 export const metadata = { title: "Cơ sở" };
@@ -59,6 +60,8 @@ export default async function SitesPage() {
           {!sites.length ? <p className="mx-auto max-w-prose pb-6 text-center text-[13px] text-fg-2">{canEdit ? t("sites.emptyAdmin") : t("sites.emptyViewer")}</p> : null}
         </CardBody>
       </Card>
+
+      <div className="mt-4"><DeclareSection id="farms" actor={actor} locale={locale} /></div>
 
       {sites.map((s) => {
         const v = views.get(s.id);

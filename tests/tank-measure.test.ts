@@ -11,7 +11,7 @@ const byCode = async (code: string) => (await w.db.select().from(tanks).where(eq
 
 describe("E5-02 bể có diện tích, thể tích không bắt buộc", () => {
   it("import bể chỉ có diện tích (kể cả dấu phẩy) → lưu, thể tích trống, diện tích đúng", async () => {
-    const r = await importTanks(w.db, w.actors.admin, [
+    const r = await importTanks(w.db, { ...w.actors.admin, role: "technical" }, [
       { farmCode: "T1", code: "T1-AO1", areaM2: "12,25" },
       { farmCode: "T1", code: "T1-AO2", areaM2: 30, volumeM3: "", address: "Ấp 1", nameOnCert: "Ao số 2" },
     ]);
@@ -24,7 +24,7 @@ describe("E5-02 bể có diện tích, thể tích không bắt buộc", () => {
   });
 
   it("dòng không có cả thể tích lẫn diện tích → invalid_row, dòng hợp lệ cùng tệp vẫn lưu", async () => {
-    const r = await importTanks(w.db, w.actors.admin, [
+    const r = await importTanks(w.db, { ...w.actors.admin, role: "technical" }, [
       { farmCode: "T1", code: "T1-X1" },
       { farmCode: "T1", code: "T1-X2", volumeM3: "", areaM2: "  " },
       { farmCode: "T1", code: "T1-X3", areaM2: "abc" },
@@ -37,7 +37,7 @@ describe("E5-02 bể có diện tích, thể tích không bắt buộc", () => {
   });
 
   it("định dạng cũ (chỉ thể tích) vẫn chạy; import không ghi được mã nhận diện/đối tượng/giấy", async () => {
-    const r = await importTanks(w.db, w.actors.admin, [
+    const r = await importTanks(w.db, { ...w.actors.admin, role: "technical" }, [
       { farmCode: "T1", code: "T1-OLD", volumeM3: "25", identCode: "HACK", registeredSpeciesId: 1, certId: 1 } as never,
     ]);
     expect(r.saved).toBe(1);

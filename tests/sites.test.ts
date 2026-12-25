@@ -64,7 +64,7 @@ describe("E5-02 khai báo Cơ sở", () => {
   it("độ đầy đủ Tổng quan Khai báo: Cơ sở thiếu khi chưa có, đã có sau khi tạo", async () => {
     const w = await makeWorld();
     const row = async () => (await declarationCompleteness(w.db)).find((r) => r.key === "sites");
-    expect(await row()).toMatchObject({ count: 0, status: "missing", built: true });
+    expect(await row()).toMatchObject({ count: 0, status: "missing" });
     await createSite(w.db, w.actors.admin, FULL);
     expect(await row()).toMatchObject({ count: 1, status: "ok" });
   });

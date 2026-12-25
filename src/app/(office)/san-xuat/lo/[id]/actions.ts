@@ -7,7 +7,7 @@ import { requireActor } from "@/lib/session";
 import { assertFarm, assertRole } from "@/server/access";
 import { fail } from "@/server/errors";
 import { addManualTask } from "@/server/planning";
-import { advanceStage, getLot, harvestLot, requestLotTest } from "@/server/production";
+import { advanceStage, completeLotStep, getLot, harvestLot, moveLot, requestLotTest } from "@/server/production";
 
 const lotIdOf = (f: FormData) => {
   const id = num(f, "lotId");
@@ -53,6 +53,27 @@ export async function advanceStageAction(_: ActionState, f: FormData): Promise<A
     const row = await advanceStage(db, lot.id);
     refresh(lot.id);
     return row.stageId === lot.stageId ? "Lô đã ở giai đoạn cuối" : "Đã chuyển giai đoạn";
+  });
+}
+
+export async function moveLotAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(async () => {
+    const actor = await requireActor(["farm_lead"]);
+    const lotId = lotIdOf(f);
+    const r = await moveLot(db, actor, lotId, num(f, "toTankId") ?? 0);
+    refresh(lotId);
+    revalidatePath("/hien-truong", "layout");
+    return `Đã chuyển lô từ ${r.from} sang ${r.to}`;
+  });
+}
+
+export async function completeStepAction(_: ActionState, f: FormData): Promise<ActionState> {
+  return run(async () => {
+    const actor = await requireActor(["farm_lead"]);
+    const lotId = lotIdOf(f);
+    const s = await completeLotStep(db, actor, lotId, str(f, "stepCode"), str(f, "evidence"));
+    refresh(lotId);
+    return `Đã hoàn tất bước ${s.name}`;
   });
 }
 

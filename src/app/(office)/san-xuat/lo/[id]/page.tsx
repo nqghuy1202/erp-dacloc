@@ -6,21 +6,22 @@ import { type Locale, fmtCompact, fmtDate, fmtNum, fmtTime } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { canFarm } from "@/server/access";
 import { harvestEligibility } from "@/server/production";
-import { lotDetail, lotLogDays, lotProgress, lotWaterSeries } from "@/server/queries-production";
+import { lotProcess } from "@/server/declare/effects";
+import { emptyTanks, lotDetail, lotLogDays, lotProgress, lotWaterSeries, waterParams } from "@/server/queries-production";
 import { ymd } from "@/server/util";
 import { Badge, Button, Card, CardBody, CardHeader, Empty, LinkButton, PageHeader, Stat, Table, type Tone } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ui/client";
 import { StatusBadge } from "@/components/status";
 import { cn } from "@/components/ui/cn";
 import { advanceStageAction, requestTestAction } from "./actions";
-import { AddTaskSheet, HarvestSheet } from "./forms";
+import { AddTaskSheet, HarvestSheet, MoveSheet, StepDone } from "./forms";
 
 export const metadata = { title: "Chi tiết lô" };
 export const dynamic = "force-dynamic";
 
 const TABS = [["nhat-ky", "Nhật ký"], ["nuoc", "Chỉ số nước"], ["xet-nghiem", "Xét nghiệm"], ["nguon-goc", "Nguồn gốc"]] as const;
 type Tab = (typeof TABS)[number][0];
-const PARAMS = [["ph", "pH", ""], ["temp", "Nhiệt độ", "°C"], ["salinity", "Độ mặn", "‰"], ["do", "DO", "mg/L"]] as const;
+const NEED: Record<string, string> = { none: "", pcr_negative: "Cần phiếu PCR âm tính", document: "Cần số biên bản" };
 const KIND: Record<string, string> = { feed: "Cho ăn", water: "Nước", loss: "Hao hụt", stage: "Chuyển giai đoạn", note: "Ghi chú" };
 const TEST_KIND: Record<string, string> = { pcr: "PCR", micro: "Vi sinh", quality: "Chất lượng PL" };
 const DAY = 86400000;
@@ -115,12 +116,13 @@ export default async function LotPage({ params, searchParams }: { params: Promis
   const page = Math.max(1, Math.floor(Number(sp.trang) || 1));
   const now = new Date();
   const today = ymd(now);
-  const [e, logDays, water] = await Promise.all([
-    harvestEligibility(db, lotId, now),
+  const [e, params_, process, free, logDays, water] = await Promise.all([
+    harvestEligibility(db, lotId, now), waterParams(db), lotProcess(db, d.lot), emptyTanks(db, d.lot.farmId),
     tab === "nhat-ky" ? lotLogDays(db, lotId, page) : Promise.resolve(null),
     tab === "nuoc" ? lotWaterSeries(db, lotId) : Promise.resolve(null),
   ]);
   const { lot, tank, farm, species: sp_, stage } = d;
+  const PARAMS = params_.map((x) => [x.code, x.name, x.unit ?? "", x.active] as const);
   const rearing = lot.status === "rearing";
   const p = lotProgress(lot, now);
   const isLead = actor.role === "farm_lead" || actor.role === "admin";
@@ -148,6 +150,8 @@ export default async function LotPage({ params, searchParams }: { params: Promis
         ? { label: "PCR âm tính còn hiệu lực", tone: "warn", state: "Chờ", detail: pendingPcr ? `${pendingPcr.code} chờ kết quả · hạn ${fmtDate(locale, pendingPcr.dueAt)}` : "Chưa có phiếu PCR" }
         : e.checks.pcr === "pcr_expired"
           ? { label: "PCR âm tính còn hiệu lực", tone: "bad", state: "Không đạt", detail: `${e.pcr!.code} hết hiệu lực ${fmtDate(locale, e.pcrValidUntil)}` }
+          : e.checks.pcr === "pcr_missing_disease"
+            ? { label: "PCR âm tính còn hiệu lực", tone: "bad", state: "Không đạt", detail: `${e.pcr!.code} thiếu kết quả ${e.missingDiseases.join(", ")}` }
           : { label: "PCR âm tính còn hiệu lực", tone: "bad", state: "Không đạt", detail: `Dương tính: ${e.pcr!.results.filter((r) => r.positive).map((r) => r.indicator).join(", ")}` },
     e.checks.stage === "ok"
       ? { label: "Đạt giai đoạn thu", tone: "ok", state: "Đạt", detail: `${stage.code} · tối thiểu ${harvestStage?.code ?? "—"}` }
@@ -161,7 +165,7 @@ export default async function LotPage({ params, searchParams }: { params: Promis
   ];
   const blockers = [e.checks.status, e.checks.pcr, e.checks.stage].filter((c) => c !== "ok");
   const REASON: Record<string, string> = {
-    pcr_missing: "Chưa có PCR âm tính", pcr_expired: "PCR hết hiệu lực", pcr_positive: "PCR dương tính",
+    pcr_missing: "Chưa có PCR âm tính", pcr_expired: "PCR hết hiệu lực", pcr_positive: "PCR dương tính", pcr_missing_disease: "PCR thiếu bệnh bắt buộc",
     stage_too_early: "Chưa đạt giai đoạn", lot_not_rearing: "Lô không đang ương",
   };
   const survival = lot.stockedQty ? lot.estimatedQty / lot.stockedQty : null;
@@ -272,6 +276,26 @@ export default async function LotPage({ params, searchParams }: { params: Promis
         </div>
       </div>
 
+      {process ? (
+        <Card className="mb-4">
+          <CardHeader title={`Quy trình · ${process.name}`} right={`Phiên bản ${process.version} · xong ${process.steps.filter((s) => s.done).length}/${process.steps.length} bước`} />
+          <CardBody>
+            <ol className="flex flex-col">
+              {process.steps.map((s) => (
+                <li key={s.code} data-step={s.code} className="flex flex-wrap items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium">{s.name}</div>
+                    <div className="text-xs text-fg-2">{[s.input && `Vào: ${s.input}`, s.output && `Ra: ${s.output}`, NEED[s.evidence], s.done?.evidence && `Biên bản: ${s.done.evidence}`].filter(Boolean).join(" · ")}</div>
+                  </div>
+                  {s.done ? <Badge tone="ok">Xong {fmtDate(locale, s.done.doneAt)}</Badge>
+                    : isLead && lot.status !== "cancelled" ? <StepDone lotId={lot.id} code={s.code} name={s.name} evidence={s.evidence} /> : <Badge tone="neu">Chưa làm</Badge>}
+                </li>
+              ))}
+            </ol>
+          </CardBody>
+        </Card>
+      ) : null}
+
       <Card>
         <nav aria-label="Mục chi tiết lô" className="flex gap-1 overflow-x-auto border-b border-line px-4 md:px-6">
           {TABS.map(([k, label]) => (
@@ -284,7 +308,7 @@ export default async function LotPage({ params, searchParams }: { params: Promis
         </nav>
         <CardBody>
           {/* Thêm việc đột xuất nằm cùng nhật ký thay vì hàng nút đầu trang (tối đa 3 nút/hàng — rà soát 2026-11-19 M7) */}
-          {tab === "nhat-ky" && isLead && rearing ? <div className="mb-4 flex justify-end"><AddTaskSheet lotId={lot.id} today={today} /></div> : null}
+          {tab === "nhat-ky" && isLead && rearing ? <div className="mb-4 flex flex-wrap justify-end gap-2"><MoveSheet lotId={lot.id} lotCode={lot.code} tankCode={tank.code} tanks={free} /><AddTaskSheet lotId={lot.id} today={today} /></div> : null}
           {tab === "nhat-ky" && logDays ? (
             logDays.days.length ? (
               <div className="flex flex-col gap-6">
@@ -338,7 +362,7 @@ export default async function LotPage({ params, searchParams }: { params: Promis
           {tab === "nuoc" && water ? (
             water.length ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                {PARAMS.map(([k, l, u]) => {
+                {PARAMS.filter(([k, , , active]) => active || water.some((w) => typeof w.data[k] === "number")).map(([k, l, u]) => {
                   const pts = water.filter((w) => typeof w.data[k] === "number").map((w) => ({ t: w.at.getTime(), v: w.data[k] as number }));
                   const t = thrFor(stage.id, k);
                   const last = pts[pts.length - 1];

@@ -25,6 +25,15 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
   count_not_pending: "Biên bản không ở trạng thái phù hợp",
   value_out_of_bounds: "Giá trị nằm ngoài giới hạn đo",
   species_mismatch: "Loài của lô khác đối tượng đăng ký của bể",
+  in_use: "Mục đang được dùng, chỉ ngừng sử dụng được",
+  revision_pending: "Mục này đang có bản chờ duyệt",
+  sole_approver: "Đây là người duyệt duy nhất còn hoạt động của một cấp duyệt",
+  account_exists: "Nhân viên đã có tài khoản",
+  tank_not_ready: "Bể đang chờ vệ sinh, chưa nhận lô mới",
+  zone_level_blocked: "Không chuyển lô từ khu mức an toàn thấp sang khu mức cao hơn",
+  control_point_unmet: "Bước này thiếu bằng chứng ở điểm kiểm soát",
+  species_not_configured: "Loài chưa có giai đoạn nào có ngưỡng đã duyệt",
+  pcr_missing_disease: "Phiếu PCR thiếu kết quả của bệnh bắt buộc",
 };
 
 export function errorMessage(e: unknown): string {

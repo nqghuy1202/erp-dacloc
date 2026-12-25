@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { DB } from "@/lib/db/types";
-import { materials, species, stages, warehouses, waterThresholds } from "@/lib/db/schema";
+import { diseases, materials, species, stages, units, warehouses, waterThresholds } from "@/lib/db/schema";
 
 const FEED6 = ["02:00", "06:00", "10:00", "14:00", "18:00", "22:00"];
 const WATER2 = ["06:00", "18:00"];
@@ -60,6 +60,10 @@ export async function seedCatalog(db: DB) {
     { code: "CHLOR", name: "Chlorine 70%", unit: "kg", group: "chemical", minStock: 50 },
     { code: "ABK", name: "Kháng sinh K (cấm)", unit: "kg", group: "drug", banned: true },
   ]).returning();
+  // danh mục đơn vị và bệnh lấy từ chính dữ liệu trên (giống phần chép trong migration 0008)
+  await db.insert(units).values([...new Set(mats.map((m) => m.unit))].map((u) => ({ code: u, name: u })));
+  const codes = [...new Set(sp.flatMap((s) => s.requiredDiseases))].sort();
+  await db.insert(diseases).values(codes.map((code) => ({ code, name: code, speciesIds: sp.filter((s) => s.requiredDiseases.includes(code)).map((s) => s.id) })));
   const [central] = await db.insert(warehouses).values({ code: "KT", name: "Kho tổng" }).returning();
   return { species: sp, stageIds, materials: Object.fromEntries(mats.map((m) => [m.code, m])), centralWarehouse: central };
 }

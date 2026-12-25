@@ -1,9 +1,8 @@
 # 12 — Design-spec: MVP Sản xuất giống + Kho (Đắc Lộc)
 > Load khi: task chạm UI của sản xuất (trại/bể/lô/nhật ký), xét nghiệm, kho, tổng quan BGĐ, truy xuất QR, cài đặt danh mục.
 covers: src/app/(office), src/app/hien-truong, src/components, src/app/globals.css, themes/dacloc
-last_verified: 2026-12-10
+last_verified: 2026-12-25
 ttl_days: 90
-<!-- DOC-STATUS: SUSPECT (2026-12-25) — code 'src/components' doi sau last_verified. DOI CHIEU VOI CODE truoc khi tin. May quan ly dong nay, dung sua tay. -->
 
 > Oracle GIAO DIỆN. Oracle HÀNH VI là [11-ba-spec-mvp-san-xuat-kho.md](11-ba-spec-mvp-san-xuat-kho.md) — mọi màn dưới đây phục vụ một nghiệp vụ NV0–NV13 và phải làm được các AC tương ứng. Tham chiếu hình: [docs/research/00-discovery-dac-loc.md](../research/00-discovery-dac-loc.md) §4.
 
@@ -75,7 +74,7 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | Thu hoạch (NV5→NV6→NV13) | S8 → S9 chốt âm tính → S3 Thu hoạch → S14 In tem QR |
 | Vật tư (NV8→NV9→NV10) | S10 → S11 Chốt phiếu nhập · U2 S12 Gửi yêu cầu → U4 S12 Cấp phát → tự trừ theo M2 |
 | Kiểm kê (NV11) | S10 → S13 nhập số thực → Gửi duyệt → U2 S13 Duyệt → S10 |
-| Thiết lập (NV0) | S15 Import → sửa dòng lỗi → S16 Thêm người dùng → S1 |
+| Thiết lập (NV0) | S18 → S19 khai từng mục hoặc nạp tệp → (nhóm cần duyệt) S20 → S16 Thêm người dùng → S1 |
 
 ## Screen map
 | # | Màn | Type | Vào từ | User đến để làm gì | Step tiếp theo | Primary | NV / AC |
@@ -95,9 +94,10 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S12 | Yêu cầu cấp vật tư | product | S10, S7, mobile `Tôi` (U2) | U2 tạo yêu cầu; U4 cấp phát FEFO | Yêu cầu kế tiếp trong hàng đợi | Cấp phát (U4) / Gửi yêu cầu (U2) | NV9 · AC-16 |
 | S13 | Kiểm kê | product | S10 | Nhập số đếm thực, xem chênh lệch, duyệt | Duyệt / gửi duyệt | Gửi duyệt (U4) / Duyệt (U2) | NV11 · AC-18 |
 | S14 | Truy xuất lô | read | ô tra sidebar, tab `Quét`, URL QR | Xem chuỗi nguồn gốc của lô thành phẩm | In / chia sẻ tem QR | In tem QR | NV13 · AC-14 |
-| S15 | Danh mục & import | product | sidebar Khai báo | Thiết lập trại, bể, loài, giai đoạn, ngưỡng, vật tư | Sửa dòng lỗi import | Import file | NV0 · AC-1 |
 | S16 | Người dùng & quyền | product | sidebar Khai báo | Gán vai trò và trại | Mời người kế tiếp | Thêm người dùng | NV0 · AC-8 |
-| S18 | Tổng quan khai báo | read | sidebar Khai báo; trang chính của U7–U9 | Mục nào còn thiếu, ai soạn trang nào | Mở trang khai báo của mình | — (chưa có trang soạn; nút "Mở" tới route cũ cho admin) | NV0 · AC-37 |
+| S18 | Tổng quan khai báo | read | sidebar Khai báo; trang chính của U7–U9 | Mục nào còn thiếu, ai soạn trang nào | Mở trang khai báo của mình | Mở (mọi mục); thẻ "Chờ bạn duyệt" | NV0 · AC-37 |
+| S19 | Trang khai báo (`/khai-bao/[trang]`, một khung cho 19 danh mục) | product | sidebar 4 nhóm khai báo, S18 | Xem danh sách, thêm hoặc sửa mục của phòng mình | Mục vừa lưu hiện trong bảng, hoặc nhãn Chờ duyệt | Thêm mục; nhóm cần duyệt: Gửi duyệt | NV0a–NV0f · AC-25..37, 41, 49..52 |
+| S20 | Chờ duyệt (`/khai-bao/duyet`) | product | sidebar Chờ duyệt, thẻ ở S18 | Quyết định khai báo, kế hoạch, kiểm kê đang chờ mình; thấy trước và sau | Mục chờ kế tiếp | Duyệt / Trả lại kèm lý do | NV0e, NV0f · AC-29, AC-41 |
 | M1 | Hôm nay (mobile) | product | mở app U1/U2 | Việc nào phải làm ngay, còn bao nhiêu việc | Chạm 1 việc để ghi | Ghi việc kế tiếp | NV4 |
 | M2 | Ghi nhật ký bể (mobile) | product | M1, M3, quét QR bể | Ghi cho ăn / nước / hao hụt nhanh | Bể kế tiếp trong danh sách | Lưu | NV4 · AC-6, AC-8, AC-9 |
 | M3 | Bể của tôi (mobile) | product | tab `Bể` | Danh sách hai nhóm (không còn lưới): "Đang ương" (bể có lô, xếp theo mã; biển mã, giai đoạn, pH và nhiệt độ lần đo gần nhất hoặc "Chưa đo nước", nhãn đỏ có biểu tượng và chữ khi có cảnh báo, mũi tên) và "Không có lô" (trống/chờ vệ sinh, xếp theo mã, không mũi tên, không bấm) | Mở ghi nhật ký | Ghi nhật ký | NV4 |
@@ -171,9 +171,10 @@ Một thanh duy nhất trên đầu vùng làm việc của mọi màn `(office)
 | S12 Yêu cầu cấp | U2 tạo / U4 cấp | "Không có yêu cầu chờ" | Skeleton | Thử lại | Cấp một phần: hiện "Đã cấp 20/25 kg" |
 | S13 Kiểm kê | U4 nhập / U2 duyệt | "Chưa có đợt kiểm kê" + Bắt đầu kiểm kê | Skeleton | Mất mạng giữa chừng: lưu nháp cục bộ | Lệch > 2% tô cảnh báo theo dòng |
 | S14 Truy xuất | Nội bộ cần login (QR công khai: phase 2) | Mã không tồn tại: "Không tìm thấy lô" + nhập lại | Skeleton chuỗi | Mắt xích thiếu hiện rõ "Thiếu dữ liệu: phiếu PCR" | Lô Green House nhiều nguồn: chuỗi rẽ nhánh, mỗi nhánh thu gọn được |
-| S15 Danh mục | Chỉ U6 | Checklist thiết lập lần đầu | Skeleton | Import lỗi định dạng: "File không đúng mẫu" + tải file mẫu | 5.000 dòng import: tiến trình % |
 | S16 Người dùng | Chỉ U6 | "Mới có bạn" + Thêm người dùng | Skeleton | Thử lại | Tên dài cắt + đủ ở chi tiết |
 | S18 Tổng quan khai báo | Người soạn + BGĐ; vai trò khác về trang chính | Mọi mục "Thiếu" (đếm 0), không ẩn dòng | Skeleton chung (office) | ErrorState chung | 21 dòng / 4 nhóm; bảng cuộn ngang ở 375px |
+| S19 Trang khai báo | Vai trò ngoài `DECLARATION_VIEWERS` về trang chính; phòng khác chỉ xem, không có nút | Bảng trống kèm nút Thêm cho người soạn | Skeleton chung (office) | Lỗi giữ nguyên chữ đã gõ; mục đang chờ duyệt không sửa tiếp được; nạp tệp hiện từng dòng lỗi | Phân trang 20 dòng; bảng rộng cuộn ngang trong khung |
+| S20 Chờ duyệt | Chỉ hiện chứng từ của đúng người duyệt | "Không có mục nào chờ bạn duyệt" | Skeleton chung (office) | Trả lại thiếu lý do thì báo tại ô | Mỗi chứng từ một thẻ |
 | M1 Hôm nay | Phiên hết hạn: giữ dữ liệu chờ đồng bộ, yêu cầu đăng nhập lại | "Chưa được giao bể" + liên hệ trưởng trại | Skeleton danh sách | Offline: dùng dữ liệu đã lưu, dải "Đang ngoại tuyến, lần đồng bộ lúc HH:mm" (thêm "ngày dd/MM" khi khác ngày giờ VN; chưa từng tải được: chỉ "Đang ngoại tuyến"; có dòng chờ: thêm "N dòng chờ sẽ tự gửi khi có mạng"). Lỗi tải: màn lỗi hiện trường riêng (tiêu đề "Không tải được dữ liệu", nút Thử lại cao 48, mã lỗi; ngoại tuyến thì nói số dòng đã ghi vẫn được giữ) | 30 bể/người: nhóm theo giờ |
 | M2 Ghi nhật ký | Bể không được giao → chặn trước khi nhập (AC-8): câu "Bể này không được giao cho bạn" + nút "Về Bể của tôi", không có biểu mẫu | Bể không có lô đang ương: câu giải thích + nút "Về Bể của tôi" | — | Lưu thất bại → vào hàng chờ đồng bộ, không mất dữ liệu | Giá trị phi lý (pH 14, âm) chặn tại trường |
 | M3 Bể của tôi | như M1 | "Chưa được giao bể" + liên hệ trưởng trại (cả hai nhóm rỗng); nhóm rỗng không hiện đề mục | Skeleton | Offline: dải "Đang ngoại tuyến" + dữ liệu lần đồng bộ cuối + giờ | Lần đo thiếu pH hoặc nhiệt độ: chỉ số thiếu ghi "—"; bể không lô có cảnh báo vẫn ở "Không có lô" kèm nhãn |
@@ -251,5 +252,6 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 <!-- re-verified: 2026-12-10 - màn Tôi (M6) dùng FieldGroup/FieldRow sẵn có; lựa chọn giao diện ba giá trị, không thêm token hay thành phần Astryx -->
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
+- v9 (2026-12-25): thêm S19 trang khai báo dùng chung và S20 Chờ duyệt (ADR 0008), S15 ngừng dùng.
 - v8 (2026-12-25): mọi thông báo lỗi (đăng nhập, form văn phòng, hiện trường, mã lạ ở M5) hiện ở góc trên bên phải thay vì cạnh ô nhập; ô sai viền đỏ, trình đọc màn hình vẫn đọc lỗi của từng ô.
 - v6 (2026-12-25): giao diện văn phòng theo sdvico-platform (ADR 0007): menu ẩn/mở, dải biểu tượng máy tính bảng, thanh tab + trang Thêm trên điện thoại, `SearchTable` thay `DataTable`, lập phiếu nhập ở trang riêng, lỗi báo dưới từng ô, đăng nhập hai nửa.

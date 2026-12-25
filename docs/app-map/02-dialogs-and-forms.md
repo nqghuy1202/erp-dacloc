@@ -2,7 +2,7 @@
 
 > Load khi: thêm/sửa form, Sheet, xác nhận.
 covers: src/components/ui/client.tsx, src/app
-last_verified: 2026-12-10
+last_verified: 2026-12-25
 ttl_days: 90
 
 Menu tài khoản (header, `shell/account-menu.tsx`): popover không modal, chứa form đổi ngôn ngữ (`setLocale`) và đăng xuất (`logout`); đóng bằng Esc, bấm ngoài, rời focus. Ngăn menu mobile do Astryx `AppShell` dựng (dialog modal, bẫy focus, Esc đóng, trả focus về nút).
@@ -22,7 +22,12 @@ Cơ chế: `Sheet` (hộp thoại Astryx `Dialog` 640px giữa màn, toàn màn 
 | Gửi yêu cầu · Cấp phát · Từ chối · Huỷ | S12 | createRequest · issueRequest · rejectRequest · cancelRequest | AC-16 |
 | Bắt đầu kiểm kê · Gửi duyệt · Duyệt | S13 | startCount · submitCount · approveCount | AC-18 |
 | Kế hoạch: Lưu nháp · Gửi duyệt · Duyệt/Trả lại | S17 | savePlan · submitPlan · reviewPlan | AC-21 |
-| Thêm trại (loại: ương / bố mẹ / nuôi thương phẩm) · Import bể/vật tư · Cấm vật tư | S15 | createFarm · importTanks · importMaterials · setMaterialBanned | AC-1 |
+| Thêm / Sửa một mục khai báo (Sheet sinh từ `DEFS`, ô nhập ở `components/declare/forms.tsx`; lỗi thì giữ chữ đã gõ; nhóm cần duyệt có ô Lý do thay đổi và nút Gửi duyệt) · Ngừng / Dùng lại · Xoá (chỉ khi chưa nơi nào dùng) | /khai-bao/[trang] | saveDeclared · setDeclaredActive · deleteDeclared | AC-25..37, 41, 49..52 |
+| Đặt / Bỏ cờ cấm vật tư (đặt có hiệu lực ngay, bỏ phải duyệt) | /khai-bao/vat-tu | setMaterialBanned | AC-29 |
+| Duyệt · Trả lại (bắt buộc lý do) khai báo | /khai-bao/duyet, /khai-bao/[trang] | decideRevision | AC-29 |
+| Nạp từ tệp CSV: bể, vật tư, tồn đầu kỳ, các danh mục có `importable` (cột nhận tên hoặc nhãn; hiện số dòng lưu + dòng lỗi) | /khai-bao/[trang] | importTanks · importMaterials · importOpeningStock · importDeclared | AC-1, AC-26 |
+| Hoàn tất bước quy trình · Chuyển bể | /san-xuat/lo/[id] | completeLotStep · moveLot | AC-31, 33, 34 |
+| Gắn nhân viên vào tài khoản | /cai-dat/nguoi-dung | setUserEmployee (mỗi nhân viên tối đa 1) | AC-41 |
 | Khai báo cơ sở · Sửa cơ sở (mã, tên tổ chức, mã số DN, địa chỉ, điện thoại, email; chỉ admin; Sheet dùng chung cho tạo và sửa, xong thấy ngay dòng trong bảng) | /khai-bao/co-so | createSite · updateSite | AC-37 |
 | Nạp giấy từ tệp (Sheet; chọn cơ sở, số giấy, lần cấp, ngày cấp, cơ quan cấp, tệp CSV `farmName,tankName,identCode,areaM2[,address]`, link tải `/mau-nap-giay.csv`; chỉ admin; Sheet giữ mở để hiện "N dòng đã lưu, M dòng lỗi" + bảng dòng lỗi với lý do bằng lời vi/en; trang phía sau cập nhật ngay) | /khai-bao/co-so | importCertificateAction → parseCertificateCsv · importCertificate | AC-53, AC-54, AC-57, AC-58 |
 | Thêm người dùng (mã NV lưu chữ thường theo quy ước `chức vụ_phòng ban_stt`, gợi ý `tp_rnd_01`, ADR 0004) · Sửa trại · Khoá | S16 | createUser · setUserFarms · setUserActive | — |

@@ -4,7 +4,7 @@ import { auditLog } from "@/lib/db/schema";
 import type { Actor } from "./types";
 
 export interface AuditEntry {
-  action: "create" | "update";
+  action: "create" | "update" | "delete";
   entity: string;
   entityId: string | number;
   before?: unknown;
@@ -12,11 +12,12 @@ export interface AuditEntry {
 }
 
 /** Nhật ký thay đổi của khai báo (ADR 0002): ai, làm gì, trên đối tượng nào, trước/sau. Gọi trong cùng transaction với thay đổi. */
-export async function writeAudit(db: DB, actor: Actor, e: AuditEntry) {
-  await db.insert(auditLog).values({
+export async function writeAudit(db: DB, actor: Actor, ...entries: AuditEntry[]) {
+  if (!entries.length) return;
+  await db.insert(auditLog).values(entries.map((e) => ({
     actorId: actor.id, action: e.action, entity: e.entity, entityId: String(e.entityId),
     before: e.before ?? null, after: e.after ?? null,
-  });
+  })));
 }
 
 /** Lịch sử thay đổi của một đối tượng, mới nhất trước. */

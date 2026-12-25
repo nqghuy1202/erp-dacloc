@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useRef } from "react";
-import { ListPlus, PackageCheck } from "lucide-react";
+import { ArrowLeftRight, ListPlus, PackageCheck } from "lucide-react";
 import { ActionForm, Sheet, Submit, ConfirmSubmit } from "@/components/ui/client";
-import { Field, Input } from "@/components/ui/fields";
-import { addTaskAction, harvestAction } from "./actions";
+import { Field, Input, Select } from "@/components/ui/fields";
+import { addTaskAction, completeStepAction, harvestAction, moveLotAction } from "./actions";
 
 /** onDone ổn định: ActionForm chạy lại effect khi onDone đổi tham chiếu → tránh toast lặp */
 function useStable(fn: () => void) {
@@ -30,6 +30,42 @@ export function AddTaskSheet({ lotId, today }: { lotId: number; today: string })
           <Field label="Việc"><Input name="title" required maxLength={120} autoComplete="off" /></Field>
           <Submit className="w-full">Thêm việc</Submit>
         </CloseOnDone>
+      )}
+    </Sheet>
+  );
+}
+
+export function MoveSheet({ lotId, lotCode, tankCode, tanks }: { lotId: number; lotCode: string; tankCode: string; tanks: { id: number; code: string }[] }) {
+  return (
+    <Sheet title={`Chuyển bể ${lotCode}`} variant="secondary" trigger={<><ArrowLeftRight size={16} aria-hidden />Chuyển bể</>}>
+      {(close) => (
+        <ActionForm action={moveLotAction} onDone={close} resetOnSuccess={false} className="flex flex-col gap-4">
+          <input type="hidden" name="lotId" value={lotId} />
+          <Field label="Chuyển sang bể" hint={`Bể ${tankCode} sẽ chuyển sang Chờ vệ sinh. Không chuyển được sang khu có mức an toàn cao hơn`}>
+            <Select name="toTankId" required defaultValue="">
+              <option value="">{tanks.length ? "Chọn bể trống" : "Trại không còn bể trống"}</option>
+              {tanks.map((t) => <option key={t.id} value={t.id}>{t.code}</option>)}
+            </Select>
+          </Field>
+          <Submit disabled={!tanks.length}>Chuyển bể</Submit>
+        </ActionForm>
+      )}
+    </Sheet>
+  );
+}
+
+export function StepDone({ lotId, code, name, evidence }: { lotId: number; code: string; name: string; evidence: string }) {
+  const ids = <><input type="hidden" name="lotId" value={lotId} /><input type="hidden" name="stepCode" value={code} /></>;
+  const done = <>Hoàn tất<span className="sr-only">{` ${name}`}</span></>;
+  if (evidence !== "document") return <ActionForm action={completeStepAction}>{ids}<Submit variant="secondary">{done}</Submit></ActionForm>;
+  return (
+    <Sheet title={`Hoàn tất ${name}`} variant="secondary" trigger={done}>
+      {(close) => (
+        <ActionForm action={completeStepAction} onDone={close} className="flex flex-col gap-4">
+          {ids}
+          <Field label="Số biên bản hoặc chứng từ"><Input name="evidence" required maxLength={200} autoComplete="off" /></Field>
+          <Submit>Hoàn tất</Submit>
+        </ActionForm>
       )}
     </Sheet>
   );

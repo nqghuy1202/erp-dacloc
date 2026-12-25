@@ -7,6 +7,10 @@ ttl_days: 90
 
 Flow nghiệp vụ (oracle): [11-ba-spec §5](11-ba-spec-mvp-san-xuat-kho.md). Đường đi qua màn: [12-design-spec §Flows](12-design-spec-mvp-san-xuat-kho.md).
 
+**Khai báo (E5, ADR 0008)**: Tổng quan khai báo → Mở → thêm/sửa → có hiệu lực ngay. Nhóm cần duyệt (ngưỡng, quy trình, bệnh, khu sạch–bẩn, khử trùng, bỏ cờ cấm): sửa → Gửi duyệt → người duyệt nhận thông báo → Chờ duyệt → Duyệt (cấp cuối thì có hiệu lực) hoặc Trả lại kèm lý do → người soạn sửa và gửi lại. Trong lúc chờ, bản cũ vẫn áp dụng.
+
+**Lô theo quy trình**: mở lô → lô nhận quy trình đang dùng của loài → Hoàn tất từng bước ở trang lô (bước có điểm kiểm soát đòi PCR âm tính hoặc số biên bản).
+
 <!-- re-verified: 2026-12-10 23:50 - thêm luồng hết phiên: trang cần đăng nhập → /dang-nhap?phien=het-han → banner; đăng xuất không có cờ; các luồng khác không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - chỉ nới vùng chạm nút đóng tấm trượt; luồng không đổi -->
 <!-- re-verified: 2026-12-10 23:00 - /dang-nhap thêm bản điện thoại (cùng hai action đăng nhập, cùng luồng đăng nhập và đăng nhập nhanh); thứ tự màn không đổi -->

@@ -7,6 +7,8 @@ ttl_days: 60
 
 > Load khi: thiết kế hoặc build các trang khai báo (Cài đặt → Khai báo), chia story E5, hoặc cần biết vì sao trang nào có mặt. Nguồn: [biên bản họp 2026-11-10](02-hop-dac-loc-2026-11.md), [ba-spec 11](../app-map/11-ba-spec-mvp-san-xuat-kho.md) (NV0a–NV0e, AC-25..37), [ADR 0002](../decisions/0002-khai-bao-quyen-phien-ban.md). Tài liệu này không định nghĩa hành vi (ba-spec) hay giao diện (design-spec).
 
+> Cập nhật 2026-12-25: đủ 21 trang đã dựng trong mã (E5-01..08), xem [ADR 0008](../decisions/0008-khung-khai-bao-va-duyet.md). Bảng "Thiếu" dưới đây là hiện trạng ngày 2026-11-13.
+
 # 1. Bối cảnh
 
 Biên bản họp kết luận "làm lại demo", luồng demo đi theo nhập kho → kế hoạch → lệnh sản xuất → nhật ký → xuất kho, và phần khai báo phải đủ cho 4 mảng sản xuất (tôm giống, cá + ốc giống, tôm thương phẩm, tôm hùm). Trước đợt này erp-dacloc chỉ có `/cai-dat/danh-muc` (thêm trại, import bể và vật tư, bật/tắt cấm vật tư; loài, giai đoạn, ngưỡng chỉ xem) và `/cai-dat/nguoi-dung`.

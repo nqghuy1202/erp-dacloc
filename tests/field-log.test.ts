@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { checkFeed, checkLoss, checkWater, lossCount, parseNum, showNum, stepQty, waterState } from "@/lib/field/log";
 
+/** Khoảng đo được của bốn chỉ tiêu có sẵn (bảng care_params) */
+const L: Record<string, [number, number]> = { ph: [0, 14], temp: [0, 45], salinity: [0, 60], do: [0, 30] };
+
 describe("đọc số nhập", () => {
   it("nhận dấu phẩy và dấu chấm", () => {
     expect(parseNum("7,8")).toBe(7.8);
@@ -18,24 +21,24 @@ describe("đọc số nhập", () => {
 });
 
 describe("phân loại ô chỉ số nước", () => {
-  it("chưa nhập", () => expect(waterState("", "ph", [7.5, 8.5])).toBe("empty"));
+  it("chưa nhập", () => expect(waterState("", L.ph, [7.5, 8.5])).toBe("empty"));
   it("phi lý khi ngoài giới hạn đo", () => {
-    expect(waterState("15", "ph", [7.5, 8.5])).toBe("invalid");
-    expect(waterState("46", "temp", [28, 31])).toBe("invalid");
-    expect(waterState("61", "salinity")).toBe("invalid");
-    expect(waterState("31", "do")).toBe("invalid");
-    expect(waterState("-1", "ph")).toBe("invalid");
+    expect(waterState("15", L.ph, [7.5, 8.5])).toBe("invalid");
+    expect(waterState("46", L.temp, [28, 31])).toBe("invalid");
+    expect(waterState("61", L.salinity)).toBe("invalid");
+    expect(waterState("31", L.do)).toBe("invalid");
+    expect(waterState("-1", L.ph)).toBe("invalid");
   });
   it("ngoài ngưỡng khi trong giới hạn đo nhưng ngoài ngưỡng giai đoạn", () => {
-    expect(waterState("9", "ph", [7.5, 8.5])).toBe("out");
-    expect(waterState("7,2", "ph", [7.5, 8.5])).toBe("out");
+    expect(waterState("9", L.ph, [7.5, 8.5])).toBe("out");
+    expect(waterState("7,2", L.ph, [7.5, 8.5])).toBe("out");
   });
   it("đạt khi trong ngưỡng, kể cả đúng biên", () => {
-    expect(waterState("8", "ph", [7.5, 8.5])).toBe("ok");
-    expect(waterState("8,5", "ph", [7.5, 8.5])).toBe("ok");
+    expect(waterState("8", L.ph, [7.5, 8.5])).toBe("ok");
+    expect(waterState("8,5", L.ph, [7.5, 8.5])).toBe("ok");
   });
   it("chỉ tiêu không có ngưỡng thì không bao giờ ngoài ngưỡng", () => {
-    expect(waterState("12", "do")).toBe("ok");
+    expect(waterState("12", L.do)).toBe("ok");
   });
 });
 
@@ -47,15 +50,15 @@ describe("luật lưu", () => {
     expect(checkFeed(1, "0,5")).toEqual({ ok: true, value: { materialId: 1, qty: 0.5 } });
   });
   it("nước: không chỉ số nào bị chặn", () => {
-    const r = checkWater({}, {});
+    const r = checkWater({}, L);
     expect(r).toEqual({ ok: false, message: "Nhập ít nhất 1 chỉ số" });
-    expect(checkWater({ ph: "" }, {}).ok).toBe(false);
+    expect(checkWater({ ph: "" }, L).ok).toBe(false);
   });
   it("nước: có ô phi lý bị chặn", () => {
-    expect(checkWater({ ph: "15", temp: "29" }, {})).toEqual({ ok: false, message: "Có giá trị ngoài giới hạn đo" });
+    expect(checkWater({ ph: "15", temp: "29" }, L)).toEqual({ ok: false, message: "Có giá trị ngoài giới hạn đo" });
   });
   it("nước: ô ngoài ngưỡng vẫn lưu được", () => {
-    expect(checkWater({ ph: "9" }, { ph: [7.5, 8.5] })).toEqual({ ok: true, value: { ph: 9 } });
+    expect(checkWater({ ph: "9" }, L)).toEqual({ ok: true, value: { ph: 9 } });
   });
   it("hao hụt: ngoài 0 đến 100 bị chặn", () => {
     expect(checkLoss("101").ok).toBe(false);

@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/lib/db/types";
-import { alerts, farms, finishedLots, lots, planLines, plans, stages, tankWorkers, tanks, tasks } from "@/lib/db/schema";
+import { careParams, farms, finishedLots, lots, paramFrequencies, planLines, plans, stages, tankWorkers, tanks, tasks } from "@/lib/db/schema";
 import { assertFarm, assertRole } from "./access";
-import { raiseAlert } from "./alerts";
+import { decide, openApproval } from "./approvals";
 import { fail } from "./errors";
 import type { Actor } from "./types";
 import { ymd } from "./util";
@@ -26,8 +26,10 @@ export async function savePlan(db: DB, actor: Actor, input: z.input<typeof planI
   const v = planInput.parse(input);
   assertFarm(actor, v.farmId);
   for (const l of v.lines) if (l.harvestDate < l.stockDate) fail("invalid_input", "Ngày thu trước ngày thả");
-  const farmTanks = await db.select({ id: tanks.id }).from(tanks).where(eq(tanks.farmId, v.farmId));
+  const farmTanks = await db.select({ id: tanks.id, code: tanks.code, active: tanks.active }).from(tanks).where(eq(tanks.farmId, v.farmId));
   if (v.lines.some((l) => !farmTanks.some((t) => t.id === l.tankId))) fail("invalid_input", "Bể không thuộc trại");
+  const off = farmTanks.find((t) => !t.active && v.lines.some((l) => l.tankId === t.id));
+  if (off) fail("invalid_input", `Bể ${off.code} đã ngừng sử dụng`);
   return db.transaction(async (txRaw) => {
     const tx = txRaw as unknown as DB;
     const [cur] = await tx.select().from(plans).where(and(eq(plans.farmId, v.farmId), eq(plans.month, v.month))).orderBy(desc(plans.version)).limit(1);
@@ -50,27 +52,39 @@ export async function submitPlan(db: DB, actor: Actor, planId: number) {
   if (!p) fail("not_found");
   assertFarm(actor, p!.farmId);
   if (!["draft", "returned"].includes(p!.status)) fail("plan_not_editable");
-  const [row] = await db.update(plans).set({ status: "pending", submittedAt: new Date() }).where(eq(plans.id, planId)).returning();
-  const [f] = await db.select().from(farms).where(eq(farms.id, p!.farmId));
-  await raiseAlert(db, { type: "plan_pending", farmId: p!.farmId, title: `Kế hoạch ${p!.month} · ${f.name} chờ duyệt`, dedupeKey: `plan:${p!.id}`, notifyRoles: ["director"] });
+  return db.transaction(async (txRaw) => {
+    const tx = txRaw as unknown as DB;
+    const [row] = await tx.update(plans).set({ status: "pending", submittedAt: new Date() }).where(and(eq(plans.id, planId), inArray(plans.status, ["draft", "returned"]))).returning();
+    if (!row) return fail("plan_not_editable");
+    const [t] = await tx.select({ q: sql<number>`coalesce(sum(${planLines.stockQty}),0)::float8` }).from(planLines).where(eq(planLines.planId, planId));
+    const asked = await openApproval(tx, actor, "plan", { id: planId, title: await planTitle(tx, row), metric: Number(t.q), farmId: row.farmId, createdBy: row.createdBy });
+    return asked ? row : approvePlan(tx, actor, row); // nghiệp vụ khai không cần duyệt
+  });
+}
+
+async function planTitle(db: DB, p: typeof plans.$inferSelect) {
+  const [f] = await db.select().from(farms).where(eq(farms.id, p.farmId));
+  return `Kế hoạch ${p.month} · ${f.name} chờ duyệt`;
+}
+
+async function approvePlan(tx: DB, actor: Actor, p: typeof plans.$inferSelect) {
+  await tx.update(plans).set({ status: "superseded" }).where(and(eq(plans.farmId, p.farmId), eq(plans.month, p.month), eq(plans.status, "approved")));
+  const [row] = await tx.update(plans).set({ status: "approved", approvedAt: new Date(), approvedBy: actor.id }).where(eq(plans.id, p.id)).returning();
   return row;
 }
 
 export async function reviewPlan(db: DB, actor: Actor, planId: number, decision: "approve" | "return", reason = "") {
-  assertRole(actor, ["director"]);
   return db.transaction(async (txRaw) => {
     const tx = txRaw as unknown as DB;
-    const [p] = await tx.select().from(plans).where(eq(plans.id, planId));
+    const [p] = await tx.select().from(plans).where(eq(plans.id, planId)).for("update");
     if (!p || p.status !== "pending") fail("plan_not_editable", "Kế hoạch không ở trạng thái chờ duyệt");
-    if (decision === "return") {
-      if (!reason.trim()) fail("invalid_input", "Cần lý do trả lại");
+    const { result } = await decide(tx, actor, "plan", planId, decision, { reason, title: await planTitle(tx, p!), farmId: p!.farmId, createdBy: p!.createdBy });
+    if (result === "next") return p!;
+    if (result === "returned") {
       const [row] = await tx.update(plans).set({ status: "returned", returnReason: reason.trim() }).where(eq(plans.id, planId)).returning();
       return row;
     }
-    await tx.update(plans).set({ status: "superseded" }).where(and(eq(plans.farmId, p!.farmId), eq(plans.month, p!.month), eq(plans.status, "approved")));
-    const [row] = await tx.update(plans).set({ status: "approved", approvedAt: new Date(), approvedBy: actor.id }).where(eq(plans.id, planId)).returning();
-    await tx.update(alerts).set({ status: "closed" }).where(eq(alerts.dedupeKey, `plan:${planId}`));
-    return row;
+    return approvePlan(tx, actor, p!);
   });
 }
 
@@ -136,18 +150,28 @@ export async function overview(db: DB, today = ymd(new Date())) {
 }
 
 // ───────── NV15 Việc hằng ngày
-/** Số dòng mỗi lệnh INSERT: 8 cột/dòng → ~4000 tham số, xa trần 65535 của Postgres */
+/** Số dòng mỗi lệnh INSERT: 9 cột/dòng → ~4000 tham số, xa trần 65535 của Postgres */
 const TASK_INSERT_CHUNK = 500;
 
-/** Sinh việc theo lịch mẫu giai đoạn — idempotent (R12, AC-23).
+/** Sinh việc theo lịch mẫu giai đoạn — idempotent (R12, AC-23). Chỉ tiêu có tần suất riêng cho loại bể thì sinh việc đo riêng (R20, AC-35);
+ *  việc "Đo nước" theo lịch mẫu chỉ còn khi vẫn còn chỉ tiêu chưa khai tần suất.
  *  Chèn gộp theo khối thay vì mỗi lô một lệnh: M1 gọi hàm này mỗi lần mở, 144 lô × ~220ms tới Supabase
  *  làm phản hồi /hien-truong kéo ~68s (bug-fix-m1-stream 2026-11-15). */
 export async function generateDailyTasks(db: DB, day = ymd(new Date())) {
-  const rows = await db.select({ lot: lots, stage: stages }).from(lots).innerJoin(stages, eq(stages.id, lots.stageId)).where(eq(lots.status, "rearing"));
-  const vals = rows.flatMap(({ lot, stage }) => [
-    ...stage.feedTimes.map((slot) => ({ kind: "feed", slot, title: "Cho ăn" })),
-    ...stage.waterTimes.map((slot) => ({ kind: "water", slot, title: "Đo nước" })),
-  ].map((t) => ({ ...t, lotId: lot.id, tankId: lot.tankId, day, source: "auto" })));
+  const [rows, params, freqs] = await Promise.all([
+    db.select({ lot: lots, stage: stages, unitKind: tanks.unitKind }).from(lots).innerJoin(stages, eq(stages.id, lots.stageId)).innerJoin(tanks, eq(tanks.id, lots.tankId)).where(eq(lots.status, "rearing")),
+    db.select().from(careParams).where(eq(careParams.active, true)),
+    db.select().from(paramFrequencies).where(eq(paramFrequencies.active, true)),
+  ]);
+  const vals = rows.flatMap(({ lot, stage, unitKind }) => {
+    const own = params.flatMap((p) => { const f = freqs.find((x) => x.paramId === p.id && x.unitKind === unitKind); return f ? [{ p, f }] : []; });
+    const age = Math.round((Date.parse(day) - Date.parse(ymd(lot.stockedAt))) / 86400000);
+    return [
+      ...stage.feedTimes.map((slot) => ({ kind: "feed", param: "", slot, title: "Cho ăn" })),
+      ...(own.length < params.length ? stage.waterTimes.map((slot) => ({ kind: "water", param: "", slot, title: "Đo nước" })) : []),
+      ...own.filter(({ f }) => age >= 0 && age % f.everyDays === 0).flatMap(({ p, f }) => f.times.map((slot) => ({ kind: "water", param: p.code, slot, title: `Đo ${p.name}` }))),
+    ].map((t) => ({ ...t, lotId: lot.id, tankId: lot.tankId, day, source: "auto" }));
+  });
   let created = 0;
   for (let i = 0; i < vals.length; i += TASK_INSERT_CHUNK) {
     const ins = await db.insert(tasks).values(vals.slice(i, i + TASK_INSERT_CHUNK)).onConflictDoNothing().returning({ id: tasks.id });

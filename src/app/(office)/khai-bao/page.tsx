@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { db } from "@/lib/db/client";
+import { approvalsFor } from "@/server/approvals";
 import { fmtNum } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
 import { DECLARATION_VIEWERS, GROUP_LABEL, type CompletenessRow, type DeclarationGroup, declarationCompleteness } from "@/server/declarations";
@@ -8,20 +10,7 @@ import { ROLE_LABEL } from "@/components/status";
 export const metadata = { title: "Tổng quan khai báo" };
 export const dynamic = "force-dynamic";
 
-/** Trang sửa đã có (route cũ, chỉ admin vào được) — trang mới theo phòng ban thay dần ở E5-02..08 (ADR 0002). */
-const LEGACY_HREF: Partial<Record<CompletenessRow["key"], string>> = {
-  tanks: "/cai-dat/danh-muc", materials: "/cai-dat/danh-muc", species: "/cai-dat/danh-muc", thresholds: "/cai-dat/danh-muc",
-  users: "/cai-dat/nguoi-dung",
-};
-
-/** Trang khai báo mới (mọi vai trò xem được; nút sửa chỉ hiện cho người soạn trong trang). */
-const PAGE_HREF: Partial<Record<CompletenessRow["key"], string>> = { sites: "/khai-bao/co-so" };
-
-function StatusCell({ r }: { r: CompletenessRow }) {
-  if (r.status === "ok") return <Badge tone="ok">Đủ</Badge>;
-  if (r.status === "missing") return <Badge tone="bad">Thiếu</Badge>;
-  return <Badge tone="neu">Sắp có</Badge>;
-}
+const StatusCell = ({ r }: { r: CompletenessRow }) => (r.status === "ok" ? <Badge tone="ok">Đủ</Badge> : <Badge tone="bad">Thiếu</Badge>);
 
 export default async function DeclarationOverviewPage() {
   const actor = await requireActor(DECLARATION_VIEWERS);
@@ -29,7 +18,7 @@ export default async function DeclarationOverviewPage() {
   const rows = await declarationCompleteness(db);
   const ok = rows.filter((r) => r.status === "ok").length;
   const missing = rows.filter((r) => r.status === "missing");
-  const notBuilt = rows.filter((r) => r.status === "not_built").length;
+  const waiting = await approvalsFor(db, actor);
   const mine = rows.filter((r) => r.editors.includes(actor.role));
   const groups = Object.keys(GROUP_LABEL) as DeclarationGroup[];
 
@@ -47,7 +36,7 @@ export default async function DeclarationOverviewPage() {
         <Stat label="Đã có dữ liệu" value={fmtNum(locale, ok)} tone="ok" />
         <Stat label="Còn thiếu" value={fmtNum(locale, missing.length)} tone={missing.length ? "bad" : undefined}
           sub={missing.length ? missing.map((r) => r.label).join(", ") : "Không còn mục thiếu"} />
-        <Stat label="Sắp có" value={fmtNum(locale, notBuilt)} />
+        <Stat label="Chờ bạn duyệt" value={fmtNum(locale, waiting.length)} sub={waiting.length ? <Link href="/khai-bao/duyet" className="font-medium text-accent-ink hover:underline">Mở danh sách</Link> : undefined} />
       </div>
 
       {groups.map((g) => (
@@ -56,7 +45,8 @@ export default async function DeclarationOverviewPage() {
           <CardBody>
             <Table head={["Trang", "Phòng soạn", "Cần duyệt", "Số bản ghi", "Trạng thái", ""]}>
               {rows.filter((r) => r.group === g).map((r) => {
-                const href = PAGE_HREF[r.key] ?? (actor.role === "admin" ? LEGACY_HREF[r.key] : undefined);
+                // tài khoản đăng nhập chỉ Quản trị xem được, các trang khác ai cũng xem
+                const open = r.key !== "users" || actor.role === "admin";
                 return (
                   <tr key={r.key} data-key={r.key} data-status={r.status}>
                     <td className="font-medium">
@@ -65,9 +55,9 @@ export default async function DeclarationOverviewPage() {
                     </td>
                     <td>{r.editors.map((e) => ROLE_LABEL[e] ?? e).join(", ")}</td>
                     <td>{r.approval === true ? "Có" : r.approval === "partial" ? "Bỏ cờ cấm" : "Không"}</td>
-                    <td className="text-right">{r.count === null ? "—" : fmtNum(locale, r.count)}</td>
+                    <td className="text-right">{fmtNum(locale, r.count)}</td>
                     <td><StatusCell r={r} /></td>
-                    <td className="text-right">{href ? <LinkButton href={href} size="sm">Mở</LinkButton> : null}</td>
+                    <td className="text-right">{open ? <LinkButton href={r.href} size="sm">Mở<span className="sr-only">{` ${r.label}`}</span></LinkButton> : <span className="text-xs text-fg-2">Chỉ Quản trị</span>}</td>
                   </tr>
                 );
               })}

@@ -38,9 +38,9 @@ export async function survival30(db: DB, now = new Date()) {
 /** Vật tư dưới mức tối thiểu ở kho tổng + kho trại trong phạm vi */
 export async function lowStock(db: DB, actor: Actor, limit = 5) {
   const rows = await db.select({ wh: warehouses, m: materials, qty: sql<number>`coalesce(sum(${stockTx.qty}),0)::float8` })
-    .from(materials).innerJoin(warehouses, sql`${warehouses.farmId} is null`)
+    .from(materials).innerJoin(warehouses, sql`${warehouses.farmId} is null and ${warehouses.active}`)
     .leftJoin(stockTx, and(eq(stockTx.materialId, materials.id), eq(stockTx.warehouseId, warehouses.id)))
-    .where(and(eq(materials.banned, false), sql`${materials.minStock} > 0`))
+    .where(and(eq(materials.banned, false), eq(materials.active, true), sql`${materials.minStock} > 0`))
     .groupBy(warehouses.id, materials.id);
   void actor;
   return rows.map((r) => ({ ...r, qty: Number(r.qty) })).filter((r) => r.qty < r.m.minStock).sort((a, b) => a.qty / a.m.minStock - b.qty / b.m.minStock).slice(0, limit);

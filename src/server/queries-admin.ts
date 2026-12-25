@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { DB } from "@/lib/db/types";
 import {
-  farms, materials, planLines, plans, receiptLines, receipts, requestLines, requests, species, stages, stockCountLines,
-  stockCounts, tanks, userFarms, users, warehouses, waterThresholds,
+  employees, farms, materials, planLines, plans, receiptLines, receipts, requestLines, requests, species, stockCountLines,
+  stockCounts, suppliers, tanks, userFarms, users, warehouses,
 } from "@/lib/db/schema";
 import { canFarm } from "./access";
 import type { Actor } from "./types";
@@ -14,17 +14,15 @@ export async function farmsInScope(db: DB, actor: Actor) {
   return all.filter((f) => canFarm(actor, f.id));
 }
 
-export async function farmsWithTankCount(db: DB) {
-  return db.select({ f: farms, tanks: sql<number>`count(${tanks.id})::int` }).from(farms)
-    .leftJoin(tanks, eq(tanks.farmId, farms.id)).groupBy(farms.id).orderBy(asc(farms.code));
-}
+export const suppliersActive = (db: DB) => db.select({ id: suppliers.id, code: suppliers.code, name: suppliers.name }).from(suppliers).where(eq(suppliers.active, true)).orderBy(asc(suppliers.name));
+export const employeesActive = (db: DB) => db.select({ id: employees.id, code: employees.code, name: employees.name }).from(employees).where(eq(employees.active, true)).orderBy(asc(employees.code));
 
 export async function materialsAll(db: DB) {
-  return db.select().from(materials).orderBy(asc(materials.name));
+  return db.select().from(materials).where(eq(materials.active, true)).orderBy(asc(materials.name));
 }
 
 export async function tanksOfFarm(db: DB, farmId: number) {
-  return db.select().from(tanks).where(eq(tanks.farmId, farmId)).orderBy(asc(tanks.code));
+  return db.select().from(tanks).where(and(eq(tanks.farmId, farmId), eq(tanks.active, true))).orderBy(asc(tanks.code));
 }
 
 /** Kho người dùng được thấy (cùng luật với stockList) */
@@ -108,21 +106,10 @@ export async function defaultSurvival(db: DB) {
   return s?.v ?? 0.6;
 }
 
-// ───────── S15 Loài & giai đoạn
-export async function speciesCatalog(db: DB) {
-  const sp = await db.select().from(species).orderBy(asc(species.id));
-  const st = await db.select().from(stages).orderBy(asc(stages.speciesId), asc(stages.seq));
-  const thr = st.length ? await db.select().from(waterThresholds).where(inArray(waterThresholds.stageId, st.map((s) => s.id))) : [];
-  return sp.map((s) => ({
-    species: s,
-    stages: st.filter((x) => x.speciesId === s.id).map((x) => ({ stage: x, thresholds: thr.filter((t) => t.stageId === x.id) })),
-  }));
-}
-
 // ───────── S16 Người dùng
 export async function usersWithFarms(db: DB) {
-  const us = await db.select({ id: users.id, empCode: users.empCode, name: users.name, role: users.role, active: users.active, createdAt: users.createdAt })
-    .from(users).orderBy(asc(users.empCode));
+  const us = await db.select({ id: users.id, empCode: users.empCode, name: users.name, role: users.role, active: users.active, employeeId: users.employeeId, employeeCode: employees.code, employeeName: employees.name, createdAt: users.createdAt })
+    .from(users).leftJoin(employees, eq(employees.id, users.employeeId)).orderBy(asc(users.empCode));
   const uf = await db.select().from(userFarms);
   return us.map((u) => ({ ...u, farmIds: uf.filter((x) => x.userId === u.id).map((x) => x.farmId) }));
 }

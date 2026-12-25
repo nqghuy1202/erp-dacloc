@@ -54,8 +54,9 @@ export function Submit({ children, variant = "primary", className, disabled }: {
  * Nút gửi cho hành động KHÔNG đảo được (design-spec 12 §3): bấm → AlertDialog nêu hậu quả bằng số → xác nhận mới gửi form.
  * Dùng trong form (ActionForm); kiểm ô bắt buộc trước khi mở hộp; hộp đóng khi server trả kết quả (lỗi hiện dưới form).
  */
-export function ConfirmSubmit({ children, title, description, actionLabel, variant = "primary", className, disabled }: {
+export function ConfirmSubmit({ children, title, description, actionLabel, variant = "primary", look, label, className, disabled }: {
   children: ReactNode; title: string; description: string; actionLabel?: string; variant?: "primary" | "danger"; className?: string; disabled?: boolean;
+  /** Kiểu của nút mở hộp khi nó đứng lặp ở mọi dòng bảng (nút xác nhận vẫn theo `variant`) */ look?: "secondary" | "ghost"; /** nhãn cho nút chỉ có icon */ label?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false); // chỉ dựng hộp sau lần mở đầu
@@ -70,7 +71,7 @@ export function ConfirmSubmit({ children, title, description, actionLabel, varia
   return (
     <FormActions>
       <span ref={anchor} hidden />
-      <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} label={textOf(children)} variant={variant === "danger" ? "destructive" : "primary"} isDisabled={disabled} onClick={ask} className={className}
+      <AxButton icon={bp.icon} isIconOnly={bp.iconOnly} label={label ?? textOf(children)} variant={look ?? (variant === "danger" ? "destructive" : "primary")} isDisabled={disabled} onClick={ask} className={className}
         width={!inSheet && className?.includes("w-full") ? "100%" : undefined}>
         {bp.content}
       </AxButton>

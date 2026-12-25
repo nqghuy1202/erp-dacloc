@@ -21,7 +21,7 @@ Biên bản họp Đắc Lộc 2026-11-10 và kế hoạch Phân hệ sản xu�
 | Nhật ký thay đổi | Mọi khai báo ghi ai/gì/lúc nào | mặc định an toàn, phục vụ đánh giá GlobalGAP |
 | Logic | Giữ ADR 0001: nghiệp vụ trong `src/server/*` nhận `db`, kiểm quyền ở server, mọi bảng mới `ENABLE ROW LEVEL SECURITY` | không đổi |
 
-Cơ chế lưu phiên bản (bảng phiên bản chung hay cột trạng thái trên từng bảng) chưa chọn; chọn ở bước dựng khung của story E5-05 và ghi bổ sung ở đây.
+Cơ chế lưu phiên bản: bảng phiên bản chung, xem [ADR 0008](0008-khung-khai-bao-va-duyet.md).
 
 ## Hệ quả
 - Migration chủ yếu thêm bảng và cột nullable (cơ sở, loại đơn vị nuôi, nhà cung cấp, quy trình, định mức, thiết bị, ca/tổ, bệnh, khu, hoá chất, đơn vị quy đổi, bảng duyệt/phiên bản). Thêm giá trị vào `role` và `farm_kind` là additive.

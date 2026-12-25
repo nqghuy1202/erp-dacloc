@@ -168,7 +168,7 @@ export default async function FarmPage({ params, searchParams }: {
         </>
       ) : (
         <Card>
-          <Empty title="Chưa có bể" action={actor.role === "admin" ? <LinkButton href="/cai-dat/danh-muc">Thêm bể</LinkButton> : <span className="text-[13px] text-fg-2">Liên hệ quản trị</span>} />
+          <Empty title="Chưa có bể" action={<span className="text-[13px] text-fg-2">Phòng Kỹ thuật thêm bể ở Khai báo › Khu – ao – bể</span>} />
         </Card>
       )}
     </>

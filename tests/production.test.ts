@@ -32,7 +32,7 @@ describe("NV0 danh mục", () => {
     const rows = Array.from({ length: 8 }, (_, i) => ({ farmCode: "T1", code: `T1-N${i}`, volumeM3: 20 }));
     rows.push({ farmCode: "T1", code: "T1-B01", volumeM3: 20 }, { farmCode: "T1", code: "T1-B02", volumeM3: 20 });
     const before = (await w.db.select().from(tanks)).length;
-    const r = await importTanks(w.db, w.actors.admin, rows);
+    const r = await importTanks(w.db, { ...w.actors.admin, role: "technical" }, rows);
     expect(r.saved).toBe(8);
     expect(r.errors).toHaveLength(2);
     expect(r.errors.every((e) => e.reason === "duplicate_code")).toBe(true);

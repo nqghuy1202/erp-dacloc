@@ -2,7 +2,7 @@
 
 > Load khi: thêm route, đổi điều hướng.
 covers: src/app, src/components/shell, src/components/field
-last_verified: 2026-12-10
+last_verified: 2026-12-25
 ttl_days: 90
 
 | Route | Màn (design-spec 12) | Vai trò |
@@ -26,7 +26,9 @@ ttl_days: 90
 | /thong-bao | Thông báo, cảnh báo mở | mọi vai trò |
 | /khai-bao | S18 Tổng quan khai báo (checklist 21 trang, E5-01) | admin, rnd, technical, biosecurity, storekeeper, farm_lead, director (`DECLARATION_VIEWERS`) |
 | /khai-bao/co-so | Khai báo Cơ sở (E5-02): bảng cơ sở + trại đã gắn; mỗi cơ sở có bảng giấy xác nhận (hiệu lực/đã bị thay thế) và bảng bể theo trại của giấy hiệu lực (tổng bể, tổng diện tích); nút "Nạp giấy từ tệp" chỉ admin; trống có hướng dẫn; admin khai/sửa, vai trò khác chỉ xem; chưa đăng nhập → /dang-nhap | mọi vai trò đã đăng nhập (menu chỉ hiện cho `DECLARATION_VIEWERS`) |
-| /cai-dat/danh-muc | S15 Danh mục & import | admin |
+| /khai-bao/[trang] | Một route cho 19 trang khai báo còn lại, dựng từ `DEFS` (ADR 0008): be, kho, ca-to, phong-ban, nhan-vien, nghiep-vu · loai, chi-tieu, nguong, lich-mau, quy-trinh · vat-tu, nha-cung-cap, dinh-muc, don-vi · benh, khu-sach-ban, khu-trung, thiet-bi | `DECLARATION_VIEWERS` xem; chỉ phòng được giao thấy nút sửa (doc 05) |
+| /khai-bao/duyet | Chờ duyệt: khai báo, kế hoạch, kiểm kê đang chờ người đăng nhập duyệt; so sánh trước/sau | người duyệt của chứng từ |
+| /cai-dat/danh-muc | Chuyển hướng sang /khai-bao (S15 cũ, thay từ E5) | — |
 | /cai-dat/nguoi-dung | S16 Người dùng & quyền | admin |
 | /hien-truong | M1 Hôm nay | worker, farm_lead |
 | /hien-truong/be, /hien-truong/be/[tankId] | M3 Bể của tôi (danh sách hai nhóm Đang ương / Không có lô), M2 Ghi nhật ký | worker, farm_lead |
@@ -34,7 +36,7 @@ ttl_days: 90
 | /hien-truong/quet | M5 Quét (6 trạng thái: chờ, đang mở camera, đang quét, bị từ chối quyền, máy chưa hỗ trợ — không khung ngắm, nút Mở là nút chính —, mã lạ) | worker, farm_lead |
 | /hien-truong/toi | Tôi (tên, vai trò, mã nhân viên; Trại của tôi cho trưởng trại; ngôn ngữ; giao diện Theo máy/Sáng/Tối; đăng xuất) | worker, farm_lead |
 
-Điều hướng: sidebar văn phòng 5 nhóm (nhóm "Khai báo" thay "Cài đặt" từ E5-01: Tổng quan khai báo + Cơ sở + Danh mục + Người dùng; trang khai báo theo phòng ban thêm dần ở E5-02..08) (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (ADR 0007: nút ☰ ẩn/mở và nhớ lựa chọn; máy tính bảng dọc là dải biểu tượng + ngăn menu; điện thoại là thanh tab nổi + trang `/them`); bottom tabs hiện trường 5 mục (thanh tab nổi dạng kính `FieldTabs`; ô đang chọn tính bởi `activeTab` ở `src/lib/field/tabs.ts`: Hôm nay chỉ khi đường dẫn đúng bằng `/hien-truong`, bốn tab còn lại theo tiền tố; số chưa đọc chỉ ở ô Cảnh báo khi > 0). Khung hiện trường (`hien-truong/layout.tsx`) nạp `field.css` (ADR 0006), không thêm/bớt route; `hien-truong/error.tsx` là màn lỗi hiện trường riêng (nút Thử lại cao 48, nói ngoại tuyến + số dòng chờ khi mất mạng); dải `OfflineBanner` gắn vào từng màn ở các ticket sau. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
+Điều hướng: sidebar văn phòng gồm các nhóm vận hành, mục Tổng quan khai báo + Chờ duyệt, và 4 nhóm con khai báo A–D sinh từ `DECLARATION_PAGES` (`src/components/shell/nav.ts`, lọc theo vai trò) dựng bằng Astryx `SideNav` (ADR 0007: nút ☰ ẩn/mở và nhớ lựa chọn; máy tính bảng dọc là dải biểu tượng + ngăn menu; điện thoại là thanh tab nổi + trang `/them`); bottom tabs hiện trường 5 mục (thanh tab nổi dạng kính `FieldTabs`; ô đang chọn tính bởi `activeTab` ở `src/lib/field/tabs.ts`: Hôm nay chỉ khi đường dẫn đúng bằng `/hien-truong`, bốn tab còn lại theo tiền tố; số chưa đọc chỉ ở ô Cảnh báo khi > 0). Khung hiện trường (`hien-truong/layout.tsx`) nạp `field.css` (ADR 0006), không thêm/bớt route; `hien-truong/error.tsx` là màn lỗi hiện trường riêng (nút Thử lại cao 48, nói ngoại tuyến + số dòng chờ khi mất mạng); dải `OfflineBanner` gắn vào từng màn ở các ticket sau. Thanh trên văn phòng (`TopNav`, design-spec 12 §1b) ở đầu mọi màn `(office)`: logo, chuông → `/thong-bao`, sáng/tối (cookie `theme`), menu tài khoản (VI/EN, đăng xuất).
 
 <!-- re-verified: 2026-12-10 23:50 - /dang-nhap nhận cờ `?phien=het-han` (đúng giá trị cố định) → banner "Phiên đã hết hạn" ở cả hai bản, kèm số dòng chờ đọc phía trình duyệt; không thêm route -->
 <!-- re-verified: 2026-12-10 - ghi chú ticket 03: chỉ bỏ import Link thừa ở màn Hôm nay; route, vai trò, mục tab không đổi -->

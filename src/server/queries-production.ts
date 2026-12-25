@@ -3,9 +3,10 @@ import { and, asc, desc, eq, inArray, isNotNull, sql, type SQL } from "drizzle-o
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { DB } from "@/lib/db/types";
 import {
-  alerts, broodstocks, farms, incidents, labTests, logs, lots, materials, species, spawnBatches, stages, tanks, userFarms, users, waterThresholds,
+  alerts, broodstocks, careParams, farms, incidents, labTests, logs, lots, materials, species, spawnBatches, stages, tanks, userFarms, users,
 } from "@/lib/db/schema";
 import { type Actor, seesAllFarms } from "./types";
+import { thresholdsForLot } from "./declare/effects";
 import { textMatch } from "./text-match";
 import { ymd } from "./util";
 
@@ -102,7 +103,7 @@ export async function lotDetail(db: DB, lotId: number) {
   if (!row) return null;
   const stageList = await db.select().from(stages).where(eq(stages.speciesId, row.lot.speciesId)).orderBy(asc(stages.seq));
   const [thresholds, tests, batchRow, parents] = await Promise.all([
-    stageList.length ? db.select().from(waterThresholds).where(inArray(waterThresholds.stageId, stageList.map((s) => s.id))) : Promise.resolve([]),
+    thresholdsForLot(db, row.lot, stageList.map((s) => s.id)),
     db.select().from(labTests).where(and(eq(labTests.subjectType, "lot"), eq(labTests.subjectId, lotId))).orderBy(desc(labTests.sampledAt)),
     row.lot.batchId
       ? db.select({ batch: spawnBatches, brood: broodstocks, broodFarm: farms.name }).from(spawnBatches)
@@ -139,6 +140,13 @@ export async function lotWaterSeries(db: DB, lotId: number, limit = 500) {
   return rows.reverse();
 }
 
+/** Mọi chỉ tiêu nước, kể cả đã ngừng: nhật ký cũ vẫn hiện đúng tên và đơn vị */
+export const waterParams = (db: DB) => db.select().from(careParams).orderBy(asc(careParams.seq), asc(careParams.id));
+
+/** Bể trống lô chuyển sang được; khu và loài moveLot kiểm lại */
+export const emptyTanks = (db: DB, farmId: number) => db.select({ id: tanks.id, code: tanks.code }).from(tanks)
+  .where(and(eq(tanks.farmId, farmId), eq(tanks.status, "empty"), eq(tanks.active, true))).orderBy(asc(tanks.code));
+
 // ───────── S4 Đàn bố mẹ
 export const BROOD_PAGE = 20;
 
@@ -163,7 +171,7 @@ export async function broodstockList(db: DB, actor: Actor, f: { page: number; q?
 }
 
 export async function speciesList(db: DB) {
-  return db.select({ id: species.id, name: species.nameVi }).from(species).orderBy(asc(species.id));
+  return db.select({ id: species.id, name: species.nameVi }).from(species).where(eq(species.active, true)).orderBy(asc(species.id));
 }
 
 // ───────── S5 Mẻ đẻ
@@ -175,7 +183,7 @@ export async function spawnBoard(db: DB, actor: Actor) {
       .innerJoin(broodstocks, eq(broodstocks.id, spawnBatches.broodstockId)).innerJoin(farms, eq(farms.id, broodstocks.farmId))
       .where(and(eq(spawnBatches.status, "open"), farmScope(actor, broodstocks.farmId))).orderBy(desc(spawnBatches.spawnedAt)),
     db.select({ id: tanks.id, code: tanks.code, farmId: tanks.farmId, farmName: farms.name }).from(tanks).innerJoin(farms, eq(farms.id, tanks.farmId))
-      .where(and(eq(tanks.status, "empty"), eq(farms.kind, "hatchery"), farmScope(actor, tanks.farmId))).orderBy(sql`length(${farms.code})`, asc(farms.code), asc(tanks.code)),
+      .where(and(eq(tanks.status, "empty"), eq(tanks.active, true), eq(farms.kind, "hatchery"), farmScope(actor, tanks.farmId))).orderBy(sql`length(${farms.code})`, asc(farms.code), asc(tanks.code)),
     db.select({ id: users.id, name: users.name, empCode: users.empCode, farmId: userFarms.farmId }).from(users)
       .innerJoin(userFarms, eq(userFarms.userId, users.id))
       .where(and(eq(users.role, "worker"), eq(users.active, true), farmScope(actor, userFarms.farmId))).orderBy(asc(users.name)),

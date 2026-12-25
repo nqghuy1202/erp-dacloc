@@ -6,6 +6,16 @@ import { Field, Input, Select } from "@/components/ui/fields";
 
 type Act = (prev: ActionState, f: FormData) => Promise<ActionState>;
 type Farm = { id: number; name: string; code: string };
+type Employee = Farm;
+
+const EmployeeSelect = ({ employees, selected }: { employees: Employee[]; selected?: number | null }) => (
+  <Field label="Nhân viên" hint="Cần khi người này được khai làm người duyệt. Chỉ hiện nhân viên chưa có tài khoản">
+    <Select name="employeeId" defaultValue={selected ?? ""}>
+      <option value="">Không gắn</option>
+      {employees.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.name}</option>)}
+    </Select>
+  </Field>
+);
 
 function FarmChecks({ farms, selected }: { farms: Farm[]; selected?: number[] }) {
   if (!farms.length) return <div className="text-[13px] text-fg-2">Chưa có trại</div>;
@@ -22,7 +32,7 @@ function FarmChecks({ farms, selected }: { farms: Farm[]; selected?: number[] })
   );
 }
 
-export function NewUserSheet({ action, farms, roles }: { action: Act; farms: Farm[]; roles: [string, string][] }) {
+export function NewUserSheet({ action, farms, roles, employees }: { action: Act; farms: Farm[]; roles: [string, string][]; employees: Employee[] }) {
   return (
     <Sheet title="Thêm người dùng" trigger={<><UserPlus size={16} />Thêm người dùng</>}>
       {(close) => (
@@ -36,6 +46,7 @@ export function NewUserSheet({ action, farms, roles }: { action: Act; farms: Far
             </Select>
           </Field>
           <Field label="Mật khẩu ban đầu" hint="Tối thiểu 8 ký tự"><Input name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" /></Field>
+          <EmployeeSelect employees={employees} />
           <FarmChecks farms={farms} />
           <Submit>Thêm người dùng</Submit>
         </ActionForm>
@@ -51,6 +62,20 @@ export function FarmsSheet({ action, userId, name, farms, selected }: { action: 
         <ActionForm action={action} onDone={close} resetOnSuccess={false} className="flex flex-col gap-4">
           <input type="hidden" name="userId" value={userId} />
           <FarmChecks farms={farms} selected={selected} />
+          <Submit>Lưu</Submit>
+        </ActionForm>
+      )}
+    </Sheet>
+  );
+}
+
+export function EmployeeSheet({ action, userId, name, employees, selected }: { action: Act; userId: number; name: string; employees: Employee[]; selected: number | null }) {
+  return (
+    <Sheet title={`Nhân viên của tài khoản ${name}`} variant="secondary" trigger={employees.find((e) => e.id === selected)?.name ?? "Gắn"}>
+      {(close) => (
+        <ActionForm action={action} onDone={close} resetOnSuccess={false} className="flex flex-col gap-4">
+          <input type="hidden" name="userId" value={userId} />
+          <EmployeeSelect employees={employees} selected={selected} />
           <Submit>Lưu</Submit>
         </ActionForm>
       )}

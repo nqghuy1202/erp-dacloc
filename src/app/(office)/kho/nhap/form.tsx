@@ -16,7 +16,7 @@ let seq = 1;
 const blank = (): Line => ({ key: seq++, materialId: "", qty: "", unitCost: "", supplierLot: "", expiry: "" });
 const n = (s: string) => { const v = Number(s.replace(",", ".")); return Number.isFinite(v) ? v : 0; };
 
-export function ReceiptForm({ action, materials, locale, crumb }: { action: Act; materials: Mat[]; locale: Locale; crumb: ReactNode }) {
+export function ReceiptForm({ action, materials, suppliers, locale, crumb }: { action: Act; materials: Mat[]; suppliers: { id: number; code: string; name: string }[]; locale: Locale; crumb: ReactNode }) {
   const router = useRouter();
   const [lines, setLines] = useState<Line[]>(() => [blank()]);
   const [head, setHead] = useState({ supplier: "", docNo: "" });
@@ -45,7 +45,14 @@ export function ReceiptForm({ action, materials, locale, crumb }: { action: Act;
       <Card className="mb-6">
         <CardHeader title="Thông tin chung" />
         <CardBody className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nhà cung cấp"><Input name="supplier" required maxLength={120} autoComplete="organization" value={head.supplier} onChange={(e) => setHead((h) => ({ ...h, supplier: e.target.value }))} /></Field>
+          {suppliers.length ? (
+            <Field label="Nhà cung cấp">
+              <Select name="supplierId" required value={head.supplier} onChange={(e) => setHead((h) => ({ ...h, supplier: e.target.value }))}>
+                <option value="">Chọn nhà cung cấp</option>
+                {suppliers.map((s) => <option key={s.id} value={s.id}>{s.code} · {s.name}</option>)}
+              </Select>
+            </Field>
+          ) : <Field label="Nhà cung cấp"><Input name="supplier" required maxLength={120} autoComplete="organization" value={head.supplier} onChange={(e) => setHead((h) => ({ ...h, supplier: e.target.value }))} /></Field>}
           <Field label="Số chứng từ"><Input name="docNo" maxLength={60} value={head.docNo} onChange={(e) => setHead((h) => ({ ...h, docNo: e.target.value }))} /></Field>
         </CardBody>
       </Card>

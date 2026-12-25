@@ -233,11 +233,11 @@ describe("E5-02 mã số nhận diện và đối tượng đăng ký chỉ ghi 
     expect(before.identCode).toBe(ROWS[0].identCode);
 
     const hack = { identCode: "HACK", registeredSpeciesId: 999, certId: 999 };
-    const r = await importTanks(w.db, w.admin, [{ farmCode: "T1", code: "T1-B01", volumeM3: 5, ...hack } as never]);
+    const r = await importTanks(w.db, { ...w.admin, role: "technical" }, [{ farmCode: "T1", code: "T1-B01", volumeM3: 5, ...hack } as never]);
     expect(r.errors.map((e) => e.reason)).toEqual(["duplicate_code"]);
     expect(await snap()).toEqual(before);
 
-    const r2 = await importTanks(w.db, w.admin, [{ farmCode: "T1", code: "T1-B77", volumeM3: 10, ...hack } as never]);
+    const r2 = await importTanks(w.db, { ...w.admin, role: "technical" }, [{ farmCode: "T1", code: "T1-B77", volumeM3: 10, ...hack } as never]);
     expect(r2.saved).toBe(1);
     expect((await w.db.select().from(tanks).where(eq(tanks.code, "T1-B77")))[0]).toMatchObject({ identCode: null, registeredSpeciesId: null, certId: null, volumeM3: 10 });
     expect(await snap()).toEqual(before);

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db/client";
 import { fmtDate, fmtNum } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
+import { canDecide } from "@/server/approvals";
 import { countDetail } from "@/server/queries-admin";
 import { Card, CardBody, Empty, PageHeader, Table } from "@/components/ui";
 import { ActionForm, Submit } from "@/components/ui/client";
@@ -33,7 +34,7 @@ export default async function CountDetailPage({ params }: { params: Promise<{ id
   }
   const { c, wh, lines } = d;
   const canCount = c.status === "counting" && (actor.role === "storekeeper" || actor.role === "admin");
-  const canApprove = c.status === "pending_approval" && ["farm_lead", "director", "admin"].includes(actor.role);
+  const canApprove = c.status === "pending_approval" && await canDecide(db, actor, "count", c.id);
   const rows = lines.map(({ l, m }) => {
     const actual = l.actualQty ?? null;
     const r = actual == null ? null : diffRatio(l.bookQty, actual);

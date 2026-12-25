@@ -28,7 +28,7 @@ export async function savePlanAction(_: ActionState, f: FormData): Promise<Actio
 
 export async function reviewPlanAction(_: ActionState, f: FormData): Promise<ActionState> {
   return run(async () => {
-    const actor = await requireActor(["director"]);
+    const actor = await requireActor() /* người duyệt theo cấu hình, reviewPlan kiểm */;
     const id = num(f, "planId");
     if (!id || !Number.isInteger(id) || id <= 0) fail("invalid_input", "Thiếu mã kế hoạch");
     const decision = str(f, "decision") === "return" ? "return" : "approve";

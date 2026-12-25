@@ -6,28 +6,27 @@ import { enqueue, flush } from "@/lib/outbox";
 import { toast } from "@/components/ui/form";
 import { cn } from "@/components/ui/cn";
 import { FIELD_BTN } from "@/components/field/ui";
-import { checkFeed, checkLoss, checkWater, lossCount, showNum, stepQty, waterState, type Range, type WaterParam } from "@/lib/field/log";
+import { checkFeed, checkLoss, checkWater, lossCount, showNum, stepQty, waterState, type Range } from "@/lib/field/log";
 
 type Kind = "feed" | "water" | "loss";
 type Mat = { id: number; name: string; unit: string; group: string };
-const PARAMS: readonly (readonly [WaterParam, string, string])[] = [["ph", "pH", ""], ["temp", "Nhiệt độ", "°C"], ["salinity", "Độ mặn", "‰"], ["do", "DO", "mg/L"]];
+/** Chỉ tiêu đang theo dõi (Khai báo › Chỉ tiêu); limits = khoảng đo được */
+type Param = { code: string; name: string; unit: string; limits: Range };
 
-export function LogForm({ tankId, taskId, initialKind, materials, thresholds, lastFeed, next, estimated }: {
-  tankId: number; taskId?: number; initialKind: Kind; materials: Mat[]; thresholds: Record<string, [number, number]>;
+export function LogForm({ tankId, taskId, initialKind, materials, params, thresholds: thr, lastFeed, next, estimated }: {
+  tankId: number; taskId?: number; initialKind: Kind; materials: Mat[]; params: Param[]; thresholds: Record<string, Range | undefined>;
   lastFeed: { materialId: number | null; qty: number | null; at: string; by: string } | null; next: { id: number; code: string } | null; estimated: number;
 }) {
   const router = useRouter();
   const [kind, setKind] = useState<Kind>(initialKind);
   const feeds = materials.filter((m) => m.group === "feed");
-  const [mat, setMat] = useState<number | undefined>(lastFeed?.materialId ?? feeds[0]?.id);
+  const [mat, setMat] = useState<number | undefined>((materials.find((m) => m.id === lastFeed?.materialId) ?? feeds[0])?.id);
   const [qty, setQty] = useState(lastFeed?.qty ? showNum(lastFeed.qty) : "0,5");
   const [water, setWater] = useState<Record<string, string>>({});
   const [loss, setLoss] = useState("1");
   const [busy, setBusy] = useState(false);
   const unit = materials.find((m) => m.id === mat)?.unit ?? "kg";
-  const thr = thresholds as Partial<Record<WaterParam, Range>>;
-
-  const states = useMemo(() => Object.fromEntries(PARAMS.map(([k]) => [k, waterState(water[k] ?? "", k, thr[k])])), [water, thr]);
+  const states = useMemo(() => Object.fromEntries(params.map((p) => [p.code, waterState(water[p.code] ?? "", p.limits, thr[p.code])])), [water, params, thr]);
 
   const step = (d: number) => setQty((q) => stepQty(q, d));
 
@@ -39,7 +38,7 @@ export function LogForm({ tankId, taskId, initialKind, materials, thresholds, la
       if (!r.ok) return toast(r.message, "bad");
       item = { ...base, kind, ...r.value };
     } else if (kind === "water") {
-      const r = checkWater(water, thr);
+      const r = checkWater(water, Object.fromEntries(params.map((p) => [p.code, p.limits])));
       if (!r.ok) return toast(r.message, "bad");
       item = { ...base, kind, water: r.value };
     } else {
@@ -96,7 +95,7 @@ export function LogForm({ tankId, taskId, initialKind, materials, thresholds, la
       {kind === "water" ? (
         <>
           <div className="hf-wgrid hf-mt">
-            {PARAMS.map(([k, label, u]) => {
+            {params.map(({ code: k, name: label, unit: u }) => {
               const st = states[k]; const t = thr[k]; const bad = st === "out" || st === "invalid";
               return (
                 <div key={k} className="hf-wcard">

@@ -57,10 +57,10 @@ export function Field({ label, children, hint, error }: { label: string; childre
   );
 }
 
-/** Nhãn trợ năng: theo Field, rồi aria-label, rồi placeholder. */
+/** Nhãn trợ năng: aria-label riêng của ô (hai ô chung một Field), rồi Field, rồi placeholder. */
 function useLabel(p: { "aria-label"?: string; placeholder?: string; name?: string }) {
   const ctx = useContext(FieldCtx);
-  return { ctx, label: ctx?.label ?? p["aria-label"] ?? p.placeholder ?? p.name ?? "" };
+  return { ctx, label: p["aria-label"] ?? ctx?.label ?? p.placeholder ?? p.name ?? "" };
 }
 
 /** Giữ giá trị cho ô không kiểm soát và trả về giá trị ban đầu khi form bị reset (ActionForm reset sau khi lưu). */
@@ -119,7 +119,7 @@ export function Textarea(p: ComponentProps<"textarea">) {
         onChange={(val) => { if (!controlled) setV(val); p.onChange?.(fakeEvent<HTMLTextAreaElement>(val)); }}
         isRequired={!!p.required} isDisabled={p.disabled} placeholder={p.placeholder} rows={p.rows}
         maxLength={p.maxLength} htmlMaxLength={p.maxLength} status={ctx?.invalid ? { type: "error" } : undefined}
-        aria-describedby={ctx?.describedBy} />
+        aria-describedby={ctx?.describedBy} {...({ required: p.required } as Record<string, unknown>)} />
     </>
   );
 }

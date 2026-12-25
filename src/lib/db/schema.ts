@@ -48,6 +48,15 @@ export const tanks = pgTable("tanks", {
   registeredSpeciesId: integer("registered_species_id").references(() => species.id),
   certId: integer("cert_id").references(() => siteCertificates.id),
   status: tankStatusEnum("status").notNull().default("empty"),
+  /** Loại đơn vị nuôi (TANK_KINDS ở src/server/declare/defs.ts); null = bể có trước E5-02, chưa khai */
+  unitKind: text("unit_kind"),
+  depthM: doublePrecision("depth_m"),
+  system: text("system"),
+  zoneId: integer("zone_id").references((): AnyPgColumn => zones.id),
+  waterSource: text("water_source"),
+  drainTo: text("drain_to"),
+  mapPosition: text("map_position"),
+  active: boolean("active").notNull().default(true),
 }, (t) => [
   index("tanks_farm_idx").on(t.farmId),
   uniqueIndex("tanks_ident_code_uq").on(t.identCode).where(sql`${t.identCode} is not null`),
@@ -65,7 +74,9 @@ export const species = pgTable("species", {
   standardSurvival: doublePrecision("standard_survival").notNull().default(0.6),
   harvestMinStageSeq: integer("harvest_min_stage_seq").notNull().default(1),
   pcrValidDays: integer("pcr_valid_days").notNull().default(3),
+  /** Bản chiếu của các bệnh đã duyệt (bảng diseases); chỉ ghi khi duyệt khai báo bệnh */
   requiredDiseases: text("required_diseases").array().notNull().default(sql`'{}'::text[]`),
+  active: boolean("active").notNull().default(true),
 });
 
 /** Chuỗi giai đoạn theo loài; feedTimes/waterTimes = lịch mẫu "HH:MM" cho NV15 */
@@ -97,6 +108,7 @@ export const materials = pgTable("materials", {
   group: text("group").notNull().default("feed"), // feed | chemical | drug | probiotic | other
   banned: boolean("banned").notNull().default(false),
   minStock: doublePrecision("min_stock").notNull().default(0),
+  active: boolean("active").notNull().default(true),
 });
 
 export const warehouses = pgTable("warehouses", {
@@ -104,6 +116,8 @@ export const warehouses = pgTable("warehouses", {
   code: text("code").notNull().unique(),
   name: text("name").notNull(),
   farmId: integer("farm_id").references(() => farms.id), // null = kho tổng
+  address: text("address"),
+  active: boolean("active").notNull().default(true),
 });
 
 // ───────── Người dùng & quyền (R1)
@@ -114,6 +128,8 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull(),
   active: boolean("active").notNull().default(true),
+  /** Tài khoản gắn vào hồ sơ nhân viên, tối đa một tài khoản mỗi nhân viên (AC-52) */
+  employeeId: integer("employee_id").unique().references((): AnyPgColumn => employees.id),
   createdAt: created(),
 });
 
@@ -173,6 +189,9 @@ export const lots = pgTable("lots", {
   status: text("status").notNull().default("rearing"), // rearing | harvested | cancelled
   costTotal: doublePrecision("cost_total").notNull().default(0),
   closedAt: ts("closed_at"),
+  /** Quy trình và phiên bản lúc mở lô (AC-34) */
+  processId: integer("process_id").references((): AnyPgColumn => processes.id),
+  processVersion: integer("process_version"),
 }, (t) => [
   index("lots_farm_idx").on(t.farmId),
   // R4: tối đa 1 lô đang ương mỗi bể
@@ -298,6 +317,7 @@ export const receipts = pgTable("receipts", {
   code: text("code").notNull().unique(),
   warehouseId: integer("warehouse_id").notNull().references(() => warehouses.id),
   supplier: text("supplier").notNull(),
+  supplierId: integer("supplier_id").references((): AnyPgColumn => suppliers.id),
   docNo: text("doc_no").notNull().default(""),
   status: text("status").notNull().default("final"), // final | void
   createdBy: integer("created_by").references(() => users.id),
@@ -386,6 +406,8 @@ export const tasks = pgTable("tasks", {
   day: date("day", { mode: "string" }).notNull(),
   slot: text("slot").notNull(), // HH:MM
   kind: text("kind").notNull(), // feed | water | custom
+  /** Chỉ tiêu cần đo (AC-35); rỗng = việc theo lịch mẫu của giai đoạn */
+  param: text("param").notNull().default(""),
   title: text("title").notNull(),
   source: text("source").notNull().default("auto"), // auto | manual
   assigneeId: integer("assignee_id").references(() => users.id),
@@ -395,7 +417,7 @@ export const tasks = pgTable("tasks", {
 }, (t) => [
   index("tasks_day_idx").on(t.day),
   // R12: việc tự sinh không trùng
-  uniqueIndex("tasks_auto_unique").on(t.lotId, t.kind, t.day, t.slot).where(sql`source = 'auto'`),
+  uniqueIndex("tasks_auto_unique").on(t.lotId, t.kind, t.param, t.day, t.slot).where(sql`source = 'auto'`),
 ]);
 
 export const RLS_TABLES = [
@@ -409,7 +431,7 @@ export const RLS_TABLES = [
 export const auditLog = pgTable("audit_log", {
   id: serial("id").primaryKey(),
   actorId: integer("actor_id").notNull().references(() => users.id),
-  action: text("action").notNull(), // create | update
+  action: text("action").notNull(), // create | update | delete
   entity: text("entity").notNull(), // vd "site"
   entityId: text("entity_id").notNull(),
   before: jsonb("before"),
@@ -447,4 +469,249 @@ export const siteCertificates = pgTable("site_certificates", {
   uniqueIndex("site_certificates_no_issuer_uq").on(t.certNo, t.issuer),
   index("site_certificates_site_idx").on(t.siteId),
   check("site_certificates_status_chk", sql`${t.status} in ('active', 'superseded')`),
+]);
+
+// ───────── Khai báo (E5-02..08, ADR 0002, ADR 0008)
+const active = () => boolean("active").notNull().default(true);
+const intArray = (name: string) => integer(name).array().notNull().default(sql`'{}'::int[]`);
+
+export const units = pgTable("units", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  baseUnitId: integer("base_unit_id").references((): AnyPgColumn => units.id),
+  /** 1 đơn vị này = factor × đơn vị gốc */
+  factor: doublePrecision("factor"),
+  active: active(),
+});
+
+export const suppliers = pgTable("suppliers", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  taxId: text("tax_id"),
+  contact: text("contact"),
+  phone: text("phone"),
+  email: text("email"),
+  address: text("address"),
+  active: active(),
+});
+
+export const materialNorms = pgTable("material_norms", {
+  id: serial("id").primaryKey(),
+  stageId: integer("stage_id").notNull().references(() => stages.id),
+  materialId: integer("material_id").notNull().references(() => materials.id),
+  /** Lượng cho 1 triệu con mỗi ngày (AC-42) */
+  qtyPerMillionDay: doublePrecision("qty_per_million_day").notNull(),
+  note: text("note"),
+  active: active(),
+}, (t) => [uniqueIndex("material_norms_uq").on(t.stageId, t.materialId)]);
+
+export const careParams = pgTable("care_params", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(), // chữ thường, là khoá trong logs.data và water_thresholds.param
+  name: text("name").notNull(),
+  unit: text("unit"),
+  /** Giới hạn vật lý: ngoài khoảng này là nhập sai, không phải vượt ngưỡng */
+  hardMin: doublePrecision("hard_min").notNull().default(0),
+  hardMax: doublePrecision("hard_max").notNull(),
+  seq: integer("seq").notNull().default(100),
+  active: active(),
+});
+
+export const paramFrequencies = pgTable("param_frequencies", {
+  id: serial("id").primaryKey(),
+  paramId: integer("param_id").notNull().references(() => careParams.id),
+  unitKind: text("unit_kind").notNull(),
+  everyDays: integer("every_days").notNull().default(1),
+  times: text("times").array().notNull(),
+  active: active(),
+}, (t) => [uniqueIndex("param_frequencies_uq").on(t.paramId, t.unitKind)]);
+
+export const departments = pgTable("departments", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  active: active(),
+});
+
+export const positions = pgTable("positions", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  departmentId: integer("department_id").references(() => departments.id),
+  active: active(),
+});
+
+export const shifts = pgTable("shifts", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  farmId: integer("farm_id").notNull().references(() => farms.id),
+  startTime: text("start_time").notNull(),
+  endTime: text("end_time").notNull(),
+  leadEmployeeId: integer("lead_employee_id").references((): AnyPgColumn => employees.id),
+  active: active(),
+});
+
+export const employees = pgTable("employees", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  departmentId: integer("department_id").references(() => departments.id),
+  positionId: integer("position_id").references(() => positions.id),
+  siteId: integer("site_id").references(() => sites.id),
+  farmId: integer("farm_id").references(() => farms.id),
+  shiftId: integer("shift_id").references(() => shifts.id),
+  phone: text("phone"),
+  email: text("email"),
+  active: active(),
+});
+
+export const diseases = pgTable("diseases", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(), // cũng là tên chỉ tiêu trên phiếu xét nghiệm
+  name: text("name").notNull(),
+  method: text("method"),
+  sampleType: text("sample_type"),
+  /** Loài bắt buộc xét nghiệm bệnh này */
+  speciesIds: intArray("species_ids"),
+  active: active(),
+  version: integer("version").notNull().default(1),
+});
+
+export const zones = pgTable("zones", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  farmId: integer("farm_id").references(() => farms.id),
+  /** Mức an toàn: 1 thấp nhất (R17) */
+  level: integer("level").notNull(),
+  checkpoints: text("checkpoints"),
+  active: active(),
+  version: integer("version").notNull().default(1),
+});
+
+export const disinfections = pgTable("disinfections", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  materialId: integer("material_id").references(() => materials.id),
+  target: text("target").notNull(),
+  concentration: text("concentration"),
+  contactMinutes: integer("contact_minutes"),
+  steps: text("steps").notNull(),
+  active: active(),
+  version: integer("version").notNull().default(1),
+});
+
+export const equipment = pgTable("equipment", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  kind: text("kind").notNull(),
+  farmId: integer("farm_id").references(() => farms.id),
+  tankId: integer("tank_id").references(() => tanks.id),
+  serial: text("serial"),
+  boughtOn: date("bought_on", { mode: "string" }),
+  maintainEveryDays: integer("maintain_every_days"),
+  lastMaintainedOn: date("last_maintained_on", { mode: "string" }),
+  status: text("status").notNull().default("ok"), // ok | repair | broken
+  active: active(),
+});
+
+export type ProcessStep = {
+  code: string; name: string; input: string | null; output: string | null;
+  evidence: "none" | "pcr_negative" | "document"; validDays: number | null;
+};
+export const processes = pgTable("processes", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  speciesId: integer("species_id").notNull().references(() => species.id),
+  steps: jsonb("steps").$type<ProcessStep[]>().notNull(),
+  active: active(),
+  version: integer("version").notNull().default(1),
+});
+
+/** Bước quy trình đã hoàn tất của lô (R18) */
+export const lotSteps = pgTable("lot_steps", {
+  lotId: integer("lot_id").notNull().references(() => lots.id),
+  stepCode: text("step_code").notNull(),
+  evidence: text("evidence"),
+  testId: integer("test_id").references(() => labTests.id),
+  doneBy: integer("done_by").notNull().references(() => users.id),
+  doneAt: ts("done_at").notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.lotId, t.stepCode] })]);
+
+/** Lịch sử chuyển bể: dòng nhật ký ghi lúc mất mạng tìm đúng lô theo giờ ghi */
+export const lotMoves = pgTable("lot_moves", {
+  id: serial("id").primaryKey(),
+  lotId: integer("lot_id").notNull().references(() => lots.id),
+  fromTankId: integer("from_tank_id").notNull().references(() => tanks.id),
+  toTankId: integer("to_tank_id").notNull().references(() => tanks.id),
+  movedBy: integer("moved_by").notNull().references(() => users.id),
+  movedAt: ts("moved_at").notNull().defaultNow(),
+}, (t) => [index("lot_moves_from_idx").on(t.fromTankId, t.movedAt)]);
+
+export type WorkflowLevel = { primaryId: number; backupId: number | null; minValue: number | null };
+/** Khai báo nghiệp vụ (NV0f). mode: default = duyệt theo vai trò như trước, levels = theo cấp khai, none = không cần duyệt */
+export const workflows = pgTable("workflows", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull().unique(), // declaration | plan | count | receipt | request
+  mode: text("mode").notNull().default("default"),
+  levels: jsonb("levels").$type<WorkflowLevel[]>().notNull().default([]),
+  /** vd "PN-{YYMM}-{####}"; null = mã ngẫu nhiên như trước */
+  numbering: text("numbering"),
+});
+
+/** Số đã cấp theo từng tiền tố đã điền ngày; chỉ tăng (R23) */
+export const docCounters = pgTable("doc_counters", {
+  key: text("key").primaryKey(),
+  last: integer("last").notNull(),
+});
+
+/** Cấp duyệt chụp lại lúc gửi (R22): theo nhân viên cụ thể hoặc theo vai trò mặc định */
+export type ApprovalLevel = { employeeIds: number[] } | { roles: string[] };
+export const approvals = pgTable("approvals", {
+  id: serial("id").primaryKey(),
+  workflowKey: text("workflow_key").notNull(),
+  docId: integer("doc_id").notNull(),
+  levels: jsonb("levels").$type<ApprovalLevel[]>().notNull(),
+  currentLevel: integer("current_level").notNull().default(1),
+  status: text("status").notNull().default("pending"), // pending | approved | returned
+  /** R21: cả người lập chứng từ lẫn người bấm gửi đều không được duyệt */
+  createdBy: integer("created_by").references(() => users.id),
+  submittedBy: integer("submitted_by").references(() => users.id),
+  createdAt: created(),
+}, (t) => [uniqueIndex("approvals_one_pending").on(t.workflowKey, t.docId).where(sql`status = 'pending'`)]);
+
+export const approvalSteps = pgTable("approval_steps", {
+  id: serial("id").primaryKey(),
+  approvalId: integer("approval_id").notNull().references(() => approvals.id),
+  level: integer("level").notNull(),
+  approverId: integer("approver_id").notNull().references(() => users.id),
+  decision: text("decision").notNull(), // approve | return
+  reason: text("reason"),
+  at: created(),
+});
+
+/** Bản nháp và lịch sử phiên bản của khai báo cần duyệt (R13): before → payload; entity_id trống khi là mục mới chưa duyệt */
+export const declarationRevisions = pgTable("declaration_revisions", {
+  id: serial("id").primaryKey(),
+  entity: text("entity").notNull(),
+  entityId: integer("entity_id"),
+  version: integer("version").notNull(),
+  label: text("label").notNull(),
+  before: jsonb("before").$type<Record<string, unknown> | null>(),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  reason: text("reason"),
+  status: text("status").notNull().default("pending"), // pending | approved | returned
+  returnReason: text("return_reason"),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+  createdAt: created(),
+  decidedAt: ts("decided_at"),
+}, (t) => [
+  index("declaration_revisions_entity_idx").on(t.entity, t.entityId),
+  uniqueIndex("declaration_revisions_one_pending").on(t.entity, t.entityId).where(sql`status = 'pending'`),
 ]);

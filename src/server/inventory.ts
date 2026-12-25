@@ -2,14 +2,14 @@ import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { DB } from "@/lib/db/types";
 import {
-  lots, materials, receiptLines, receipts, requestLines, requests, stockCountLines, stockCounts, stockLots, stockTx, warehouses,
+  lots, materials, receiptLines, receipts, requestLines, requests, stockCountLines, stockCounts, stockLots, stockTx, suppliers, warehouses,
 } from "@/lib/db/schema";
 import { assertFarm, assertRole } from "./access";
 import { raiseAlert } from "./alerts";
+import { decide, nextCode, openApproval } from "./approvals";
 import { fail } from "./errors";
 import type { Actor } from "./types";
 import { seesAllFarms } from "./types";
-import { makeCode } from "./util";
 
 export const COUNT_TOLERANCE = 0.02; // H9: lệch > 2% cần duyệt
 
@@ -28,13 +28,13 @@ async function avgCost(db: DB, warehouseId: number, materialId: number) {
 }
 
 export async function farmWarehouse(db: DB, farmId: number) {
-  const [w] = await db.select().from(warehouses).where(eq(warehouses.farmId, farmId));
+  const [w] = await db.select().from(warehouses).where(and(eq(warehouses.farmId, farmId), eq(warehouses.active, true))).orderBy(asc(warehouses.id)).limit(1);
   if (!w) fail("not_found", "Trại chưa có kho");
   return w!;
 }
 
 export async function centralWarehouse(db: DB) {
-  const [w] = await db.select().from(warehouses).where(isNull(warehouses.farmId)).orderBy(asc(warehouses.id)).limit(1);
+  const [w] = await db.select().from(warehouses).where(and(isNull(warehouses.farmId), eq(warehouses.active, true))).orderBy(asc(warehouses.id)).limit(1);
   if (!w) fail("not_found", "Chưa có kho tổng");
   return w!;
 }
@@ -53,7 +53,7 @@ export async function stockList(db: DB, actor: Actor, warehouseId?: number) {
   const has = new Set(rows.map((r) => `${r.warehouseId}:${r.materialId}`));
   for (const w of visible.filter((x) => x.farmId == null && ids.includes(x.id))) {
     for (const m of mats) {
-      if (!m.banned && m.minStock > 0 && !has.has(`${w.id}:${m.id}`)) rows.push({ warehouseId: w.id, materialId: m.id, qty: 0 });
+      if (m.active && !m.banned && m.minStock > 0 && !has.has(`${w.id}:${m.id}`)) rows.push({ warehouseId: w.id, materialId: m.id, qty: 0 });
     }
   }
   const lotsRows = await db.select().from(stockLots).where(and(inArray(stockLots.warehouseId, ids), gt(stockLots.qtyRemaining, 0))).orderBy(asc(stockLots.expiry));
@@ -67,10 +67,17 @@ export async function stockList(db: DB, actor: Actor, warehouseId?: number) {
   };
 }
 
+/** R14: vật tư đã ngừng không vào chứng từ mới */
+function assertInUse(mats: (typeof materials.$inferSelect)[]) {
+  const off = mats.filter((m) => !m.active);
+  if (off.length) fail("invalid_input", `Vật tư đã ngừng sử dụng: ${off.map((m) => m.name).join(", ")}`);
+}
+
 // ───────── NV8 Phiếu nhập
 export const receiptInput = z.object({
   warehouseId: z.coerce.number().int().positive().optional(),
-  supplier: z.string().trim().min(1).max(120),
+  supplier: z.string().trim().max(120).default(""),
+  supplierId: z.coerce.number().int().positive().optional(),
   docNo: z.string().trim().max(60).default(""),
   lines: z.array(z.object({
     materialId: z.coerce.number().int().positive(), qty: z.coerce.number().positive(), unitCost: z.coerce.number().min(0),
@@ -81,14 +88,21 @@ export const receiptInput = z.object({
 export async function createReceipt(db: DB, actor: Actor, input: z.input<typeof receiptInput>) {
   assertRole(actor, ["storekeeper"]);
   const v = receiptInput.parse(input);
+  if (v.supplierId) {
+    const [s] = await db.select().from(suppliers).where(eq(suppliers.id, v.supplierId));
+    if (!s?.active) fail("invalid_input", "Nhà cung cấp không còn sử dụng");
+    v.supplier = s!.name;
+  }
+  if (!v.supplier) fail("invalid_input", "Chọn nhà cung cấp");
   const wh = v.warehouseId ? (await db.select().from(warehouses).where(eq(warehouses.id, v.warehouseId)))[0] : await centralWarehouse(db);
-  if (!wh) fail("not_found", "Không tìm thấy kho");
+  if (!wh?.active) fail("not_found", "Không tìm thấy kho đang dùng");
   const mats = await db.select().from(materials).where(inArray(materials.id, v.lines.map((l) => l.materialId)));
   const banned = mats.filter((m) => m.banned);
   if (banned.length) fail("banned_material", `Vật tư cấm dùng: ${banned.map((b) => b.name).join(", ")}`, { materialIds: banned.map((b) => b.id) });
   if (mats.length !== new Set(v.lines.map((l) => l.materialId)).size) fail("not_found", "Có vật tư không tồn tại");
+  assertInUse(mats);
   return db.transaction(async (tx) => {
-    const [r] = await tx.insert(receipts).values({ code: makeCode("PN"), warehouseId: wh!.id, supplier: v.supplier, docNo: v.docNo, createdBy: actor.id }).returning();
+    const [r] = await tx.insert(receipts).values({ code: await nextCode(tx as unknown as DB, "receipt"), warehouseId: wh!.id, supplier: v.supplier, supplierId: v.supplierId, docNo: v.docNo, createdBy: actor.id }).returning();
     for (const l of v.lines) {
       await tx.insert(receiptLines).values({ receiptId: r.id, ...l, expiry: l.expiry ?? null });
       const [sl] = await tx.insert(stockLots).values({ warehouseId: wh!.id, materialId: l.materialId, supplierLot: l.supplierLot, expiry: l.expiry ?? null, qtyRemaining: l.qty, unitCost: l.unitCost }).returning();
@@ -111,8 +125,9 @@ export async function createRequest(db: DB, actor: Actor, input: z.input<typeof 
   assertFarm(actor, v.farmId);
   const mats = await db.select().from(materials).where(inArray(materials.id, v.lines.map((l) => l.materialId)));
   if (mats.some((m) => m.banned)) fail("banned_material", "Vật tư cấm dùng");
+  assertInUse(mats);
   return db.transaction(async (tx) => {
-    const [r] = await tx.insert(requests).values({ code: makeCode("YC"), farmId: v.farmId, note: v.note, createdBy: actor.id }).returning();
+    const [r] = await tx.insert(requests).values({ code: await nextCode(tx as unknown as DB, "request"), farmId: v.farmId, note: v.note, createdBy: actor.id }).returning();
     await tx.insert(requestLines).values(v.lines.map((l) => ({ requestId: r.id, ...l })));
     return r;
   });
@@ -201,10 +216,10 @@ export async function startCount(db: DB, actor: Actor, warehouseId: number) {
   const [wh] = await db.select().from(warehouses).where(eq(warehouses.id, warehouseId));
   if (!wh) fail("not_found");
   if (wh!.farmId) assertFarm(actor, wh!.farmId);
-  const mats = await db.select().from(materials).where(eq(materials.banned, false));
+  const mats = await db.select().from(materials).where(and(eq(materials.banned, false), eq(materials.active, true)));
   return db.transaction(async (txRaw) => {
     const tx = txRaw as unknown as DB;
-    const [c] = await tx.insert(stockCounts).values({ code: makeCode("KK"), warehouseId, createdBy: actor.id }).returning();
+    const [c] = await tx.insert(stockCounts).values({ code: await nextCode(tx, "count"), warehouseId, createdBy: actor.id }).returning();
     for (const m of mats) {
       await tx.insert(stockCountLines).values({ countId: c.id, materialId: m.id, bookQty: await stockOf(tx, warehouseId, m.id), unitCost: await avgCost(tx, warehouseId, m.id) });
     }
@@ -216,27 +231,30 @@ export async function submitCount(db: DB, actor: Actor, countId: number, actuals
   assertRole(actor, ["storekeeper"]);
   return db.transaction(async (txRaw) => {
     const tx = txRaw as unknown as DB;
-    const [c] = await tx.select().from(stockCounts).where(eq(stockCounts.id, countId));
+    const [c] = await tx.select().from(stockCounts).where(eq(stockCounts.id, countId)).for("update");
     if (!c || c.status !== "counting") fail("count_not_pending");
     const lines = await tx.select().from(stockCountLines).where(eq(stockCountLines.countId, countId));
-    let needsApproval = false;
+    let worst = 0;
     for (const l of lines) {
       const actual = actuals[l.materialId] ?? l.bookQty;
       if (!Number.isFinite(actual) || actual < 0) fail("invalid_input", "Số đếm không hợp lệ");
       await tx.update(stockCountLines).set({ actualQty: actual }).where(eq(stockCountLines.id, l.id));
       const base = Math.abs(l.bookQty);
       const ratio = base === 0 ? (actual === 0 ? 0 : 1) : Math.abs(actual - l.bookQty) / base;
-      if (ratio > COUNT_TOLERANCE) needsApproval = true;
+      worst = Math.max(worst, ratio);
     }
-    if (needsApproval) {
+    if (worst > COUNT_TOLERANCE) {
       const [wh] = await tx.select().from(warehouses).where(eq(warehouses.id, c!.warehouseId));
-      await raiseAlert(tx, { type: "count_pending", farmId: wh.farmId, title: `Kiểm kê ${c!.code} lệch > 2% · chờ duyệt`, dedupeKey: `count:${c!.id}` });
+      const asked = await openApproval(tx, actor, "count", { id: c!.id, title: countTitle(c!.code), metric: worst * 100, farmId: wh.farmId, createdBy: c!.createdBy });
+      if (!asked) return applyCount(tx, actor, countId); // nghiệp vụ khai không cần duyệt
       const [row] = await tx.update(stockCounts).set({ status: "pending_approval" }).where(eq(stockCounts.id, countId)).returning();
       return row;
     }
     return applyCount(tx, actor, countId);
   });
 }
+
+const countTitle = (code: string) => `Kiểm kê ${code} lệch > 2% · chờ duyệt`;
 
 async function applyCount(tx: DB, actor: Actor, countId: number) {
   const [c] = await tx.select().from(stockCounts).where(eq(stockCounts.id, countId));
@@ -253,13 +271,14 @@ async function applyCount(tx: DB, actor: Actor, countId: number) {
 }
 
 export async function approveCount(db: DB, actor: Actor, countId: number) {
-  assertRole(actor, ["farm_lead", "director"]);
   return db.transaction(async (txRaw) => {
     const tx = txRaw as unknown as DB;
-    const [c] = await tx.select().from(stockCounts).where(eq(stockCounts.id, countId));
+    const [c] = await tx.select().from(stockCounts).where(eq(stockCounts.id, countId)).for("update");
     if (!c || c.status !== "pending_approval") fail("count_not_pending", "Biên bản không ở trạng thái chờ duyệt");
     const [wh] = await tx.select().from(warehouses).where(eq(warehouses.id, c!.warehouseId));
-    if (wh.farmId) assertFarm(actor, wh.farmId);
+    const { result, named } = await decide(tx, actor, "count", countId, "approve", { title: countTitle(c!.code), farmId: wh.farmId, createdBy: c!.createdBy });
+    if (wh.farmId && !named) assertFarm(actor, wh.farmId);
+    if (result === "next") return c!;
     return applyCount(tx, actor, countId);
   });
 }

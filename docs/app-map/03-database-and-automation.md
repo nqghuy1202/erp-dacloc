@@ -2,7 +2,7 @@
 
 > Load khi: đổi schema, migration, RLS, cron/việc nền.
 covers: src/lib/db, drizzle, scripts/migrate.mjs, scripts/seed.ts, src/app/api/cron
-last_verified: 2026-12-01
+last_verified: 2026-12-25
 ttl_days: 90
 
 Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NNNN_*.sql` → `npm run db:migrate`.
@@ -18,9 +18,11 @@ Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NN
 | Sản xuất | broodstocks, spawn_batches, lots, logs, lab_tests, incidents, finished_lots | `lots_one_rearing_per_tank` (R4); logs.id = UUID máy khách (R8) |
 | Cảnh báo | alerts, notifications | `alerts_dedupe` trên dedupe_key khi chưa đóng |
 | Kho | stock_lots, stock_tx, receipts(+lines), requests(+lines), stock_counts(+lines) | tồn = Σ stock_tx; `stock_tx_ref` (ref_key, material) → tiêu hao idempotent |
-| Kế hoạch | plans, plan_lines, tasks | `tasks_auto_unique` (R12) |
+| Kế hoạch | plans, plan_lines, tasks | `tasks_auto_unique` (R12; từ 0008 thêm cột `param`: mỗi chỉ tiêu đo một việc) |
+| Khai báo | departments, positions, employees, shifts, workflows, care_params, param_frequencies, processes, suppliers, material_norms, units, diseases, zones, disinfections, equipment | `0008_khai_bao_day_du.sql` (E5, YELLOW, bật RLS mọi bảng mới; ADR 0008). Thêm cột: `active` cho species/materials/warehouses/tanks, loại–độ sâu–hệ thống–khu–nguồn nước cho `tanks`, `lots.process_id/process_version`, `receipts.supplier_id`, `users.employee_id` (duy nhất). Chép sẵn đơn vị tính và bệnh từ dữ liệu đang có; cột cũ giữ nguyên. Cách down ghi trong file (mất dữ liệu đã khai: RED) |
+| Phiên bản & duyệt | declaration_revisions, approvals, approval_steps, lot_steps, lot_moves, doc_counters | mỗi mục tối đa một bản chờ (`declaration_revisions_one_pending`, `approvals_one_pending`); 0008 mở sẵn bản duyệt cho kế hoạch và kiểm kê đang chờ từ trước; `lot_moves` để dòng nhật ký ghi lúc mất mạng vào đúng lô đã chuyển bể |
 
-**RLS**: migration `0001_rls.sql` bật RLS cho 30 bảng (+ `sites`, `audit_log` bật ở 0004, `site_certificates` ở 0006, `system_settings` ở 0007), không policy → API REST anon/authenticated của Supabase không truy cập được. App truy cập bằng role chủ bảng từ server. Test `tests/smoke.test.ts` chặn bảng thiếu RLS.
+**RLS**: migration `0001_rls.sql` bật RLS cho 30 bảng (+ `sites`, `audit_log` bật ở 0004, `site_certificates` ở 0006, `system_settings` ở 0007, 21 bảng khai báo, duyệt, lịch sử chuyển bể ở 0008), không policy → API REST anon/authenticated của Supabase không truy cập được. App truy cập bằng role chủ bảng từ server. Test `tests/smoke.test.ts` chặn bảng thiếu RLS.
 
 **Việc nền** (idempotent, gọi lặp an toàn):
 | Việc | Gọi bởi | Hàm |
@@ -30,6 +32,7 @@ Nguồn schema: `src/lib/db/schema.ts` → `npm run db:generate` → `drizzle/NN
 
 ## History
 - v1 (2026-11-07): schema MVP 30 bảng, RLS.
+- 2026-12-25: migration 0008 thêm 21 bảng khai báo, duyệt, lịch sử chuyển bể; `generateDailyTasks` sinh việc đo theo tần suất từng chỉ tiêu.
 - 2026-11-19: migration 0002 thêm 3 giá trị enum `role` (R&D, Kỹ thuật, Phụ trách ATSH); seed tạo RD01, KT01, AT01.
 - 2026-11-15: `generateDailyTasks` chèn gộp thay vì mỗi lô một lệnh (sửa M1 /hien-truong trả chậm ~68s).
 <!-- re-verified: 2026-12-01 16:30 - 0003_loai_tom_hum_thuong_pham.sql khớp schema.ts (enum + 2 cột species + unique), không đổi RLS, bảng mới không có -->

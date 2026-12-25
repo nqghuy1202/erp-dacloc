@@ -44,7 +44,7 @@ export async function submitCountAction(_: ActionState, f: FormData): Promise<Ac
 
 export async function approveCountAction(_: ActionState, f: FormData): Promise<ActionState> {
   return run(async () => {
-    const actor = await requireActor(["farm_lead", "director"]);
+    const actor = await requireActor() /* người duyệt theo cấu hình, approveCount kiểm */;
     const id = idOf(f);
     await approveCount(db, actor, id);
     revalidatePath("/kho/kiem-ke");

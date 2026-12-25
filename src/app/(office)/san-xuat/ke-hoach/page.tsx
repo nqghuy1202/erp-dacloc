@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { db } from "@/lib/db/client";
 import { fmtDate, fmtNum } from "@/lib/i18n";
 import { getT, requireActor } from "@/lib/session";
+import { approvalsFor } from "@/server/approvals";
 import { defaultSurvival, farmsInScope, latestPlan, pendingPlans, tanksOfFarm } from "@/server/queries-admin";
 import { ymd } from "@/server/util";
 import { Card, CardBody, CardHeader, Empty, PageHeader, Table } from "@/components/ui";
@@ -31,7 +32,8 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const farms = await farmsInScope(db, actor);
   const farm = farms.find((f) => f.id === Number(sp.farm)) ?? farms[0];
   const isLead = actor.role === "farm_lead" || actor.role === "admin";
-  const isDirector = actor.role === "director" || actor.role === "admin";
+  const mine = new Set((await approvalsFor(db, actor)).filter((a) => a.workflowKey === "plan").map((a) => a.docId));
+  const isApprover = actor.role === "director" || actor.role === "admin" || mine.size > 0;
   const href = (p: { month?: string; farm?: number }) => `/san-xuat/ke-hoach?month=${p.month ?? month}${(p.farm ?? farm?.id) ? `&farm=${p.farm ?? farm?.id}` : ""}`;
 
   const [cur, prev, tanks, survival, pending] = await Promise.all([
@@ -39,7 +41,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
     farm && isLead ? latestPlan(db, farm.id, prevMonth) : null,
     farm && isLead ? tanksOfFarm(db, farm.id) : [],
     isLead ? defaultSurvival(db) : 0.6,
-    isDirector ? pendingPlans(db) : [],
+    isApprover ? pendingPlans(db) : [],
   ]);
   const editable = isLead && !!farm && (!cur || ["draft", "returned"].includes(cur.plan.status));
   const total = cur?.lines.reduce((a, x) => a + x.l.harvestQty, 0) ?? 0;
@@ -56,7 +58,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           </nav>
         } />
 
-      {isDirector ? (
+      {isApprover ? (
         <Card className="mb-4">
           <CardHeader title="Chờ duyệt" right={<span>{pending.length} kế hoạch</span>} />
           <CardBody>
@@ -72,8 +74,12 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                     <td>{fmtDate(locale, p.submittedAt)}</td>
                     <td>
                       <div className="flex justify-end gap-2">
-                        <ApproveButton action={reviewPlanAction} planId={p.id} primary={i === 0} />
-                        <ReturnSheet action={reviewPlanAction} planId={p.id} title={`${farmName} ${label(p.month)}`} />
+                        {mine.has(p.id) ? (
+                          <>
+                            <ApproveButton action={reviewPlanAction} planId={p.id} primary={i === 0} />
+                            <ReturnSheet action={reviewPlanAction} planId={p.id} title={`${farmName} ${label(p.month)}`} />
+                          </>
+                        ) : <span className="text-[13px] text-fg-2">Chờ người khác duyệt</span>}
                       </div>
                     </td>
                   </tr>

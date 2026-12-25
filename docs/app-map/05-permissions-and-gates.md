@@ -1,7 +1,7 @@
 # 05 — Phân quyền
 
 > Load khi: đổi vai trò, phạm vi trại, cổng truy cập màn.
-covers: src/server/access.ts, src/server/auth.ts, src/server/settings.ts, src/server/declarations.ts, src/lib/session.ts, src/components/shell/nav.ts
+covers: src/server/access.ts, src/server/auth.ts, src/server/settings.ts, src/server/declarations.ts, src/server/declare, src/server/approvals.ts, src/lib/session.ts, src/components/shell/nav.ts
 last_verified: 2026-12-25
 ttl_days: 90
 
@@ -14,12 +14,16 @@ ttl_days: 90
 | lab | /xet-nghiem | trại được gán | chốt/huỷ phiếu |
 | storekeeper | /kho | trại được gán + kho tổng | nhập, cấp phát, kiểm kê |
 | director | / | mọi trại | duyệt kế hoạch, duyệt kiểm kê, nhận leo thang |
-| admin | / | mọi trại | danh mục, người dùng; qua mọi assertRole (KHÔNG qua cổng khai báo) |
+| admin | / | mọi trại | cơ sở, phòng ban, nhân viên, nghiệp vụ, người dùng; qua mọi assertRole (KHÔNG qua cổng khai báo) |
 | rnd (U7 R&D) | /khai-bao | không gán trại (khai báo dùng chung) | loài & giai đoạn, chỉ tiêu, ngưỡng, lịch mẫu, quy trình |
 | technical (U8 Kỹ thuật) | /khai-bao | không gán trại | khu–ao–bể, thiết bị |
 | biosecurity (U9 Phụ trách ATSH) | /khai-bao | không gán trại | bệnh, khu sạch–bẩn, khử trùng, cờ cấm vật tư, điểm kiểm soát quy trình |
 
 **Cổng khai báo (R15, E5-01)**: ma trận trang × phòng soạn ở `DECLARATION_PAGES` (`src/server/declarations.ts`); service ghi khai báo gọi `assertCanEditDeclaration(actor, key)` — không có vai trò sửa tất cả, admin chỉ soạn nhóm A (cơ sở, phòng ban, nhân viên, người dùng, nghiệp vụ). BGĐ xem Tổng quan khai báo, không soạn. Gán phòng ban là đề xuất mặc định chờ Đắc Lộc xác nhận (research 03 §5.1). Trang Cơ sở (E5-02): chỉ admin tạo/sửa cơ sở và gắn trại (`createSite`, `updateSite`, `setFarmSite` gọi `assertCanEditDeclaration(actor, "sites")`); mọi vai trò đã đăng nhập xem được; mọi thay đổi ghi `audit_log` cùng transaction. Test: `tests/declarations.test.ts`, `tests/sites.test.ts`, `e2e/declarations.spec.ts`, `e2e/sites.spec.ts`.
+
+**Khai báo chung (ADR 0008)**: mọi lượt ghi qua `src/server/declare/service.ts`, kiểm `DECLARATION_PAGES` rồi tới `editors` riêng của danh mục (trang Vật tư: thủ kho soạn, ATSH chỉ đặt/bỏ cờ cấm). Trưởng trại chỉ sửa ca/tổ của trại mình. Trang cho xem với `DECLARATION_VIEWERS`, người không soạn không thấy nút.
+
+**Duyệt (R21, R22)**: `src/server/approvals.ts`. Người lập và người bấm gửi không duyệt được, kể cả admin; cấp chỉ có chính họ thì bị chặn ngay lúc gửi (`sole_approver`). Chưa khai cấp duyệt: khai báo → director; kế hoạch → director; kiểm kê → farm_lead, director (admin duyệt thay được kế hoạch và kiểm kê, không duyệt thay khai báo). Đã khai cấp: chỉ nhân viên đích danh hoặc người thay, xét qua `users.employee_id`; các cấp chụp lại lúc gửi.
 
 **Cờ "Cho phép đăng nhập nhanh" (ticket 01)**: công tắc ở `/cai-dat/nguoi-dung`, chỉ admin thấy và đổi (page `requireActor(["admin"])`, action `setQuickLoginAction` gọi lại `requireActor`, service `setQuickLoginEnabled` từ chối mọi vai trò khác bằng `forbidden`, kể cả gọi trực tiếp). Đọc cờ (`isQuickLoginEnabled`) không cần đăng nhập để trang đăng nhập đọc được. Chưa có hàng `system_settings` = bật. Mỗi lần đổi ghi `audit_log` (entity `system_setting`, trước/sau). Test: `tests/system-settings.test.ts`.
 

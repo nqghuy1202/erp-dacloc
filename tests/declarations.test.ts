@@ -55,7 +55,7 @@ describe("R15 quyền khai báo theo phòng ban (phần quyền của AC-28)", (
 });
 
 describe("AC-37 Tổng quan khai báo chỉ ra mục còn thiếu (phần đã dựng)", () => {
-  it("chưa có kho → Kho thiếu; thêm 1 kho → đủ; trang chưa dựng báo not_built; Cơ sở đã dựng", async () => {
+  it("chưa có kho → Kho thiếu; thêm 1 kho → đủ; Cơ sở đã dựng", async () => {
     const { db } = await makeDb();
     const before = new Map((await declarationCompleteness(db)).map((r) => [r.key, r]));
     expect(before.get("warehouses")).toMatchObject({ count: 0, status: "missing" });
@@ -72,6 +72,8 @@ describe("AC-37 Tổng quan khai báo chỉ ra mục còn thiếu (phần đã d
     for (const k of ["tanks", "warehouses", "species", "thresholds", "materials", "users"]) {
       expect(rows.find((r) => r.key === k)?.status).toBe("ok");
     }
-    expect(rows.filter((r) => r.status === "not_built")).toHaveLength(14);
+    expect(rows).toHaveLength(21);
+    expect(new Set(rows.map((r) => r.href)).size).toBe(21);
+    expect(rows.find((r) => r.key === "suppliers")).toMatchObject({ count: 0, status: "missing" });
   });
 });
