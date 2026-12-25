@@ -69,3 +69,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-10 - màn Tôi đổi nội dung: nhóm danh sách, giao diện ba lựa chọn Theo máy/Sáng/Tối; route, vai trò, mục tab không đổi -->
 <!-- re-verified: 2026-12-10 23:00 - ticket 08 sửa lại: tách luật bấm lại lựa chọn và nhận sự kiện giao diện thành hàm thuần có test; màn, luồng, biểu mẫu không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
+<!-- re-verified: 2026-12-25 16:21 - đăng nhập nhanh thêm tài khoản quản trị vào danh sách; route, điều hướng không đổi -->

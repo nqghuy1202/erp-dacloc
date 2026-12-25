@@ -40,7 +40,7 @@ describe("trạng thái đăng nhập nhanh cho trang đăng nhập (ticket 04)"
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
     const st = await quickLoginPageState(db, "vi");
     expect(st.enabled).toBe(true);
-    expect(st.accounts.length).toBe(1);
+    expect(st.accounts.length).toBe(2); // gồm cả quản trị
     expect(st.accounts).toEqual(await listQuickLoginAccounts(db, "vi"));
     await setQuickLoginEnabled(db, adminActor, false);
     expect(await quickLoginPageState(db)).toEqual({ enabled: false, accounts: [] });

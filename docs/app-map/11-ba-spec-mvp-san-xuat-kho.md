@@ -747,3 +747,4 @@ ttl_days: 90
 <!-- re-verified: 2026-12-25 12:35 - giao diện văn phòng theo sdvico (ADR 0007): không đổi server action, quy tắc nghiệp vụ hay AC; danh sách lô, bố mẹ, xét nghiệm thêm tìm không dấu, lọc, sắp xếp ở máy chủ và 20 dòng mỗi trang, vẫn giới hạn theo trại được gán -->
 <!-- re-verified: 2026-12-25 16:00 - chỉ đổi giao diện đăng nhập và chỗ hiện thông báo lỗi (góc trên bên phải), kể cả mã lạ ở màn Quét; điều kiện kiểm, câu lỗi, server action, quy tắc nghiệp vụ và AC không đổi -->
 <!-- re-verified: 2026-12-25 16:14 - chỉ đổi cách bày menu khai báo; nghiệp vụ, R1..R23, AC không đổi -->
+<!-- re-verified: 2026-12-25 16:21 - đăng nhập nhanh thêm tài khoản quản trị vào danh sách; nghiệp vụ sản xuất/kho, AC không đổi -->

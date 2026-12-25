@@ -257,3 +257,4 @@ Screenshot từng màn ở 375 / 768 / 1280, sáng + tối, đối chiếu từn
 - v9 (2026-12-25): thêm S19 trang khai báo dùng chung và S20 Chờ duyệt (ADR 0008), S15 ngừng dùng.
 - v8 (2026-12-25): mọi thông báo lỗi (đăng nhập, form văn phòng, hiện trường, mã lạ ở M5) hiện ở góc trên bên phải thay vì cạnh ô nhập; ô sai viền đỏ, trình đọc màn hình vẫn đọc lỗi của từng ô.
 - v6 (2026-12-25): giao diện văn phòng theo sdvico-platform (ADR 0007): menu ẩn/mở, dải biểu tượng máy tính bảng, thanh tab + trang Thêm trên điện thoại, `SearchTable` thay `DataTable`, lập phiếu nhập ở trang riêng, lỗi báo dưới từng ô, đăng nhập hai nửa.
+<!-- re-verified: 2026-12-25 16:21 - đăng nhập nhanh thêm tài khoản quản trị vào danh sách; bố cục, trạng thái màn không đổi -->

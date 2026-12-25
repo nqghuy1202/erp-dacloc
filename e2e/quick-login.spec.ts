@@ -1,19 +1,26 @@
 import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
-// Đăng nhập nhanh (ticket 02): nút phụ ở trang đăng nhập khi công tắc bật; danh sách không có quản trị.
+// Đăng nhập nhanh (ticket 02): nút phụ ở trang đăng nhập khi công tắc bật; danh sách gồm cả quản trị (ADR 0005).
 // Cần seed mẫu: GD01 "Nguyễn Văn An" (ban giám đốc, trang chính "/"), AD01 (quản trị).
 
-test("đăng nhập nhanh: mở hộp thoại, bấm tài khoản không phải quản trị, tới trang chính của vai trò", async ({ page }) => {
+test("đăng nhập nhanh: mở hộp thoại, bấm một tài khoản, tới trang chính của vai trò", async ({ page }) => {
   await page.goto("/dang-nhap");
   await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();
   const dialog = page.getByRole("dialog", { name: "Đăng nhập nhanh" });
   await expect(dialog).toBeVisible();
-  // quản trị không có trong danh sách
-  await expect(dialog.getByText("Quản trị hệ thống")).toHaveCount(0);
   await dialog.getByRole("button", { name: /Nguyễn Văn An/ }).click();
   await expect(page).not.toHaveURL(/dang-nhap/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Tổng quan khu sản xuất" })).toBeVisible();
+});
+
+test("đăng nhập nhanh bằng tài khoản Quản trị", async ({ page }) => {
+  await page.goto("/dang-nhap");
+  await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();
+  await page.getByRole("dialog", { name: "Đăng nhập nhanh" }).getByRole("button", { name: /Quản trị hệ thống/ }).first().click();
+  await expect(page).not.toHaveURL(/dang-nhap/, { timeout: 20_000 });
+  await page.goto("/cai-dat/nguoi-dung");
+  await expect(page.getByRole("heading", { name: "Người dùng & quyền" })).toBeVisible();
 });
 
 test.describe("điện thoại 375", () => {
@@ -28,7 +35,7 @@ test.describe("điện thoại 375", () => {
     const sheet = page.getByRole("dialog", { name: "Đăng nhập nhanh" });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole("heading").first()).toBeVisible();
-    await expect(sheet.getByText("Quản trị hệ thống")).toHaveCount(0);
+    await expect(sheet.getByRole("button", { name: /Quản trị hệ thống/ }).first()).toBeAttached();
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await page.getByRole("button", { name: "Đăng nhập nhanh" }).click();

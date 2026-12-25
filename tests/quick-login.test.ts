@@ -56,7 +56,7 @@ async function world() {
 const denied = async (p: Promise<unknown>) => p.then(() => null, (e: { code?: string; message?: string }) => e);
 
 describe("danh sách đăng nhập nhanh", () => {
-  it("loại quản trị và tài khoản đã khoá; xếp nhóm theo bảng ADR, Khác kế cuối, công nhân cuối cùng; trong nhóm theo tên đăng nhập; không có dữ liệu mật khẩu", async () => {
+  it("có quản trị, loại tài khoản đã khoá; xếp nhóm theo bảng ADR, Khác kế cuối, công nhân cuối cùng; trong nhóm theo tên đăng nhập; không có dữ liệu mật khẩu", async () => {
     const { db, mk } = await world();
     await mk("qt_it_01", "admin");
     await mk("AD01", "admin");
@@ -72,13 +72,13 @@ describe("danh sách đăng nhập nhanh", () => {
     await mk("tp_kt_01", "technical", false);
     const list = await listQuickLoginAccounts(db);
     expect(list.map((a) => a.empCode)).toEqual([
-      "gd_bgd_01", "tp_rnd_01", "tp_rnd_02", "ktv_xn_01", "tk_kho_01", "tt_tg1_01", "TT09", "cn_tg1_01", "CN01",
+      "gd_bgd_01", "tp_rnd_01", "tp_rnd_02", "ktv_xn_01", "tk_kho_01", "qt_it_01", "tt_tg1_01", "AD01", "TT09", "cn_tg1_01", "CN01",
     ]);
     expect(list.find((a) => a.empCode === "tt_tg1_01")).toMatchObject({ position: "Trưởng trại", department: "Sản xuất TG1" });
     expect(list.find((a) => a.empCode === "TT09")).toMatchObject({ position: "Trưởng trại", department: "" });
     // cùng một phòng ban có thể thành hai nhóm (trưởng trại rồi công nhân; hai nhóm "Khác"): UI phải đánh khoá theo chỉ số nhóm, không theo tên
     expect(list.filter((a) => a.department === "Sản xuất TG1")).toHaveLength(2);
-    expect(list.filter((a) => a.department === "")).toHaveLength(2);
+    expect(list.filter((a) => a.department === "")).toHaveLength(3); // AD01, TT09, CN01
     for (const a of list) {
       expect(Object.keys(a).sort()).toEqual(["department", "empCode", "id", "name", "position"]);
       expect(JSON.stringify(a)).not.toContain("bi-mat-bcrypt");
@@ -102,13 +102,18 @@ describe("đăng nhập nhanh", () => {
     expect(actor).toMatchObject({ id: u.id, empCode: "tp_rnd_01", role: "rnd", farmIds: [] });
   });
 
-  it("quản trị, tài khoản đã khoá, định danh không tồn tại, định danh sai kiểu và công tắc tắt đều bị từ chối bằng cùng một mã lỗi và cùng thông báo", async () => {
+  it("quản trị vào được", async () => {
+    const { db, mk } = await world();
+    const admin = await mk("qt_it_01", "admin");
+    expect(await quickLoginUser(db, admin.id)).toMatchObject({ id: admin.id, role: "admin" });
+  });
+
+  it("quản trị khi tắt công tắc, tài khoản đã khoá, định danh không tồn tại, định danh sai kiểu và công tắc tắt đều bị từ chối bằng cùng một mã lỗi và cùng thông báo", async () => {
     const { db, mk, turnOff } = await world();
     const admin = await mk("qt_it_01", "admin");
     const locked = await mk("tp_kt_01", "technical", false);
     const ok = await mk("tp_rnd_01", "rnd");
     const errs = [
-      await denied(quickLoginUser(db, admin.id)),
       await denied(quickLoginUser(db, locked.id)),
       await denied(quickLoginUser(db, 987654)),
       await denied(quickLoginUser(db, Number.NaN)),
@@ -119,7 +124,7 @@ describe("đăng nhập nhanh", () => {
       await denied(quickLoginUser(db, 2147483648)),
     ];
     await turnOff();
-    errs.push(await denied(quickLoginUser(db, ok.id)));
+    errs.push(await denied(quickLoginUser(db, ok.id)), await denied(quickLoginUser(db, admin.id)));
     for (const e of errs) {
       expect(e?.code).toBe("forbidden");
       expect(e?.message).toBe(QUICK_LOGIN_DENIED);

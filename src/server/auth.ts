@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { DB } from "@/lib/db/types";
 import type { Locale } from "@/lib/i18n";
 import { users } from "@/lib/db/schema";
@@ -55,12 +55,12 @@ export const QUICK_LOGIN_DENIED = "Không đăng nhập nhanh được tài kho�
 
 export type QuickLoginAccount = { id: number; empCode: string; name: string; position: string; department: string };
 
-/** Danh sách cho hộp thoại đăng nhập nhanh: tài khoản đang hoạt động, không phải quản trị; rỗng khi công tắc tắt. Không bao giờ chọn cột mật khẩu.
+/** Danh sách cho hộp thoại đăng nhập nhanh: mọi tài khoản đang hoạt động, gồm cả quản trị (ADR 0005, đổi 2026-12-25); rỗng khi công tắc tắt. Không bao giờ chọn cột mật khẩu.
  *  Thứ tự: nhóm phòng ban theo bảng ADR 0004, "Khác" kế cuối, công nhân cuối cùng; trong nhóm theo tên đăng nhập. */
 export async function listQuickLoginAccounts(db: DB, locale: Locale = "vi"): Promise<QuickLoginAccount[]> {
   if (!(await isQuickLoginEnabled(db))) return [];
   const rows = await db.select({ id: users.id, empCode: users.empCode, name: users.name, role: users.role })
-    .from(users).where(and(eq(users.active, true), ne(users.role, "admin")));
+    .from(users).where(eq(users.active, true));
   return rows
     .map((r) => ({ r, l: deriveAccountLabels(r.empCode, r.role, locale) }))
     .sort((a, b) =>
@@ -83,13 +83,13 @@ export async function quickLoginPageState(db: DB, locale: Locale = "vi"): Promis
   }
 }
 
-/** Đăng nhập nhanh không mật khẩu. Kiểm lần lượt: công tắc bật → tài khoản tồn tại → đang hoạt động → không phải quản trị;
+/** Đăng nhập nhanh không mật khẩu. Kiểm lần lượt: công tắc bật → tài khoản tồn tại → đang hoạt động;
  *  sai bước nào cũng `forbidden` cùng một thông báo. Không đụng bộ đếm khoá đăng nhập sai (chỉ `login` quản bộ đếm). */
 export async function quickLoginUser(db: DB, userId: number): Promise<Actor> {
   if (!(await isQuickLoginEnabled(db))) fail("forbidden", QUICK_LOGIN_DENIED);
   // id cột serial là int4: số lớn hơn trần làm Postgres báo lỗi vượt kiểu, nên chặn ở đây để vẫn trả cùng lỗi từ chối
-  const [u] = Number.isInteger(userId) && userId > 0 && userId <= 2147483647 ? await db.select({ id: users.id, role: users.role, active: users.active }).from(users).where(eq(users.id, userId)) : [];
-  if (!u || !u.active || u.role === "admin") fail("forbidden", QUICK_LOGIN_DENIED);
+  const [u] = Number.isInteger(userId) && userId > 0 && userId <= 2147483647 ? await db.select({ id: users.id, active: users.active }).from(users).where(eq(users.id, userId)) : [];
+  if (!u || !u.active) fail("forbidden", QUICK_LOGIN_DENIED);
   const actor = await loadActor(db, userId);
   if (!actor) fail("forbidden", QUICK_LOGIN_DENIED);
   return actor!;

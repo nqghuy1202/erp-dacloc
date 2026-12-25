@@ -78,3 +78,4 @@ Cơ chế: `Sheet` (hộp thoại Astryx `Dialog` 640px giữa màn, toàn màn 
 <!-- re-verified: 2026-12-10 23:50 - ticket 10: trang đăng nhập thêm banner phiên hết hạn (không phải biểu mẫu/hộp thoại mới); các biểu mẫu và hộp thoại không đổi -->
 <!-- re-verified: 2026-12-10 23:30 - ticket 08 ghi chú: chuỗi nhóm Trại của tôi ở màn Tôi chuyển sang từ điển vi/en; luồng, biểu mẫu, bố cục không đổi -->
 <!-- re-verified: 2026-12-25 16:14 - mỗi trang khai báo thành mục menu riêng; form, hộp thoại không đổi -->
+<!-- re-verified: 2026-12-25 16:21 - đăng nhập nhanh thêm tài khoản quản trị vào danh sách; form, hộp thoại không đổi -->
